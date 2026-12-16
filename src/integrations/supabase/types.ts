@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           sender_id: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -53,6 +54,7 @@ export type Database = {
           property_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bidder_id: string
@@ -97,6 +99,7 @@ export type Database = {
           updated_at: string
           views_count: number
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           content?: string
@@ -145,6 +148,7 @@ export type Database = {
           seller_id: string
           seller_last_read_at: string
         }
+        ComputedFields: never
         Insert: {
           bid_id?: string | null
           buyer_id: string
@@ -177,6 +181,7 @@ export type Database = {
           slug: string
           voivodeship: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -216,6 +221,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           assigned_at?: string | null
@@ -285,6 +291,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           cities?: string[]
@@ -322,6 +329,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           city_id: string
           created_at?: string
@@ -351,6 +359,7 @@ export type Database = {
           property_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -368,7 +377,7 @@ export type Database = {
       lease_contract_drafts: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           landlord_signed_at: string | null
           last_edited_at: string
           last_editor_id: string | null
@@ -376,9 +385,10 @@ export type Database = {
           transaction_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           landlord_signed_at?: string | null
           last_edited_at?: string
           last_editor_id?: string | null
@@ -388,7 +398,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           landlord_signed_at?: string | null
           last_edited_at?: string
           last_editor_id?: string | null
@@ -423,6 +433,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -471,6 +482,7 @@ export type Database = {
           target: Database["public"]["Enums"]["rating_target"]
           transaction_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -546,6 +558,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           archived_at?: string | null
@@ -668,6 +681,7 @@ export type Database = {
           updated_at: string
           urgency: Database["public"]["Enums"]["maintenance_urgency"]
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           assigned_at?: string | null
@@ -776,6 +790,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           hard_enforce_budget?: boolean
@@ -854,6 +869,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           chat_id: string
           content: string
@@ -887,7 +903,7 @@ export type Database = {
           description: string
           id: string
           kind: string
-          metadata: Json
+          metadata: NonNullable<Json>
           mollie_payment_id: string | null
           paid_at: string | null
           status: string
@@ -895,6 +911,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           checkout_url?: string | null
@@ -903,7 +920,7 @@ export type Database = {
           description?: string
           id?: string
           kind: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           mollie_payment_id?: string | null
           paid_at?: string | null
           status?: string
@@ -919,7 +936,7 @@ export type Database = {
           description?: string
           id?: string
           kind?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           mollie_payment_id?: string | null
           paid_at?: string | null
           status?: string
@@ -1014,6 +1031,7 @@ export type Database = {
           welcome_message_sent_at: string | null
           willing_tenant_insurance: boolean
         }
+        ComputedFields: never
         Insert: {
           accepts_notarial_lease?: boolean
           accepts_one_month_deposit?: boolean | null
@@ -1229,6 +1247,7 @@ export type Database = {
           verified_past_contract: boolean | null
           willing_tenant_insurance: boolean | null
         }
+        ComputedFields: never
         Insert: {
           accepts_notarial_lease?: boolean | null
           accepts_one_month_deposit?: boolean | null
@@ -1367,6 +1386,7 @@ export type Database = {
           winning_bid_id: string | null
           year_built: number | null
         }
+        ComputedFields: never
         Insert: {
           apt_no?: string | null
           area_m2: number
@@ -1449,17 +1469,18 @@ export type Database = {
       }
       property_manager_state: {
         Row: {
-          state: Json
+          state: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -1483,6 +1504,7 @@ export type Database = {
           withdrawn_at: string | null
           withdrawn_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1529,6 +1551,7 @@ export type Database = {
           status: string
           tenant_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1575,7 +1598,7 @@ export type Database = {
           description: string
           district: string | null
           expires_at: string
-          extra_features: Json
+          extra_features: NonNullable<Json>
           floor_number: string | null
           geo_lat: number | null
           geo_lng: number | null
@@ -1631,6 +1654,7 @@ export type Database = {
           wants_energy_cert_discount: boolean
           year_built: number | null
         }
+        ComputedFields: never
         Insert: {
           accepts_children?: boolean
           accepts_pets?: boolean
@@ -1648,7 +1672,7 @@ export type Database = {
           description?: string
           district?: string | null
           expires_at?: string
-          extra_features?: Json
+          extra_features?: NonNullable<Json>
           floor_number?: string | null
           geo_lat?: number | null
           geo_lng?: number | null
@@ -1721,7 +1745,7 @@ export type Database = {
           description?: string
           district?: string | null
           expires_at?: string
-          extra_features?: Json
+          extra_features?: NonNullable<Json>
           floor_number?: string | null
           geo_lat?: number | null
           geo_lng?: number | null
@@ -1789,6 +1813,7 @@ export type Database = {
           metadata: Json | null
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_id: string
           content: string
@@ -1830,6 +1855,7 @@ export type Database = {
           request_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -1932,6 +1958,7 @@ export type Database = {
           wants_separate_wc: boolean
           wants_washing_machine: boolean
         }
+        ComputedFields: never
         Insert: {
           accepts_deposit?: boolean
           accepts_insurance?: boolean
@@ -2069,6 +2096,7 @@ export type Database = {
           target_type: Database["public"]["Enums"]["report_target"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -2129,6 +2157,7 @@ export type Database = {
           tenant_payments: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           consent_status?: boolean
           contract_id: string
@@ -2215,6 +2244,7 @@ export type Database = {
           property_id: string
           seller_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           contact_email?: string | null
@@ -2249,6 +2279,7 @@ export type Database = {
           target_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -2281,6 +2312,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           city_id: string
           created_at?: string
@@ -2343,6 +2375,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           cap_no_staysafe?: number
           deposit?: number
@@ -2413,6 +2446,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_type: string
           granted?: boolean
@@ -2436,6 +2470,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2470,7 +2505,10 @@ export type Database = {
         Args: { _transaction_id: string }
         Returns: undefined
       }
-      cleanup_old_listings: { Args: never; Returns: undefined }
+      cleanup_old_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       compute_match_score: {
         Args: {
           _has_balcony: boolean
@@ -2503,15 +2541,21 @@ export type Database = {
         }
         Returns: string
       }
-      delete_my_account: { Args: never; Returns: undefined }
-      expire_rental_promotions: { Args: never; Returns: undefined }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      expire_rental_promotions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       express_interest: {
         Args: { _listing_id: string; _request_id?: string }
         Returns: string
       }
       extend_rental_listing: { Args: { _id: string }; Returns: string }
       finalize_lease: { Args: { _transaction_id: string }; Returns: string }
-      gen_passport_serial: { Args: never; Returns: string }
+      gen_passport_serial: { Args: Record<PropertyKey, never>; Returns: string }
       get_shared_passport: {
         Args: { _transaction_id: string }
         Returns: {
@@ -2736,7 +2780,7 @@ export type Database = {
           total: number
         }[]
       }
-      writer_is_trusted: { Args: never; Returns: boolean }
+      writer_is_trusted: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       app_role:
