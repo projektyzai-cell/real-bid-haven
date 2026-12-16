@@ -38,11 +38,17 @@
   --color-gold-foreground: var(--gold-foreground);
   --color-navy: var(--navy);
   --color-navy-foreground: var(--navy-foreground);
+  --color-google-background: var(--google-background);
+  --color-google-foreground: var(--google-foreground);
+  --color-google-border: var(--google-border);
 }
 
 /* StaySafe — Premium Dark (Deep Navy #0B132B + Liquid Gold #D4AF37) */
 :root {
   --radius: 1rem;
+  --google-background: #131314;
+  --google-foreground: #E3E3E3;
+  --google-border: #8E918F;
 
   /* Brand anchors */
   --navy: oklch(0.18 0.045 265);          /* #0B132B Deep Navy */
@@ -88,6 +94,9 @@
 
 /* Optional light mode (opt-in via .light class on <html>) */
 .light {
+  --google-background: #FFFFFF;
+  --google-foreground: #1F1F1F;
+  --google-border: #747775;
   --background: oklch(0.985 0.005 90);
   --foreground: oklch(0.18 0.045 265);
   --card: oklch(1 0 0);

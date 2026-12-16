@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Logowanie i rejestracja przez Google z obecnym profilem StaySafe — przyciski i rozpoczęcie logowania sprawdzone; pełne logowanie wymaga konta Google użytkownika
+
 - [x] Osobne strony ogłoszeń dla wszystkich 51 miast z list rozwijanych
 - [x] Przewijanie kart miast strzałkami w lewo i prawo
 

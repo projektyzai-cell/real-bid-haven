@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
@@ -10,19 +10,26 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTRACTOR_SERVICES, CONTRACTOR_CITIES } from "@/lib/contractor-constants";
+import { lovable } from "@/integrations/lovable";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { safeAuthRedirect } from "@/lib/auth-redirect";
+import { useAuth } from "@/hooks/use-auth";
 
 type AuthSearch = { redirect?: string; mode?: string };
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Logowanie — Stay Safe" }] }),
+  head: () => ({ meta: [
+    { title: "Logowanie i rejestracja — StaySafe" },
+    { name: "description", content: "Zaloguj się lub załóż konto StaySafe przez Google albo e-mail i korzystaj z bezpiecznego najmu." },
+    { property: "og:title", content: "Logowanie i rejestracja — StaySafe" },
+    { property: "og:description", content: "Dołącz do StaySafe przez Google lub e-mail i znajdź bezpieczny najem." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   validateSearch: (s: Record<string, unknown>): AuthSearch => ({
-    redirect: typeof s.redirect === "string" && s.redirect.startsWith("/") ? s.redirect : undefined,
+    redirect: safeAuthRedirect(s.redirect),
     mode: typeof s.mode === "string" ? s.mode : undefined,
   }),
-  beforeLoad: async ({ search }) => {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) throw redirect({ to: (search.redirect ?? "/") as string });
-  },
   component: AuthPage,
 });
 
@@ -63,7 +70,8 @@ function AuthPage() {
   const mapAuthError = useAuthErrorMapper();
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const redirectTo = search.redirect && search.redirect.startsWith("/") ? search.redirect : "/";
+  const redirectTo = safeAuthRedirect(search.redirect);
+  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
@@ -78,6 +86,60 @@ function AuthPage() {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resetMode, setResetMode] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  // The OAuth callback stays public; navigate only after Auth validates the session.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    async function finishSignIn() {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user || cancelled) return;
+      if (sessionStorage.getItem("staysafe-google-terms") === "accepted") {
+        const { error: consentError } = await supabase.from("user_consents").insert([
+          { user_id: data.user.id, consent_type: "terms", granted: true },
+          { user_id: data.user.id, consent_type: "privacy", granted: true },
+        ]);
+        if (consentError) {
+          toast.error(t("auth.googleError"));
+          setGoogleLoading(false);
+          return;
+        }
+        sessionStorage.removeItem("staysafe-google-terms");
+      }
+      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+      if (cancelled) return;
+      const destination = roles?.some((r) => r.role === "admin") ? "/admin"
+        : roles?.some((r) => r.role === "contractor") ? "/wykonawca" : redirectTo;
+      await navigate({ to: destination });
+    }
+    void finishSignIn().catch(() => { if (!cancelled) { toast.error(t("auth.googleError")); setGoogleLoading(false); } });
+    return () => { cancelled = true; };
+  }, [user?.id, redirectTo, navigate, t]);
+
+  async function signInGoogle(signup = false) {
+    if (googleLoading || loading) return;
+    if (signup && !acceptTerms) { toast.error(t("auth.errTermsRequired")); return; }
+    setGoogleLoading(true);
+    if (signup) sessionStorage.setItem("staysafe-google-terms", "accepted");
+    else sessionStorage.removeItem("staysafe-google-terms");
+    try {
+      const callback = new URL("/auth", window.location.origin);
+      callback.searchParams.set("redirect", redirectTo);
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: callback.href });
+      if (result.error) {
+        sessionStorage.removeItem("staysafe-google-terms");
+        toast.error(t("auth.googleError"));
+        return;
+      }
+      if (result.redirected) return;
+    } catch {
+      sessionStorage.removeItem("staysafe-google-terms");
+      toast.error(t("auth.googleError"));
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -196,6 +258,10 @@ function AuthPage() {
           </TabsList>
 
           <TabsContent value="signin">
+            <div className="mt-4 space-y-4">
+              <GoogleSignInButton onClick={() => { void signInGoogle(); }} disabled={loading || googleLoading} />
+              <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("auth.orEmail")}<span className="h-px flex-1 bg-border" /></div>
+            </div>
             <form onSubmit={signIn} className="mt-4 space-y-4">
               <div>
                 <Label htmlFor="email">{t("auth.email")}</Label>
@@ -351,6 +417,8 @@ function AuthPage() {
               <Button type="submit" disabled={loading || !acceptTerms} className="w-full rounded-xl">
                 {loading ? t("auth.creating") : t("auth.createAccount")}
               </Button>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("auth.orEmail")}<span className="h-px flex-1 bg-border" /></div>
+              <GoogleSignInButton onClick={() => { void signInGoogle(true); }} disabled={loading || googleLoading || !acceptTerms} />
             </form>
           </TabsContent>
         </Tabs>

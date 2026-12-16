@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Use the managed Lovable Google OAuth helper and a public /auth callback; validate same-origin destinations and navigate only after session validation to avoid protected-route callback loops.
+
 - Raw bids are readable only by the bidder, property owner, and admins; public winner badges use the aggregate get_user_stars RPC so badge rendering does not disclose individual bids.
 - Matching configuration is admin-readable and trust-score configuration is staff-readable; computation uses privileged backend paths rather than granting every signed-in user access to internal configuration.
 
