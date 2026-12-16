@@ -78,7 +78,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 glass border-b border-border/60">
       <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
         <Link to="/najem" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
-          <img src={logo} alt="StaySafe" className="h-10 w-10 rounded-full object-cover ring-1 ring-[var(--gold)]/40" />
+          <img src={logo} alt="StaySafe" className="h-12 w-12 shrink-0 rounded-full bg-white p-1 object-contain" />
           <span className="text-lg hidden sm:inline tracking-wide">
             Stay<span className="text-gold">Safe</span>
           </span>
