@@ -1,34 +1,51 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@/components/ui/button";
 import { CITIES, CITY_SLUGS } from "@/lib/cities";
+import { supabase } from "@/integrations/supabase/client";
+import { orderCitySlugs, shuffleCitySlugs } from "@/lib/city-offers";
 
-/** Warszawa zawsze na pozycji 1; pozycje 2–4 to 3 losowe miasta z pozostałej puli. */
-function pickCities(randomize: boolean): string[] {
-  const rest = CITY_SLUGS.filter((s) => s !== "warszawa");
-  if (randomize) {
-    for (let i = rest.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [rest[i], rest[j]] = [rest[j], rest[i]];
-    }
-  }
-  return ["warszawa", ...rest];
-}
-
-/**
- * City Connector — 4 karty miast między sekcją „Promowane" a „Najnowsze oferty".
- * Losowanie dopiero po zamontowaniu (SSR renderuje kolejność deterministyczną,
- * żeby uniknąć niezgodności hydratacji).
- */
+/** Count only active, unexpired listings, exactly as on the city pages. */
 export function CityConnector() {
-  const [slugs, setSlugs] = useState(() => pickCities(false));
+  const [emptyCityOrder, setEmptyCityOrder] = useState(() => [...CITY_SLUGS]);
   const [carouselRef, carousel] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1 });
+  const { data: counts, isError } = useQuery({
+    queryKey: ["city-available-offer-counts"],
+    staleTime: 60_000,
+    queryFn: async ({ signal }): Promise<Record<string, number>> => {
+      const now = new Date().toISOString();
+      const entries = await Promise.all(CITY_SLUGS.map(async (slug) => {
+        // Database count requests avoid row limits and downloading listing details.
+        const { count, error } = await supabase
+          .from("rental_listings")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "active")
+          .ilike("city", CITIES[slug]!.name)
+          .gt("expires_at", now)
+          .abortSignal(signal);
+        if (error) throw error;
+        if (count === null) throw new Error("Nie udało się pobrać liczby ofert.");
+        return [slug, count] as const;
+      }));
+      return Object.fromEntries(entries);
+    },
+  });
+  const slugs = useMemo(
+    () => counts ? orderCitySlugs(CITY_SLUGS, counts, emptyCityOrder) : CITY_SLUGS,
+    [counts, emptyCityOrder],
+  );
 
   useEffect(() => {
-    setSlugs(pickCities(true));
+    setEmptyCityOrder(shuffleCitySlugs(CITY_SLUGS));
   }, []);
+
+  useEffect(() => {
+    // Keep the highest-count city in view when counts change the slide order.
+    carousel?.scrollTo(0, true);
+  }, [carousel, slugs]);
 
   return (
     <section aria-label="Miasta z ofertami najmu" className="container mx-auto px-4 py-12">
@@ -62,6 +79,11 @@ export function CityConnector() {
             </div>
             <div className="flex flex-1 flex-col items-start gap-2 p-4">
               <h3 className="min-h-16 break-words font-semibold leading-snug">{city.cardTitle}</h3>
+              <p className="text-sm font-semibold text-gold" data-testid="city-offer-count">
+                {counts
+                  ? <>Dostępne oferty: <span className="tabular-nums">{counts[slug] ?? 0}</span></>
+                  : isError ? "Liczba ofert chwilowo niedostępna" : "Sprawdzamy liczbę ofert…"}
+              </p>
               <p className="text-xs text-muted-foreground">
                 Sprawdzone oferty dla zweryfikowanych najemców
               </p>

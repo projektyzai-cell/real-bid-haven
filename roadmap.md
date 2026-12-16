@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Liczba dostępnych ofert na kafelkach miast; kolejność malejąca i losowanie miast bez ofert — sprawdzenie testów i podglądu
+
 - [x] Logowanie i rejestracja przez Google z obecnym profilem StaySafe — przyciski i rozpoczęcie logowania sprawdzone; pełne logowanie wymaga konta Google użytkownika
 
 - [x] Osobne strony ogłoszeń dla wszystkich 51 miast z list rozwijanych
@@ -24,7 +26,7 @@
 - [x] Panel admina — konta użytkownik: liczba wystawionych ofert do wynajmu (kolumna "Oferty")
 - [x] Automatyczny e-mail do Wynajmującego przy nowym zainteresowaniu Najemcy — przez własny Resend (noreply@staysafe.pl)
 - [x] Link powrotu do listy artykułów na dole każdego artykułu (taki sam jak na górze)
-- [x] Sekcja „City Connector" na /najem (Warszawa zawsze 1., 3 losowe miasta) + 9 stron SEO miast pod /najem/miasto/[miasto] z pustym stanem
+- [x] Sekcja „City Connector" na /najem + strony SEO miast pod /najem/miasto/[miasto] z pustym stanem
 - [x] Strony miast: złoty przycisk „Zobacz oferty", filtr rodzaju (mieszkanie/pokój/dom), bez promowanych na górze, 3 najnowsze oferty z całego serwisu pod listą
 - [x] Artykuł bloga: u góry link do bloga + „Zobacz kolejny artykuł: [tytuł]", na dole link do bloga + „Zobacz także" z linkiem do poprzedniego artykułu
 - [x] Mapa strony: data ostatniej modyfikacji 2026-11-12 przy wszystkich 51 stronach miast
