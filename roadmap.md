@@ -1,6 +1,7 @@
 # Roadmap
 
 - [ ] Liczba dostępnych ofert na kafelkach miast; kolejność malejąca i losowanie miast bez ofert — sprawdzenie testów i podglądu
+- [ ] Paszport Najemcy: wektorowy PDF A4, pełne imię i nazwisko w uprawnionych widokach, sprawdzenie eksportu i długiej treści; bez zmiany dostępu ani logiki biznesowej
 
 - [x] Logowanie i rejestracja przez Google z obecnym profilem StaySafe — przyciski i rozpoczęcie logowania sprawdzone; pełne logowanie wymaga konta Google użytkownika
 

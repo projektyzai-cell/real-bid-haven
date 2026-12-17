@@ -85,6 +85,9 @@ function MyPassportPage() {
 function toPassport(p: any, externalLeaseCount: number, internalLeaseCount: number): PassportData {
   return {
     displayName: p.display_name ?? "—",
+    firstName: p.first_name,
+    lastName: p.last_name,
+    showIdentityName: true,
     serial: p.passport_serial ?? "—",
     issuedAt: p.passport_issued_at ?? p.passport_generated_at,
     expiresAt: p.passport_expires_at,

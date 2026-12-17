@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ShieldCheck, AlertCircle, Download, Share2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PassportDownloadButton } from "@/components/PassportDownloadButton";
 import { TenantPassportCard, type PassportData } from "@/components/TenantPassportCard";
 
 export const Route = createFileRoute("/p/$code")({
@@ -41,8 +42,6 @@ function PublicPassportPage() {
       return toPassport(profile, extCount ?? 0, intCount ?? 0);
     },
   });
-
-  const handlePrint = () => window.print();
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -135,14 +134,7 @@ function PublicPassportPage() {
             >
               <Share2 className="h-3.5 w-3.5" /> Kopiuj link
             </Button>
-            <Button 
-              onClick={handlePrint} 
-              variant="outline" 
-              size="sm"
-              className="gap-1.5 rounded-full border-[var(--gold)]/40 bg-card text-foreground hover:bg-[var(--gold)]/10"
-            >
-              <Download className="h-3.5 w-3.5" /> Pobierz PDF
-            </Button>
+            <PassportDownloadButton data={passportPayload} label="Pobierz PDF" variant="outline" size="sm" className="gap-1.5 rounded-full border-[var(--gold)]/40 bg-card text-foreground hover:bg-[var(--gold)]/10" />
           </div>
         </div>
 
