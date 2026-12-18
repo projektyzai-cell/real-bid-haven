@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck, ArrowRight, Search, Sparkles, CheckCircle2, Magnet, FileSignature, Wrench, Award, Key, Home, Star } from "lucide-react";
-import logo from "@/assets/logo.jpg";
+import passportLogo from "@/assets/staysafe-passport-logo.png.asset.json";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,8 @@ export const Route = createFileRoute("/najem/")({
       { name: "description", content: "Bezpieczny najem mieszkania, profesjonalna weryfikacja najemcy i innowacyjny paszport najemcy. Kompleksowa obsługa i ochrona wynajmu nieruchomości." },
       { property: "og:title", content: "StaySafe — bezpieczny najem droższy od pieniędzy" },
       { property: "og:description", content: "Bezpieczny najem, weryfikacja najemcy i paszport najemcy. Precyzyjne dopasowanie, ochrona i system Smart Match wynajmu mieszkań i pokoi. Sprawdź StaySafe" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: NajemHub,
@@ -103,10 +105,10 @@ function PassportCard() {
     { title: "Profil społecznościowy", text: "LinkedIn / Kontakt" },
   ];
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-lg" aria-label="Przykładowy Paszport Najemcy">
+    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-lg" role="region" aria-label="Przykładowy Paszport Najemcy">
+      <div className="border-b border-border bg-surface px-5 py-2 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Przykładowy paszport · dane demonstracyjne</div>
       <div className="flex items-start justify-between gap-3 bg-linear-to-b from-emerald-tint to-card px-5 pb-3 pt-5">
         <div className="flex min-w-0 items-center gap-3">
-          <img src={logo} alt="" className="h-11 w-11 shrink-0 rounded-full bg-white object-contain" />
           <div className="min-w-0">
             <div className="text-sm font-bold text-foreground">StaySafe</div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-foreground">Paszport Najemcy</div>
@@ -118,7 +120,10 @@ function PassportCard() {
             <Star className="h-2.5 w-2.5 fill-current" /> Najemca Premium
           </span>
           <span className="rounded-full bg-emerald-tint px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-hover">Profil zweryfikowany</span>
-          <span className="font-mono text-[10px] text-muted-foreground">SS-A1B2C3D4</span>
+          <div className="mt-1 flex items-center gap-2">
+            <span className="font-mono text-[10px] text-muted-foreground">SS-A1B2C3D4</span>
+            <img src={passportLogo.url} alt="Logo StaySafe" width={48} height={48} fetchPriority="high" className="h-12 w-12 shrink-0 rounded-full bg-card p-0.5 object-contain" />
+          </div>
         </div>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4">
