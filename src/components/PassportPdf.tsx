@@ -1,13 +1,15 @@
 import React from "react";
 import { Document, Page, View, Text, Svg, Path, Circle, Rect, Defs, LinearGradient, Stop, StyleSheet, Font, pdf, Link } from "@react-pdf/renderer";
 import QRCode from "qrcode";
+import { PDFDocument, rgb } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 import { passportName, passportTier, passportTrustLabel, passportAspects, passportDeclarations, type PassportData } from "@/lib/passport-presentation";
 
 const NAVY = "#0B132B";
 const NAVY_2 = "#101a3a";
 const GOLD = "#D4AF37";
 const styles = StyleSheet.create({
-  page: { backgroundColor: NAVY, color: "#ffffff", fontFamily: "PassportSans", fontSize: 9, lineHeight: 1.4, padding: 36, paddingBottom: 54 },
+  page: { backgroundColor: NAVY, color: "#ffffff", fontFamily: "PassportSans", fontSize: 9, padding: 36, paddingBottom: 54 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#554727", paddingBottom: 12, marginBottom: 16 },
   brand: { fontSize: 8, color: GOLD, fontWeight: 700, letterSpacing: 2 },
   serial: { fontSize: 16, fontWeight: 700 },
@@ -25,13 +27,13 @@ const styles = StyleSheet.create({
   statTitle: { color: GOLD, fontSize: 7, lineHeight: 1.4, fontWeight: 700 },
   card: { padding: 12, borderWidth: 1, borderColor: "#554727", borderRadius: 12, backgroundColor: NAVY_2, marginBottom: 16 },
   strong: { fontSize: 10, fontWeight: 700, lineHeight: 1.4, marginBottom: 6 },
-  body: { color: "#d8dae1", lineHeight: 1.5 },
+  body: { color: "#d8dae1", fontSize: 9, lineHeight: 1.5 },
   aspectRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
   aspect: { flexBasis: 0, flexGrow: 1, minHeight: 96, padding: 10, borderRadius: 8, borderWidth: 1, borderColor: "#346153", backgroundColor: NAVY_2 },
   aspectTitle: { fontSize: 10, fontWeight: 700, lineHeight: 1.4, marginBottom: 6 },
   declaration: { flexDirection: "row", gap: 8, marginBottom: 6 },
   footer: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: "#554727", paddingTop: 12 },
-  pageNumber: { position: "absolute", bottom: 22, left: 36, right: 36, textAlign: "center", fontSize: 8, color: "#b8bbc6" },
+  pageNumber: { position: "absolute", bottom: 22, left: 36, right: 36, textAlign: "center", fontSize: 8, lineHeight: 1.2, color: "#b8bbc6" },
 });
 
 function Shield({ size = 52 }: { size?: number }) {
@@ -147,7 +149,6 @@ export function PassportPdf({ data }: { data: PassportData }) {
         <Text style={styles.muted}>„Bezpieczeństwo droższe od pieniędzy"</Text>
         <View style={{ alignItems: "flex-end", gap: 6 }}><Text style={styles.brand}>Zweryfikuj autentyczność</Text><Link src={url}><Qr url={url} /></Link></View>
       </View>
-      <Text style={styles.pageNumber} fixed render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
     </Page>
   </Document>;
 }
@@ -159,5 +160,18 @@ export async function createPassportPdfBlob(data: PassportData): Promise<Blob> {
     { src: "/fonts/PassportSans-Bold.ttf", fontWeight: 700 },
   ] });
   Font.registerHyphenationCallback((word) => [word]);
-  return pdf(<PassportPdf data={data} />).toBlob();
+  const blob = await pdf(<PassportPdf data={data} />).toBlob();
+  // Stamp after pagination; this avoids renderer dynamic-footer clipping.
+  const document = await PDFDocument.load(await blob.arrayBuffer());
+  document.registerFontkit(fontkit);
+  const fontResponse = await fetch("/fonts/PassportSans-Regular.ttf");
+  if (!fontResponse.ok) throw new Error("Nie udało się załadować czcionki PDF.");
+  const font = await document.embedFont(await fontResponse.arrayBuffer(), { subset: true });
+  const pages = document.getPages();
+  pages.forEach((page, index) => {
+    const label = `${index + 1} / ${pages.length}`;
+    page.drawText(label, { x: (page.getWidth() - font.widthOfTextAtSize(label, 8)) / 2, y: 22, size: 8, font, color: rgb(0.72, 0.73, 0.78) });
+  });
+  const bytes = await document.save();
+  return new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
 }
