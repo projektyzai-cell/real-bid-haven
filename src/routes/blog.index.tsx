@@ -52,7 +52,7 @@ function BlogIndex() {
               key={p.id}
               to="/blog/$slug"
               params={{ slug: p.slug }}
-              className="group overflow-hidden rounded-3xl border border-border bg-card/60 shadow-card transition hover:-translate-y-0.5 hover:shadow-glow"
+              className="group overflow-hidden rounded-3xl border border-border bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-glow"
             >
               {p.cover_image_url ? (
                 <img src={p.cover_image_url} alt={p.title} loading="lazy" className="aspect-[16/10] w-full object-contain transition group-hover:scale-105" />

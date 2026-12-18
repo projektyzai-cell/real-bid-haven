@@ -223,7 +223,7 @@ function MyRequestsPage() {
                       {myOffers.map((o) => {
                         const thumb = o.listing?.images?.[o.listing.main_image_index ?? 0] ?? o.listing?.images?.[0];
                         return (
-                        <li key={o.id} className="rounded-2xl border bg-background/40 p-3">
+                        <li key={o.id} className="rounded-2xl border bg-background p-3">
                           <div className="flex flex-wrap items-start gap-3">
                             {o.listing ? (
                               <Link to="/najem/oferty/$id" params={{ id: o.listing.id }} className="block shrink-0">
@@ -240,7 +240,7 @@ function MyRequestsPage() {
                                 {typeof o.match_score === "number" && (
                                   <Badge
                                     variant="outline"
-                                    className={`rounded-full text-[10px] font-bold uppercase tracking-wider ${o.match_score >= 90 ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-600" : o.match_score >= 75 ? "border-amber-500/50 bg-amber-500/10 text-amber-600" : "border-muted-foreground/30 text-muted-foreground"}`}
+                                    className={`rounded-full text-[10px] font-bold uppercase tracking-wider ${o.match_score >= 90 ? "border-emerald-border bg-emerald-tint text-emerald-hover" : o.match_score >= 75 ? "border-gold-border bg-gold-tint text-gold" : "border-muted-foreground/30 text-muted-foreground"}`}
                                     title={t("myreq.matchHint")}
                                   >
                                     {t("myreq.match", { score: o.match_score })}
@@ -253,7 +253,7 @@ function MyRequestsPage() {
                                   {o.listing.title} <span className="text-xs text-muted-foreground">· {o.listing.rooms} {t("myreq.rooms")} · {o.listing.area_m2} m²</span>
                                 </Link>
                               )}
-                              {o.property_address && <div className="mt-1 text-xs">📍 {o.property_address}</div>}
+                              {o.property_address && <div className="mt-1 text-xs">{o.property_address}</div>}
                               <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm">{o.description}</p>
                             </div>
                             <div className="flex flex-col items-end gap-2">
@@ -266,7 +266,7 @@ function MyRequestsPage() {
                                       <div className="mt-1 flex flex-wrap gap-2">
                                         {(txnMap as any)[o.listing.id].chat_id && (
                                           <Link to="/najem/chats/$id" params={{ id: (txnMap as any)[o.listing.id].chat_id }}
-                                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-gold hover:bg-[var(--gold)]/20">
+                                            className="inline-flex items-center gap-1 rounded-xl border border-gold-border bg-gold-tint px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-gold hover:bg-gold-tint">
                                             <MessageCircle className="h-3 w-3" /> {t("myreq.offerChat")}
                                           </Link>
                                         )}
@@ -277,7 +277,7 @@ function MyRequestsPage() {
                                         {(txnMap as any)[o.listing.id].state !== "completed" && (
                                           <button
                                             onClick={() => setSignTxn((txnMap as any)[o.listing!.id].id)}
-                                            className="inline-flex items-center gap-1 rounded-xl bg-[var(--gold)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-black hover:opacity-90">
+                                            className="inline-flex items-center gap-1 rounded-xl bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
                                             <FileSignature className="h-3 w-3" /> {t("myreq.contractSigned")}
                                           </button>
                                         )}
@@ -288,7 +288,7 @@ function MyRequestsPage() {
                               ) : o.status === "rejected" ? (
                                 <Badge variant="outline" className="rounded-full">{t("myreq.rejected")}</Badge>
                               ) : (
-                                <Button size="sm" className="rounded-xl bg-[var(--gold)] text-black hover:bg-[var(--gold)]/90" onClick={() => acceptOffer(o.id)}>
+                                <Button size="sm" className="rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover" onClick={() => acceptOffer(o.id)}>
                                   <MessageCircle className="h-4 w-4" /> {t("myreq.interestedBtn")}
                                 </Button>
                               )}
@@ -404,14 +404,14 @@ function TenantLeasesSection({ userId }: { userId: string | undefined }) {
                   </Badge>
                   {t2.chat_id && (
                     <Link to="/najem/chats/$id" params={{ id: t2.chat_id }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-gold hover:bg-[var(--gold)]/20">
+                      className="inline-flex items-center gap-1 rounded-xl border border-gold-border bg-gold-tint px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-gold hover:bg-gold-tint">
                       <MessageCircle className="h-3 w-3" /> {t("myreq.chat")}
                     </Link>
                   )}
                   {finished && (
                     <button
                       onClick={() => setRating({ contractId: t2.id, landlordId: t2.landlord_id, listingId: t2.listing_id })}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#f59e0b] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-black hover:opacity-90">
+                      className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
                       <Star className="h-3 w-3" /> {t("myreq.rateLandlord")}
                     </button>
                   )}

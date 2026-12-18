@@ -349,9 +349,9 @@ function NewRentalListing() {
       {/* ── ONBOARDING / EXPLAINER ──────────────────────────────── */}
       <section
         aria-label="Jak działa inteligentne wystawianie oferty StaySafe"
-        className="relative mt-6 overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-white/[0.04] via-white/[0.02] to-transparent p-5 backdrop-blur-sm shadow-card"
+        className="relative mt-6 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-white/[0.04] via-white/[0.02] to-transparent p-5 backdrop-blur-sm shadow-card"
       >
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[var(--gold)]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gold-tint blur-3xl" />
         <div className="relative flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-gold" />
           <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-gold">
@@ -364,7 +364,7 @@ function NewRentalListing() {
               n: 1, icon: Package, title: "Dodaj swoje nieruchomości",
               body: (
                 <>
-                  Wystaw jedno lub kilka mieszkań jednocześnie. Wypełnij profil oferty jak najdokładniej (standard, preferencje, kaucja), aby algorytm dobrał idealnych lokatorów. <em className="text-amber-400/80" title="Zbyt rygorystyczne wymagania drastycznie obniżają liczbę dopasowań">Wskazówka: zachowaj optymalny balans!</em>
+                  Wystaw jedno lub kilka mieszkań jednocześnie. Wypełnij profil oferty jak najdokładniej (standard, preferencje, kaucja), aby algorytm dobrał idealnych lokatorów. <em className="text-gold" title="Zbyt rygorystyczne wymagania drastycznie obniżają liczbę dopasowań">Wskazówka: zachowaj optymalny balans!</em>
                 </>
               ),
             },
@@ -387,9 +387,9 @@ function NewRentalListing() {
           ].map((s) => {
             const Icon = s.icon;
             return (
-              <li key={s.n} className="relative rounded-2xl border border-white/5 bg-background/30 p-4">
+              <li key={s.n} className="relative rounded-2xl border border-border bg-background p-4">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 text-[11px] font-bold text-gold">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-gold-border bg-gold-tint text-[11px] font-bold text-gold">
                     {s.n}
                   </span>
                   <Icon className="h-3.5 w-3.5 text-gold/80" />
@@ -411,7 +411,7 @@ function NewRentalListing() {
 
         {/* ADRES */}
         <SectionTitle>Podaj adres nieruchomości, którą planujesz wynająć</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-4">
+        <div className="rounded-2xl border bg-background p-4 space-y-4">
           <LocationPicker
             required
             value={{ city: form.city, district: form.district, street: form.street }}
@@ -425,7 +425,7 @@ function NewRentalListing() {
 
         {/* INFORMACJE O NIERUCHOMOŚCI */}
         <SectionTitle>Informacje o nieruchomości</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-4">
+        <div className="rounded-2xl border bg-background p-4 space-y-4">
           <div>
             <Label className="mb-2 block">Co chcesz wynająć?</Label>
             <div className="grid grid-cols-3 gap-2">
@@ -437,7 +437,7 @@ function NewRentalListing() {
                 <button key={id} type="button" onClick={() => setPropertyType(id)}
                   className={`h-10 rounded-xl border text-sm font-semibold transition ${
                     propertyType === id
-                      ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                      ? "border-[var(--gold)] bg-gold-tint text-gold"
                       : "border-border text-muted-foreground hover:text-foreground"
                   }`}>
                   {label}
@@ -458,7 +458,7 @@ function NewRentalListing() {
                   <button key={id} type="button" onClick={() => setApartmentSubtype(id)}
                     className={`h-10 rounded-xl border text-xs font-semibold transition ${
                       apartmentSubtype === id
-                        ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                        ? "border-[var(--gold)] bg-gold-tint text-gold"
                         : "border-border text-muted-foreground hover:text-foreground"
                     }`}>
                     {label}
@@ -547,7 +547,7 @@ function NewRentalListing() {
 
           {/* TURA C – dodatkowe informacje o pokoju: WYŁĄCZNIE przy wystawianiu pokoju */}
           {propertyType === "room" && (
-            <div className="space-y-4 rounded-2xl border border-white/5 bg-background/30 p-4">
+            <div className="space-y-4 rounded-2xl border border-border bg-background p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-gold">Dodatkowe informacje o pokoju</p>
 
               <div>
@@ -561,14 +561,14 @@ function NewRentalListing() {
                       onClick={() => setExtras((s) => ({ ...s, room_lock: v }))}
                       className={`h-9 rounded-xl border text-xs font-semibold transition ${
                         extras.room_lock === v
-                          ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                          ? "border-[var(--gold)] bg-gold-tint text-gold"
                           : "border-border text-muted-foreground hover:text-foreground"
                       }`}>{label}</button>
                   ))}
                 </div>
               </div>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border bg-background/50 p-3 text-sm">
+              <label className="flex items-center justify-between gap-3 rounded-xl border bg-background p-3 text-sm">
                 <span>Właściciel mieszka w nieruchomości?</span>
                 <Checkbox checked={extras.owner_lives_in}
                   onCheckedChange={(v) => setExtras((s) => ({ ...s, owner_lives_in: v === true }))} />
@@ -585,7 +585,7 @@ function NewRentalListing() {
                       onClick={() => setExtras((s) => ({ ...s, room_occupancy: v }))}
                       className={`h-9 rounded-xl border text-xs font-semibold transition ${
                         extras.room_occupancy === v
-                          ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                          ? "border-[var(--gold)] bg-gold-tint text-gold"
                           : "border-border text-muted-foreground hover:text-foreground"
                       }`}>{label}</button>
                   ))}
@@ -607,7 +607,7 @@ function NewRentalListing() {
                 </div>
               </div>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border bg-background/50 p-3 text-sm">
+              <label className="flex items-center justify-between gap-3 rounded-xl border bg-background p-3 text-sm">
                 <span>Oddzielne WC</span>
                 <Checkbox checked={extras.separate_wc}
                   onCheckedChange={(v) => setExtras((s) => ({ ...s, separate_wc: v === true }))} />
@@ -623,7 +623,7 @@ function NewRentalListing() {
                     ["garden", "Ogród"],
                     ["basement", "Piwnica lub komórka lokatorska"],
                   ] as const).map(([v, label]) => (
-                    <label key={v} className="flex items-center gap-2 rounded-xl border bg-background/50 p-2.5 text-sm">
+                    <label key={v} className="flex items-center gap-2 rounded-xl border bg-background p-2.5 text-sm">
                       <Checkbox checked={extras.common_areas.includes(v)}
                         onCheckedChange={(c) => setExtras((s) => ({
                           ...s,
@@ -651,7 +651,7 @@ function NewRentalListing() {
                 <Input type="number" min={0} step="0.01" value={form.plot_area_m2}
                   onChange={(e) => setF("plot_area_m2", e.target.value as never)} className="mt-1.5 rounded-xl" />
               </div>
-              <label className="flex items-center gap-2 rounded-xl border bg-background/50 p-3 text-sm sm:col-span-2">
+              <label className="flex items-center gap-2 rounded-xl border bg-background p-3 text-sm sm:col-span-2">
                 <Checkbox checked={flags.has_basement} onCheckedChange={() => toggle("has_basement")} />
                 Dom z piwnicą
               </label>
@@ -660,7 +660,7 @@ function NewRentalListing() {
 
           {/* TURA 1 – dodatkowe informacje o domu */}
           {propertyType === "house" && (
-            <div className="space-y-4 rounded-2xl border border-white/5 bg-background/30 p-4">
+            <div className="space-y-4 rounded-2xl border border-border bg-background p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-gold">Dodatkowe informacje o domu</p>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -708,7 +708,7 @@ function NewRentalListing() {
                     ["fenced", "Teren ogrodzony"],
                     ["intercom", "Domofon lub wideofon"],
                   ] as const).map(([v, label]) => (
-                    <label key={v} className="flex items-center gap-2 rounded-xl border bg-background/50 p-2.5 text-sm">
+                    <label key={v} className="flex items-center gap-2 rounded-xl border bg-background p-2.5 text-sm">
                       <Checkbox checked={extras.security_features.includes(v)}
                         onCheckedChange={(c) => setExtras((s) => ({
                           ...s,
@@ -728,7 +728,7 @@ function NewRentalListing() {
 
         {/* WARUNKI UMOWY */}
         <SectionTitle>Warunki umowy</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-4">
+        <div className="rounded-2xl border bg-background p-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label>Czynsz najmu (PLN/mc)</Label>
@@ -740,15 +740,15 @@ function NewRentalListing() {
               <Input type="number" min={0} step="0.01" value={form.admin_fee} onChange={(e) => setF("admin_fee", Number(e.target.value))} className="mt-1.5 rounded-xl" />
               <p className="mt-1 text-[11px] text-muted-foreground">Opłata do spółdzielni / wspólnoty / zarządcy nieruchomości.</p>
             </div>
-            <div className="sm:col-span-2 rounded-xl border bg-background/40 p-3 space-y-2">
+            <div className="sm:col-span-2 rounded-xl border bg-background p-3 space-y-2">
               <div className="text-sm font-semibold">Media</div>
               <div className="flex flex-wrap gap-2 text-sm">
                 <button type="button" onClick={() => setF("utilities_by_usage", false)}
-                  className={`rounded-lg border px-3 py-1.5 ${!form.utilities_by_usage ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold" : "border-border"}`}>
+                  className={`rounded-lg border px-3 py-1.5 ${!form.utilities_by_usage ? "border-[var(--gold)] bg-gold-tint text-gold" : "border-border"}`}>
                   Zaliczka miesięczna
                 </button>
                 <button type="button" onClick={() => setF("utilities_by_usage", true)}
-                  className={`rounded-lg border px-3 py-1.5 ${form.utilities_by_usage ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold" : "border-border"}`}>
+                  className={`rounded-lg border px-3 py-1.5 ${form.utilities_by_usage ? "border-[var(--gold)] bg-gold-tint text-gold" : "border-border"}`}>
                   Rozliczenie wg zużycia
                 </button>
               </div>
@@ -764,7 +764,7 @@ function NewRentalListing() {
                 </p>
               )}
             </div>
-            <div className="sm:col-span-2 rounded-xl border border-[var(--gold)]/30 bg-[var(--gold)]/5 p-3 text-sm">
+            <div className="sm:col-span-2 rounded-xl border border-gold-border bg-gold-tint p-3 text-sm">
               Łączna kwota miesięczna: <strong className="text-gold">{((form.rent_base || 0) + (form.admin_fee || 0) + (form.utilities_by_usage ? 0 : (form.utilities_advance || 0))).toLocaleString("pl-PL")} PLN / mc</strong>
               {form.utilities_by_usage && <span className="block text-[11px] text-muted-foreground">+ media wg zużycia</span>}
             </div>
@@ -841,7 +841,7 @@ function NewRentalListing() {
 
         {/* INNE PREFERENCJE */}
         <SectionTitle>Inne preferencje</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-2">
+        <div className="rounded-2xl border bg-background p-4 space-y-2">
           <label className="flex items-start gap-3 text-sm">
             <Checkbox checked={flags.pets_caged_allowed} onCheckedChange={() => toggle("pets_caged_allowed")} className="mt-0.5" />
             <span>Zgadzam się na zwierzęta klatkowe (np. chomik, królik)</span>
@@ -871,7 +871,7 @@ function NewRentalListing() {
 
         {/* OPIS + ZDJĘCIA */}
         <SectionTitle>Opis i zdjęcia</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-4">
+        <div className="rounded-2xl border bg-background p-4 space-y-4">
           <div>
             <Label>Opis</Label>
             <Textarea required rows={5} value={form.description} onChange={(e) => setF("description", e.target.value)} className="mt-1.5 rounded-xl" />
@@ -883,12 +883,12 @@ function NewRentalListing() {
                 onChange={(urls, idx) => { setImages(urls); setMainIdx(idx); }} />
             </div>
           </div>
-          <label className="flex items-center gap-2 rounded-xl border bg-background/50 p-3 text-sm">
+          <label className="flex items-center gap-2 rounded-xl border bg-background p-3 text-sm">
             <Checkbox checked={form.has_energy_cert} onCheckedChange={(v) => setF("has_energy_cert", v === true)} />
             Posiadam świadectwo charakterystyki energetycznej (ŚChE)
           </label>
           {!form.has_energy_cert && (
-            <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+            <div className="space-y-2 rounded-xl border border-gold-border bg-gold-tint p-3 text-sm">
               <label className="flex items-start gap-2">
                 <Checkbox checked={form.wants_energy_cert_discount}
                   onCheckedChange={(v) => setF("wants_energy_cert_discount", v === true)} className="mt-0.5" />
@@ -908,7 +908,7 @@ function NewRentalListing() {
                     <Input type="email" value={form.sche_contact_email} onChange={(e) => setF("sche_contact_email", e.target.value)}
                       placeholder="you@example.com" className="mt-1 rounded-lg" />
                   </div>
-                  <label className="sm:col-span-2 flex items-start gap-2 rounded-lg border bg-background/60 p-2.5 text-xs">
+                  <label className="sm:col-span-2 flex items-start gap-2 rounded-lg border bg-background p-2.5 text-xs">
                     <Checkbox checked={form.sche_rodo_consent}
                       onCheckedChange={(v) => setF("sche_rodo_consent", v === true)} className="mt-0.5" />
                     <span>

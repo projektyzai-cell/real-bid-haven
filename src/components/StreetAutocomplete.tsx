@@ -74,11 +74,11 @@ export function StreetAutocomplete({ city, value, onChange, placeholder, disable
         }}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className={`h-10 rounded-xl pr-9 ${showWarn ? "border-amber-500/60" : picked && query ? "border-emerald-500/50" : ""}`}
+        className={`h-10 rounded-xl pr-9 ${showWarn ? "border-gold-border" : picked && query ? "border-emerald-border" : ""}`}
       />
       {loading && <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin text-muted-foreground" />}
-      {!loading && picked && query && <Check className="absolute right-3 top-3 h-4 w-4 text-emerald-500" />}
-      {!loading && showWarn && <AlertCircle className="absolute right-3 top-3 h-4 w-4 text-amber-500" />}
+      {!loading && picked && query && <Check className="absolute right-3 top-3 h-4 w-4 text-emerald-hover" />}
+      {!loading && showWarn && <AlertCircle className="absolute right-3 top-3 h-4 w-4 text-gold" />}
       {open && hits.length > 0 && (
         <ul className="absolute z-50 mt-1 max-h-64 w-full overflow-auto rounded-xl border bg-popover shadow-lg">
           {hits.map((h) => (
@@ -94,7 +94,7 @@ export function StreetAutocomplete({ city, value, onChange, placeholder, disable
         </ul>
       )}
       {showWarn && (
-        <p className="mt-1 text-[11px] text-amber-500">
+        <p className="mt-1 text-[11px] text-gold">
           Wybierz ulicę z listy podpowiedzi, aby system mógł dokładnie zlokalizować adres.
         </p>
       )}

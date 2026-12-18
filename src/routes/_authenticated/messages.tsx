@@ -332,10 +332,10 @@ function MessagesPage() {
 
   return (
     <div className="container mx-auto max-w-7xl px-2 py-4 sm:px-4 sm:py-8">
-      <div className="grid h-[calc(100vh-9rem)] grid-cols-1 overflow-hidden rounded-3xl border border-border/60 bg-card/40 shadow-card backdrop-blur md:grid-cols-[340px_1fr] lg:grid-cols-[420px_1fr]">
+      <div className="grid h-[calc(100vh-9rem)] grid-cols-1 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-card backdrop-blur md:grid-cols-[340px_1fr] lg:grid-cols-[420px_1fr]">
         {/* LEFT — Inbox */}
         <aside
-          className={`min-h-0 flex-col border-r border-border/60 bg-background/60 ${
+          className={`min-h-0 flex-col border-r border-border/60 bg-background ${
             showRight ? "hidden md:flex" : "flex"
           }`}
         >
@@ -509,7 +509,7 @@ function ChatCard({
   return (
     <button
       onClick={onClick}
-      className={`w-full overflow-hidden rounded-2xl border bg-card/40 text-left transition hover:-translate-y-0.5 ${
+      className={`w-full overflow-hidden rounded-2xl border bg-card text-left transition hover:-translate-y-0.5 ${
         active ? "border-gold bg-card" : "border-border/40"
       }`}
     >
@@ -552,11 +552,11 @@ function ChatCard({
           )}
         </div>
       </div>
-      <div className="flex items-center justify-between border-t border-border/40 bg-background/40 px-4 py-1.5 text-[11px] font-semibold text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border/40 bg-background px-4 py-1.5 text-[11px] font-semibold text-muted-foreground">
         {chat.type === "smart-match" ? (
           <span className="text-gold">⚡ Smart Match: {chat.matchScore ?? 0}%</span>
         ) : (
-          <span>💬 Standardowe zapytanie</span>
+          <span>Standardowe zapytanie</span>
         )}
       </div>
     </button>
@@ -575,7 +575,7 @@ function AdminCard({
   return (
     <button
       onClick={onClick}
-      className={`w-full overflow-hidden rounded-2xl border bg-card/40 text-left transition hover:-translate-y-0.5 ${
+      className={`w-full overflow-hidden rounded-2xl border bg-card text-left transition hover:-translate-y-0.5 ${
         active ? "border-gold bg-card" : "border-border/40"
       } ${!msg.read_at ? "ring-1 ring-gold/40" : ""}`}
     >
@@ -598,8 +598,8 @@ function AdminCard({
           {formatShort(msg.created_at)}
         </span>
       </div>
-      <div className="border-t border-border/40 bg-background/40 px-4 py-1.5 text-[11px] font-semibold text-muted-foreground">
-        🛡️ Komunikat systemowy StaySafe
+      <div className="border-t border-border/40 bg-background px-4 py-1.5 text-[11px] font-semibold text-muted-foreground">
+        Komunikat systemowy StaySafe
       </div>
     </button>
   );
@@ -618,7 +618,7 @@ function AdminViewport({
 }) {
   return (
     <>
-      <div className="flex items-center justify-between border-b border-border/40 bg-background/60 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-border/40 bg-background px-6 py-4">
         <button
           onClick={onBack}
           className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:hidden"
@@ -808,7 +808,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
         .update({ tenant_passport_sent_at: new Date().toISOString() } as never)
         .eq("id", chat.id);
       if (error) throw new Error(error.message);
-      await postSystem("📇 Najemca udostępnił swój Paszport Najemcy. Wynajmujący może teraz zweryfikować dane na jego profilu.");
+      await postSystem("Najemca udostępnił swój Paszport Najemcy. Wynajmujący może teraz zweryfikować dane na jego profilu.");
     },
     onSuccess: () => {
       toast.success("Paszport został udostępniony wynajmującemu.");
@@ -846,7 +846,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
         .update(patch as never)
         .eq("id", chat.id);
       if (error) throw new Error(error.message);
-      await postSystem(`🖊️ ${isTenant ? "Najemca" : "Wynajmujący"} zaakceptował, że będzie stroną umowy najmu.`);
+      await postSystem(`${isTenant ? "Najemca" : "Wynajmujący"} zaakceptował, że będzie stroną umowy najmu.`);
     },
     onSuccess: () => {
       toast.success("Akceptacja strony umowy zapisana.");
@@ -932,17 +932,17 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
   const step5: StepState = bothPartyAccepted ? "active" : "pending";
   const steps: { label: string; state: StepState }[] = [
     { label: "1. Dopasowanie ⚡", state: "completed" },
-    { label: "2. Rozmowa 💬", state: step2 },
-    { label: "3. Akceptacja dopasowania 🤝", state: step3 },
-    { label: "4. Akceptacja stron umowy 🖊️", state: step4 },
-    { label: "5. Finał i Umowa 📑", state: step5 },
+    { label: "2. Rozmowa", state: step2 },
+    { label: "3. Akceptacja dopasowania", state: step3 },
+    { label: "4. Akceptacja stron umowy", state: step4 },
+    { label: "5. Finał i Umowa", state: step5 },
   ];
 
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {withdrawn && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/95 p-6 text-center backdrop-blur">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background p-6 text-center backdrop-blur">
           <XCircle className="h-12 w-12 text-destructive" />
           <p className="max-w-sm text-base font-bold text-destructive">
             {withdrawnByMe
@@ -963,7 +963,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
       )}
 
       {/* Header */}
-      <div className="border-b border-border/40 bg-background/60 px-5 py-4">
+      <div className="border-b border-border/40 bg-background px-5 py-4">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -1003,7 +1003,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                   s.state === "active"
                     ? "border-gold bg-card text-gold shadow"
                     : s.state === "completed"
-                      ? "border-emerald-500/60 bg-card text-emerald-400"
+                      ? "border-emerald-border bg-card text-emerald-hover"
                       : "border-border/60 bg-card text-muted-foreground"
                 }`}
               >
@@ -1041,7 +1041,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                   : m.content === "passport_shared"
                     ? "Najemca udostępnił Ci swój Paszport StaySafe."
                   : m.content === "lease_completed"
-                      ? "🎉 Umowa zawarta obustronnie — sprawdź sekcję „Aktywne i zakończone umowy”."
+                      ? "Umowa zawarta obustronnie — sprawdź sekcję „Aktywne i zakończone umowy”."
                       : m.content === "tenant_signed_awaiting_landlord"
                         ? "✍️ Najemca podpisał umowę i zaproponował daty. Wynajmujący — potwierdź swój podpis w oknie „Umowa podpisana”."
                         : m.content === "landlord_signed_awaiting_tenant"
@@ -1051,7 +1051,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                             : m.content;
               return (
                 <div key={m.id} className="flex justify-center">
-                  <div className="max-w-[92%] rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/5 px-4 py-2.5 text-center text-xs font-medium text-foreground/90 whitespace-pre-line">
+                  <div className="max-w-[92%] rounded-2xl border border-gold-border bg-gold-tint px-4 py-2.5 text-center text-xs font-medium text-foreground/90 whitespace-pre-line">
                     {label}
                   </div>
                 </div>
@@ -1063,7 +1063,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                   className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
                     mine
                       ? "rounded-tr-sm border border-gold/30 bg-card"
-                      : "rounded-tl-sm border border-border/60 bg-card/60"
+                      : "rounded-tl-sm border border-border/60 bg-card"
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words">{m.content}</p>
@@ -1079,7 +1079,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
       </div>
 
       {/* Footer */}
-      <div className="space-y-2 border-t border-border/40 bg-background/60 p-4">
+      <div className="space-y-2 border-t border-border/40 bg-background p-4">
         {chat.type === "smart-match" && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2">
@@ -1099,7 +1099,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                 ) : (
                   <Link
                     to="/najem/paszport"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-amber-500/50 bg-amber-500/5 px-2.5 py-1.5 text-xs font-semibold text-amber-500 hover:bg-amber-500/10"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-gold-border bg-gold-tint px-2.5 py-1.5 text-xs font-semibold text-gold hover:bg-gold-tint"
                     title="Aby wysłać Paszport, wyrób go najpierw w Strefie najmu"
                   >
                     <IdCard className="h-3.5 w-3.5" />
@@ -1108,7 +1108,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                 )
               )}
               {isTenant && passportSent && (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-border bg-emerald-tint px-2.5 py-1 text-xs font-semibold text-emerald-hover">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Paszport wysłany
                 </span>
               )}
@@ -1136,14 +1136,14 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                   size="sm"
                   disabled={acceptMut.isPending}
                   onClick={() => acceptMut.mutate()}
-                  className="rounded-lg bg-emerald-500 text-white hover:bg-emerald-600"
+                  className="rounded-lg bg-emerald text-white hover:bg-emerald-hover"
                 >
                   <CheckCircle2 className="mr-1.5 h-4 w-4" />
                   Akceptuję dopasowanie
                 </Button>
               )}
               {iAccepted && !bothAccepted && (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-border bg-emerald-tint px-2.5 py-1 text-xs font-semibold text-emerald-hover">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Czekamy na drugą stronę
                 </span>
               )}

@@ -34,9 +34,9 @@ const STATUS_LABEL: Record<Status, string> = {
 
 const STATUS_STYLE: Record<Status, string> = {
   reported: "border-destructive/40 bg-destructive/10 text-destructive",
-  acknowledged: "border-[var(--gold)]/40 bg-[var(--gold)]/10 text-gold",
-  in_progress: "border-blue-400/40 bg-blue-400/10 text-blue-400",
-  resolved: "border-emerald-500/40 bg-emerald-500/10 text-emerald-500",
+  acknowledged: "border-gold-border bg-gold-tint text-gold",
+  in_progress: "border-blue-400/40 bg-blue-400/10 text-blue-700",
+  resolved: "border-emerald-border bg-emerald-tint text-emerald-hover",
   rejected: "border-muted bg-muted/30 text-muted-foreground",
 };
 
@@ -70,7 +70,7 @@ export function MaintenanceReportsList({
   const openCount = reports.filter((r) => r.status !== "resolved" && r.status !== "rejected").length;
 
   return (
-    <div className="mt-3 rounded-xl border border-border/70 bg-card/40">
+    <div className="mt-3 rounded-xl border border-border/70 bg-card">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -129,7 +129,7 @@ function ReportRow({ r, role, onChanged }: { r: Report; role: "tenant" | "landlo
   }
 
   return (
-    <div className="rounded-lg border border-border/70 bg-background/60 p-3">
+    <div className="rounded-lg border border-border/70 bg-background p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -157,7 +157,7 @@ function ReportRow({ r, role, onChanged }: { r: Report; role: "tenant" | "landlo
             </div>
           )}
           {r.landlord_note && (
-            <div className="mt-2 rounded-md border border-[var(--gold)]/30 bg-[var(--gold)]/5 p-2 text-xs">
+            <div className="mt-2 rounded-md border border-gold-border bg-gold-tint p-2 text-xs">
               <span className="font-semibold text-gold">Notatka wynajmującego: </span>
               <span className="text-foreground/90">{r.landlord_note}</span>
             </div>
@@ -198,7 +198,7 @@ function ReportRow({ r, role, onChanged }: { r: Report; role: "tenant" | "landlo
               <X className="mr-1 h-3.5 w-3.5" /> Anuluj
             </Button>
             <Button size="sm" onClick={save} disabled={busy}
-              className="rounded-lg bg-[var(--gold)] font-bold text-[var(--gold-foreground)] hover:opacity-90">
+              className="rounded-lg bg-primary font-bold text-primary-foreground hover:opacity-90">
               {busy ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Check className="mr-1 h-3.5 w-3.5" />}
               Zapisz
             </Button>

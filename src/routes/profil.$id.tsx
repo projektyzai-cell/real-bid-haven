@@ -26,12 +26,12 @@ export const Route = createFileRoute("/profil/$id")({
   notFoundComponent: () => (
     <div className="container mx-auto max-w-3xl px-4 py-16 text-center">
       <h1 className="text-2xl font-semibold">Profil nie istnieje</h1>
-      <Link to="/" className="mt-4 inline-block text-sm text-[#f59e0b] hover:underline">Powrót do strony głównej</Link>
+      <Link to="/" className="mt-4 inline-block text-sm text-gold hover:underline">Powrót do strony głównej</Link>
     </div>
   ),
   errorComponent: ({ error }) => (
     <div className="container mx-auto max-w-3xl px-4 py-16 text-center">
-      <p className="text-sm text-red-400">{error instanceof Error ? error.message : String(error)}</p>
+      <p className="text-sm text-destructive">{error instanceof Error ? error.message : String(error)}</p>
     </div>
   ),
 });
@@ -61,11 +61,11 @@ function PublicProfilePage() {
         <ArrowLeft className="h-3.5 w-3.5" /> Powrót
       </Link>
 
-      <div className="mt-4 rounded-3xl border border-[#1e293b] bg-[#0f172a]/60 p-6 shadow-card">
+      <div className="mt-4 rounded-3xl border border-border bg-card p-6 shadow-card">
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-          <Avatar className="h-24 w-24 border-2 border-[#f59e0b]/40">
+          <Avatar className="h-24 w-24 border-2 border-gold/40">
             <AvatarImage src={profile.avatar_url ?? undefined} />
-            <AvatarFallback className="bg-[#0b0f19] text-2xl">
+            <AvatarFallback className="bg-card text-2xl">
               <UserIcon className="h-10 w-10 text-muted-foreground" />
             </AvatarFallback>
           </Avatar>
@@ -91,7 +91,7 @@ function PublicProfilePage() {
 
       <div className="mt-8">
         <Tabs defaultValue="landlord">
-          <TabsList className="bg-[#0f172a]/60">
+          <TabsList className="bg-card">
             <TabsTrigger value="landlord">Opinie o wynajmującym</TabsTrigger>
             <TabsTrigger value="tenant">Opinie o najemcy</TabsTrigger>
           </TabsList>
@@ -111,13 +111,13 @@ function SummaryTile({ label, data }: { label: string; data: any }) {
   const total = data?.total ?? 0;
   const avg = data?.avg_overall ? Number(data.avg_overall) : null;
   return (
-    <div className="rounded-2xl border border-[#1e293b] bg-[#0b0f19] p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
       {total < 1 || avg == null ? (
         <div className="mt-1 text-sm text-muted-foreground">Brak opinii</div>
       ) : (
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-3xl font-bold text-[#f59e0b] tabular-nums">{avg.toFixed(2)}</span>
+          <span className="text-3xl font-bold text-gold tabular-nums">{avg.toFixed(2)}</span>
           <span className="text-xs text-muted-foreground">/10 · {total} {total === 1 ? "opinia" : total < 5 ? "opinie" : "opinii"}</span>
         </div>
       )}
@@ -138,7 +138,7 @@ function ReviewsList({ userId, kind }: { userId: string; kind: "landlord" | "ten
   if (isLoading) return <p className="text-sm text-muted-foreground">Ładuję opinie…</p>;
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#1e293b] bg-[#0f172a]/60 p-6 text-center text-sm text-muted-foreground">
+      <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
         Brak publicznych opinii. Opinie są odsłaniane po ocenie obu stron lub po 14 dniach od zakończenia umowy.
       </div>
     );
@@ -147,12 +147,12 @@ function ReviewsList({ userId, kind }: { userId: string; kind: "landlord" | "ten
   return (
     <div className="space-y-3">
       {data.map((r) => (
-        <article key={r.id} className="rounded-2xl border border-[#1e293b] bg-[#0f172a]/60 p-4">
+        <article key={r.id} className="rounded-2xl border border-border bg-card p-4">
           <header className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Avatar className="h-8 w-8">
                 <AvatarImage src={r.reviewer_avatar_url ?? undefined} />
-                <AvatarFallback className="bg-[#0b0f19] text-xs">
+                <AvatarFallback className="bg-card text-xs">
                   {(r.reviewer_display_name ?? "?").slice(0, 1).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -163,7 +163,7 @@ function ReviewsList({ userId, kind }: { userId: string; kind: "landlord" | "ten
                 </div>
               </div>
             </div>
-            <div className="inline-flex items-center gap-1 rounded-full border border-[#f59e0b]/50 bg-[#f59e0b]/10 px-2.5 py-1 text-sm font-bold text-[#f59e0b]">
+            <div className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold/10 px-2.5 py-1 text-sm font-bold text-gold">
               <Star className="h-3.5 w-3.5" /> {Number(r.overall).toFixed(1)}
             </div>
           </header>
@@ -171,7 +171,7 @@ function ReviewsList({ userId, kind }: { userId: string; kind: "landlord" | "ten
           {r.tags && r.tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {r.tags.map((t: string) => (
-                <span key={t} className="rounded-full border border-[#1e293b] bg-[#0b0f19] px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                <span key={t} className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                   {t}
                 </span>
               ))}

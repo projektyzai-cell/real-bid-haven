@@ -39,7 +39,7 @@ export function BioField({
         className="w-full rounded-xl border bg-background p-3 text-sm"
       />
       {lang !== "pl" && value.trim() && (
-        <div className="rounded-xl border border-[var(--gold)]/30 bg-card/40 p-3 text-sm">
+        <div className="rounded-xl border border-gold-border bg-card p-3 text-sm">
           <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gold">
             <Languages className="h-3 w-3" /> Podgląd po polsku
           </div>
@@ -59,7 +59,7 @@ export function BioDisplay({
   const flag = BIO_LANGS.find((l) => l.code === lang)?.flag ?? "🌐";
   const hasTranslation = lang !== "pl" && !!translated?.trim();
   return (
-    <div className="rounded-2xl border border-[var(--gold)]/30 bg-card/40 p-4">
+    <div className="rounded-2xl border border-gold-border bg-card p-4">
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold">
           <Languages className="h-3.5 w-3.5" /> Bio najemcy {flag}

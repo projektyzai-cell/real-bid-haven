@@ -224,7 +224,7 @@ function TrustWeightsEditor() {
           <div className="flex gap-2">
             <Button size="sm" disabled={!dirty || save.isPending}
               onClick={() => save.mutate()}
-              className="bg-[var(--gold)] text-[var(--gold-foreground)] hover:opacity-90">
+              className="bg-primary text-primary-foreground hover:opacity-90">
               {save.isPending ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
               Zapisz wagi
             </Button>
@@ -375,7 +375,7 @@ function ApplicationDetail({ userId }: { userId: string }) {
           checked={!!flags.name}
           onChange={(v) => updateMut.mutate({ passport_name_verified: v })}
         />
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-gold-border bg-gold-tint p-3">
           <div className="min-w-0 flex-1 text-xs text-muted-foreground">
             <span className="font-semibold text-foreground">Zanonimizowane dane tożsamości</span> — użytkownik nie może ich edytować.
             {p.identity_change_allowed ? " Edycja jest obecnie ODBLOKOWANA (jednorazowo)." : " Odblokuj, jeśli wnioskował o zmianę (np. nowy dokument)."}
@@ -538,7 +538,7 @@ function ApplicationDetail({ userId }: { userId: string }) {
         <Button
           disabled={!flags.name || !city || generateMut.isPending}
           onClick={() => generateMut.mutate()}
-          className="bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+          className="bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
         >
           {generateMut.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
           Wygeneruj paszport najemcy (ważny 90 dni)
@@ -601,7 +601,7 @@ function SocialLink({ label, url }: { label: string; url: string | null }) {
 }
 function CheckRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-start gap-2 rounded-lg border border-[var(--gold)]/30 bg-[var(--gold)]/5 px-3 py-2 text-sm cursor-pointer">
+    <label className="flex items-start gap-2 rounded-lg border border-gold-border bg-gold-tint px-3 py-2 text-sm cursor-pointer">
       <Checkbox checked={checked} onCheckedChange={(v) => onChange(!!v)} />
       <span className="font-medium">{label}</span>
     </label>
@@ -609,18 +609,18 @@ function CheckRow({ label, checked, onChange }: { label: string; checked: boolea
 }
 function DeclarationRow({ ok, label, points }: { ok: boolean; label: string; points: number }) {
   return (
-    <div className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${ok ? "border-emerald-500/40 bg-emerald-500/5" : "border-muted bg-muted/20"}`}>
+    <div className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${ok ? "border-emerald-border bg-emerald-tint" : "border-muted bg-muted/20"}`}>
       <span className="flex items-center gap-2">
-        <span className={ok ? "text-emerald-600" : "text-muted-foreground"}>{ok ? "✓" : "○"}</span>
+        <span className={ok ? "text-emerald-hover" : "text-muted-foreground"}>{ok ? "✓" : "○"}</span>
         <span>{label}</span>
       </span>
-      <span className={`text-xs font-mono ${ok ? "text-emerald-600" : "text-muted-foreground"}`}>{ok ? `+${points}` : `0 / ${points}`} pkt</span>
+      <span className={`text-xs font-mono ${ok ? "text-emerald-hover" : "text-muted-foreground"}`}>{ok ? `+${points}` : `0 / ${points}`} pkt</span>
     </div>
   );
 }
 function FlagPill({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={`rounded-full border px-2 py-0.5 ${ok ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600" : "border-muted bg-muted text-muted-foreground"}`}>
+    <span className={`rounded-full border px-2 py-0.5 ${ok ? "border-emerald-border bg-emerald-tint text-emerald-hover" : "border-muted bg-muted text-muted-foreground"}`}>
       {ok ? "✓" : "○"} {label}
     </span>
   );

@@ -85,27 +85,27 @@ export function AutoMatchStatsTab() {
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Tylko Match</span>
-            <Clock className="h-5 w-5 text-amber-400" />
+            <Clock className="h-5 w-5 text-gold" />
           </div>
-          <div className="mt-3 text-3xl font-extrabold text-amber-400">{stats.onlyMatched}</div>
+          <div className="mt-3 text-3xl font-extrabold text-gold">{stats.onlyMatched}</div>
           <p className="mt-1 text-xs text-muted-foreground">Oczekiwanie na pierwszy podpis</p>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Podpisane przez 1 stronę</span>
-            <AlertCircle className="h-5 w-5 text-blue-400" />
+            <AlertCircle className="h-5 w-5 text-blue-700" />
           </div>
-          <div className="mt-3 text-3xl font-extrabold text-blue-400">{stats.onePartySigned}</div>
+          <div className="mt-3 text-3xl font-extrabold text-blue-700">{stats.onePartySigned}</div>
           <p className="mt-1 text-xs text-muted-foreground">Czeka na drugą stronę</p>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase tracking-wider">Umowa podpisana (2/2)</span>
-            <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+            <CheckCircle2 className="h-5 w-5 text-emerald-hover" />
           </div>
-          <div className="mt-3 text-3xl font-extrabold text-emerald-400">{stats.bothCompleted}</div>
+          <div className="mt-3 text-3xl font-extrabold text-emerald-hover">{stats.bothCompleted}</div>
           <p className="mt-1 text-xs text-muted-foreground">Proces w pełni zakończony</p>
         </div>
       </div>
@@ -150,22 +150,22 @@ export function AutoMatchStatsTab() {
                       </td>
                       <td className="p-3.5">
                         {tSigned ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-tint text-emerald-hover">
                             Tak
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gold-tint text-gold">
                             Oczekuje
                           </span>
                         )}
                       </td>
                       <td className="p-3.5">
                         {lSigned ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-tint text-emerald-hover">
                             Tak
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gold-tint text-gold">
                             Oczekuje
                           </span>
                         )}
@@ -177,15 +177,15 @@ export function AutoMatchStatsTab() {
                       </td>
                       <td className="p-3.5">
                         {isCompleted ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-hover">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Zakończona
                           </span>
                         ) : tSigned || lSigned ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
                             <Clock className="h-3.5 w-3.5" /> Podpisano częściowo
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-gold">
                             <Clock className="h-3.5 w-3.5" /> Sam Match
                           </span>
                         )}

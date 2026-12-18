@@ -71,7 +71,7 @@ function RequestsListPage() {
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
                   <Badge variant="outline" className="rounded-full"><Users className="h-3 w-3" /> {r.adults_count} dorosłych</Badge>
                   {r.has_children && <Badge variant="outline" className="rounded-full">+ dzieci</Badge>}
-                  {(r.pets_caged || r.pets_other) && <Badge variant="outline" className="rounded-full">🐾 zwierzęta</Badge>}
+                  {(r.pets_caged || r.pets_other) && <Badge variant="outline" className="rounded-full">zwierzęta</Badge>}
                 </div>
                 <div className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
                   <Clock className="h-3 w-3" /> aktywne jeszcze {daysLeft} dni

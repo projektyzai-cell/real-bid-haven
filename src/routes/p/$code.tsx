@@ -44,18 +44,18 @@ function PublicPassportPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#090d16]">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--gold)]" />
+      <div className="flex min-h-screen items-center justify-center bg-surface">
+        <Loader2 className="h-8 w-8 animate-spin text-gold" />
       </div>
     );
   }
 
   if (error || !passportPayload) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#090d16] px-4">
-        <div className="mx-auto max-w-md rounded-3xl border border-[var(--gold)]/35 bg-card p-8 text-center shadow-xl">
+      <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+        <div className="mx-auto max-w-md rounded-3xl border border-gold-border bg-card p-8 text-center shadow-xl">
           <AlertCircle className="mx-auto h-12 w-12 text-destructive" />
-          <h1 className="mt-4 text-xl font-bold text-white">Paszport jest prywatny</h1>
+          <h1 className="mt-4 text-xl font-bold text-foreground">Paszport jest prywatny</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Paszport może otworzyć jego właściciel lub administrator. Udostępniony paszport znajdziesz w rozmowie po dopasowaniu.
           </p>
@@ -65,7 +65,7 @@ function PublicPassportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-foreground py-10 px-4">
+    <div className="min-h-screen bg-surface text-foreground py-10 px-4">
       {/* AUTOMATYCZNE PROPORCJONALNE POMNIEJSZENIE DO DRUKU PIONOWEGO A4 */}
       <style>{`
         @media print {
@@ -74,7 +74,7 @@ function PublicPassportPage() {
             margin: 8mm;
           }
           html, body {
-            background-color: #070a12 !important;
+            background-color: #ffffff !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
             height: auto !important;
@@ -108,11 +108,11 @@ function PublicPassportPage() {
         {/* Górny pasek akcji (ukrywany przy wydruku) */}
         <div className="mb-6 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-6 w-6 text-[var(--gold)]" />
-            <span className="font-bold tracking-tight text-white">Stay Safe — Paszport Najemcy</span>
+            <ShieldCheck className="h-6 w-6 text-gold" />
+            <span className="font-bold tracking-tight text-foreground">Stay Safe — Paszport Najemcy</span>
           </div>
           <div className="flex items-center gap-2">
-            <PassportDownloadButton data={passportPayload} label="Pobierz PDF" variant="outline" size="sm" className="gap-1.5 rounded-full border-[var(--gold)]/40 bg-card text-foreground hover:bg-[var(--gold)]/10" />
+            <PassportDownloadButton data={passportPayload} label="Pobierz PDF" variant="outline" size="sm" className="gap-1.5 rounded-full border-gold-border bg-card text-foreground hover:bg-gold-tint" />
           </div>
         </div>
 

@@ -96,20 +96,20 @@ function ContractorDashboard() {
 
   if (profileQ.isLoading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+      <div className="min-h-screen bg-card text-foreground flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-gold" />
       </div>
     );
   }
 
   if (!profileQ.data) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100">
+      <div className="min-h-screen bg-card text-foreground">
         <ContractorHeader displayName={user?.email ?? ""} onPwd={() => setPwdOpen(true)} onSignOut={handleSignOut} />
         <div className="container mx-auto max-w-2xl px-4 py-16 text-center">
-          <Wrench className="mx-auto h-10 w-10 text-amber-500" />
+          <Wrench className="mx-auto h-10 w-10 text-gold" />
           <h1 className="mt-4 text-2xl font-semibold">Brak profilu wykonawcy</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             Twoje konto nie ma jeszcze przypisanego profilu wykonawcy Concierge. Skontaktuj się z administratorem.
           </p>
         </div>
@@ -125,7 +125,7 @@ function ContractorDashboard() {
   const done = rows.filter((r) => ["completed", "cancelled"].includes(r.assignment_status));
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-card text-foreground">
       <ContractorHeader
         displayName={p.company_name}
         onPwd={() => setPwdOpen(true)}
@@ -134,23 +134,23 @@ function ContractorDashboard() {
 
       <div className="container mx-auto max-w-6xl px-4 py-8 space-y-6">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3">
-            <Wrench className="h-6 w-6 text-amber-500" />
+          <div className="rounded-2xl border border-gold-border bg-gold-tint p-3">
+            <Wrench className="h-6 w-6 text-gold" />
           </div>
           <div className="flex-1">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-400">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold">
               <Sparkles className="h-3.5 w-3.5" /> Panel Wykonawcy Concierge
             </div>
             <h1 className="text-2xl font-semibold tracking-tight">{p.company_name}</h1>
           </div>
           <Badge className={p.active
-            ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/40"
-            : "bg-red-500/15 text-red-400 border-red-500/40"}>
+            ? "bg-emerald-tint text-emerald-hover border-emerald-border"
+            : "bg-red-500/15 text-destructive border-red-500/40"}>
             {p.active ? "Aktywny" : "Nieaktywny"}
           </Badge>
         </div>
 
-        <Card className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <Card className="rounded-2xl border border-border bg-card p-5">
           <div className="grid gap-4 md:grid-cols-3">
             <ProfileTile icon={UserIcon} label="Nazwa" value={p.company_name} />
             <ProfileTile icon={Phone} label="Telefon" value={p.phone ?? "—"} />
@@ -174,7 +174,7 @@ function ContractorDashboard() {
         </Card>
 
         <Tabs defaultValue="new" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 rounded-xl bg-slate-900/70">
+          <TabsList className="grid w-full grid-cols-3 rounded-xl bg-card">
             <TabsTrigger value="new">Nowe ({newRows.length})</TabsTrigger>
             <TabsTrigger value="in_progress">W realizacji ({inProgress.length})</TabsTrigger>
             <TabsTrigger value="done">Zakończone ({done.length})</TabsTrigger>
@@ -201,28 +201,28 @@ function ContractorHeader({ displayName, onPwd, onSignOut }: {
   displayName: string; onPwd: () => void; onSignOut: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-card backdrop-blur">
       <div className="container mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <div className="flex items-center gap-2 font-semibold tracking-wide">
-          <Wrench className="h-5 w-5 text-amber-500" />
-          <span>Stay<span className="text-amber-500">Safe</span> — Wykonawca</span>
+          <Wrench className="h-5 w-5 text-gold" />
+          <span>Stay<span className="text-gold">Safe</span> — Wykonawca</span>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon" className="rounded-full border-slate-700 bg-slate-900">
+            <Button variant="outline" size="icon" className="rounded-full border-border bg-card">
               <UserIcon className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64 rounded-2xl border-slate-800 bg-slate-900 text-slate-100">
+          <DropdownMenuContent align="end" className="w-64 rounded-2xl border-border bg-card text-foreground">
             <DropdownMenuLabel className="font-normal">
-              <div className="text-xs text-slate-500">Zalogowano jako</div>
+              <div className="text-xs text-muted-foreground">Zalogowano jako</div>
               <div className="truncate font-medium">{displayName}</div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-slate-800" />
+            <DropdownMenuSeparator className="bg-muted" />
             <DropdownMenuItem onClick={onPwd} className="rounded-xl">
               <KeyRound className="h-4 w-4" /> Zmień hasło
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-slate-800" />
+            <DropdownMenuSeparator className="bg-muted" />
             <DropdownMenuItem onClick={onSignOut} className="rounded-xl">
               <LogOut className="h-4 w-4" /> Wyloguj
             </DropdownMenuItem>
@@ -237,11 +237,11 @@ function ProfileTile({ icon: Icon, label, value }: {
   icon: React.ComponentType<{ className?: string }>; label: string; value: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
-      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+    <div className="rounded-xl border border-border bg-card p-3">
+      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         <Icon className="h-3.5 w-3.5" /> {label}
       </div>
-      <div className="mt-1 text-sm text-slate-200 break-words">{value}</div>
+      <div className="mt-1 text-sm text-foreground break-words">{value}</div>
     </div>
   );
 }
@@ -254,9 +254,9 @@ function LeadList({ rows, onUpdate, pending, onContactAdmin }: {
 }) {
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center">
-        <ClipboardList className="mx-auto h-8 w-8 text-slate-500" />
-        <p className="mt-3 text-sm text-slate-400">Brak zleceń w tej kategorii.</p>
+      <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+        <ClipboardList className="mx-auto h-8 w-8 text-muted-foreground" />
+        <p className="mt-3 text-sm text-muted-foreground">Brak zleceń w tej kategorii.</p>
       </div>
     );
   }
@@ -284,37 +284,37 @@ function LeadCard({ lead, onUpdate, pending, onContactAdmin }: {
   const locked = TERMINAL_ASSIGNMENT_STATUSES.includes(status);
 
   return (
-    <Card className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+    <Card className="rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Badge className={assignmentStatusColor(status)}>{assignmentStatusLabel(status)}</Badge>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-muted-foreground">
               Przypisano: {lead.assigned_at ? new Date(lead.assigned_at).toLocaleString("pl-PL") : "—"}
             </span>
           </div>
-          <h3 className="mt-2 text-base font-semibold text-slate-100">{lead.service_name}</h3>
-          <div className="mt-1 grid gap-1 text-xs text-slate-400 sm:grid-cols-2">
-            <div><span className="text-slate-500">Klient:</span> {lead.email}</div>
-            <div><span className="text-slate-500">Telefon:</span> {lead.phone}</div>
-            <div><span className="text-slate-500">Typ:</span> {lead.client_type}</div>
-            <div><span className="text-slate-500">Zgłoszenie:</span> {new Date(lead.created_at).toLocaleString("pl-PL")}</div>
+          <h3 className="mt-2 text-base font-semibold text-foreground">{lead.service_name}</h3>
+          <div className="mt-1 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+            <div><span className="text-muted-foreground">Klient:</span> {lead.email}</div>
+            <div><span className="text-muted-foreground">Telefon:</span> {lead.phone}</div>
+            <div><span className="text-muted-foreground">Typ:</span> {lead.client_type}</div>
+            <div><span className="text-muted-foreground">Zgłoszenie:</span> {new Date(lead.created_at).toLocaleString("pl-PL")}</div>
           </div>
         </div>
         <Button size="sm" variant="outline" onClick={onContactAdmin}
-          className="border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20">
+          className="border-gold-border bg-gold-tint text-gold hover:bg-gold-tint">
           <MessageCircle className="mr-1 h-3.5 w-3.5" /> Kontakt z adminem
         </Button>
       </div>
 
       <div className="mt-4">
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Notatki wykonawcy
         </label>
         <Textarea value={notes} onChange={(e) => setNotes(e.target.value)}
           rows={2} maxLength={2000}
           placeholder="Ustalenia z klientem, terminy, wycena…"
-          className="mt-1.5 rounded-xl bg-slate-950/40" />
+          className="mt-1.5 rounded-xl bg-card" />
         <div className="mt-2 flex justify-end">
           <Button size="sm" variant="outline" disabled={pending || notes === (lead.contractor_notes ?? "")}
             onClick={() => onUpdate({ notes })}>
@@ -334,7 +334,7 @@ function LeadCard({ lead, onUpdate, pending, onContactAdmin }: {
               disabled={pending || !allowed}
               title={!allowed && !active ? "Nie można cofnąć etapu zlecenia" : undefined}
               onClick={() => setConfirmStatus(s.key)}
-              style={active ? { backgroundColor: "#f59e0b", color: "#0b0f19" } : undefined}
+              style={active ? { backgroundColor: "var(--primary)", color: "var(--primary-foreground)" } : undefined}
             >
               <Icon className="mr-1 h-3.5 w-3.5" />
               {s.label}
@@ -343,7 +343,7 @@ function LeadCard({ lead, onUpdate, pending, onContactAdmin }: {
         })}
       </div>
 
-      <p className="mt-2 text-[11px] text-slate-500">
+      <p className="mt-2 text-[11px] text-muted-foreground">
         {locked
           ? "Zlecenie zostało zamknięte — status jest ostateczny i nie można go zmienić."
           : "Status zlecenia zmienia się tylko do przodu — cofnięcie etapu nie jest możliwe."}
@@ -368,7 +368,7 @@ function LeadCard({ lead, onUpdate, pending, onContactAdmin }: {
                 if (confirmStatus) onUpdate({ status: confirmStatus });
                 setConfirmStatus(null);
               }}
-              style={{ backgroundColor: "#f59e0b", color: "#0b0f19" }}
+              style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}
             >
               {pending ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
               Potwierdzam
@@ -401,10 +401,10 @@ function PasswordDialog({ open, onClose }: { open: boolean; onClose: () => void 
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="border-slate-800 bg-slate-900 text-slate-100 sm:max-w-md">
+      <DialogContent className="border-border bg-card text-foreground sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Zmień hasło</DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-muted-foreground">
             Podaj nowe hasło (min. 8 znaków).
           </DialogDescription>
         </DialogHeader>
@@ -412,17 +412,17 @@ function PasswordDialog({ open, onClose }: { open: boolean; onClose: () => void 
           <div>
             <Label htmlFor="np">Nowe hasło</Label>
             <Input id="np" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)}
-              required minLength={8} className="mt-1.5 rounded-xl bg-slate-950/40" />
+              required minLength={8} className="mt-1.5 rounded-xl bg-card" />
           </div>
           <div>
             <Label htmlFor="np2">Powtórz hasło</Label>
             <Input id="np2" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)}
-              required minLength={8} className="mt-1.5 rounded-xl bg-slate-950/40" />
+              required minLength={8} className="mt-1.5 rounded-xl bg-card" />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={loading}>Anuluj</Button>
             <Button type="submit" disabled={loading}
-              style={{ backgroundColor: "#f59e0b", color: "#0b0f19" }}>
+              style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}>
               {loading ? "Zapisuję…" : "Zapisz"}
             </Button>
           </DialogFooter>
@@ -469,11 +469,11 @@ function ContactAdminDialog({ lead, onClose, contractor }: {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="border-slate-800 bg-slate-900 text-slate-100 sm:max-w-md">
+      <DialogContent className="border-border bg-card text-foreground sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Kontakt z administratorem</DialogTitle>
-          <DialogDescription className="text-slate-400">
-            Wiadomość dotyczy zlecenia: <span className="text-slate-200">{lead?.service_name}</span>. Trafi ona bezpośrednio do skrzynki admina w panelu Stay Safe.
+          <DialogDescription className="text-muted-foreground">
+            Wiadomość dotyczy zlecenia: <span className="text-foreground">{lead?.service_name}</span>. Trafi ona bezpośrednio do skrzynki admina w panelu Stay Safe.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -481,13 +481,13 @@ function ContactAdminDialog({ lead, onClose, contractor }: {
             <Label htmlFor="msg">Treść wiadomości</Label>
             <Textarea id="msg" rows={5} value={msg} onChange={(e) => setMsg(e.target.value)}
               maxLength={2000} placeholder="Opisz sprawę…"
-              className="mt-1.5 rounded-xl bg-slate-950/40" />
+              className="mt-1.5 rounded-xl bg-card" />
           </div>
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={sending}>Anuluj</Button>
           <Button type="button" onClick={submitMsg} disabled={sending}
-            style={{ backgroundColor: "#f59e0b", color: "#0b0f19" }}>
+            style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}>
             {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Wyślij wiadomość
           </Button>

@@ -17,17 +17,17 @@ export function PropertyRatingBadge({ listingId }: { listingId: string }) {
   const total = data?.total ?? 0;
   const avg = data?.avg ?? null;
   if (total < 1 || avg == null) {
-    return <span className="inline-flex items-center gap-1 rounded-full border border-[#1e293b] bg-[#0f172a]/60 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Nowość (zbieranie opinii)</span>;
+    return <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Nowość (zbieranie opinii)</span>;
   }
   const opinii = total === 1 ? "opinia" : total < 5 ? "opinie" : "opinii";
   const label = "Oceniona przez Najemców!";
   if (avg > 8.0) {
-    return <span className="inline-flex items-center gap-1 rounded-full border border-[#f59e0b]/50 bg-[#f59e0b]/10 px-2 py-0.5 text-[11px] font-bold text-[#f59e0b]">👑 {avg.toFixed(1)} · {label} ({total} {opinii})</span>;
+    return <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold/10 px-2 py-0.5 text-[11px] font-bold text-gold">{avg.toFixed(1)} · {label} ({total} {opinii})</span>;
   }
   if (avg >= 5.0) {
-    return <span className="inline-flex items-center gap-1 rounded-full border border-[#1e293b] bg-[#0f172a]/60 px-2 py-0.5 text-[11px] font-bold text-foreground">🏠 {avg.toFixed(1)} · {label} ({total} {opinii})</span>;
+    return <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-bold text-foreground">{avg.toFixed(1)} · {label} ({total} {opinii})</span>;
   }
-  return <span className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[11px] font-bold text-red-400">⚠️ {avg.toFixed(1)} · {label} ({total} {opinii})</span>;
+  return <span className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[11px] font-bold text-destructive">⚠️ {avg.toFixed(1)} · {label} ({total} {opinii})</span>;
 }
 
 /** User-level badge (tenant/landlord). Shown only when >= 1 active review. */
@@ -44,7 +44,7 @@ export function UserRatingBadge({ userId, kind }: { userId: string; kind: "landl
   const avg = data?.avg ?? null;
   if (total < 1 || avg == null) return null;
   const label = `Zweryfikowany użytkownik: średnia ocen ${avg.toFixed(2)}/10 na podstawie ${total} ${total === 1 ? "umowy" : "umów"} najmu`;
-  const icon = avg >= 8.0 ? "🛡️" : "★";
+  const icon = "★";
   return (
     <TooltipProvider delayDuration={100}>
       <Tooltip>
@@ -52,7 +52,7 @@ export function UserRatingBadge({ userId, kind }: { userId: string; kind: "landl
           <Link
             to="/profil/$id"
             params={{ id: userId }}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#f59e0b]/50 bg-[#f59e0b]/10 px-2 py-0.5 text-[11px] font-bold text-[#f59e0b] hover:bg-[#f59e0b]/20"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-gold/50 bg-gold/10 px-2 py-0.5 text-[11px] font-bold text-gold hover:bg-gold/20"
           >
             {icon} {avg.toFixed(1)}
           </Link>
@@ -83,7 +83,7 @@ export function ListingReviewedBadge({ listingId, fallback }: { listingId: strin
   const avg = data?.avg ?? null;
   if (total < 1 || avg == null) return <>{fallback ?? null}</>;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--gold)]/50 bg-[var(--gold)]/10 px-2 py-0.5 text-[11px] font-bold text-gold">
+    <span className="inline-flex items-center gap-1 rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[11px] font-bold text-gold">
       ★ {avg.toFixed(1)} · Oceniona przez Najemców!
     </span>
   );

@@ -30,7 +30,7 @@ export function FiltersBar({ value, onChange }: Props) {
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => onChange({ ...value, [k]: v });
 
   return (
-    <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-border/50 bg-background/80 px-4 py-4 backdrop-blur-xl">
+    <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-border/50 bg-background px-4 py-4 backdrop-blur-xl">
       <div className="container mx-auto grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="relative lg:col-span-2">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

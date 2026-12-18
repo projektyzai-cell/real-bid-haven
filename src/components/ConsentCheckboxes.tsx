@@ -52,7 +52,7 @@ function Row({
   id, checked, onChange, required, children,
 }: { id: string; checked: boolean; onChange: (v: boolean) => void; required?: boolean; children: React.ReactNode }) {
   return (
-    <label htmlFor={id} className="flex items-start gap-3 rounded-xl border bg-background/50 p-3 text-sm">
+    <label htmlFor={id} className="flex items-start gap-3 rounded-xl border bg-background p-3 text-sm">
       <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="mt-0.5" />
       <span className="leading-relaxed">
         {required && <span className="mr-1 font-semibold text-primary">*</span>}

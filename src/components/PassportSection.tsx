@@ -138,7 +138,7 @@ export function PassportSection({ userId }: { userId: string }) {
 
 
   return (
-    <section className="mt-6 rounded-3xl border border-[var(--gold)]/30 bg-card p-6 shadow-card">
+    <section className="mt-6 rounded-3xl border border-gold-border bg-card p-6 shadow-card">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export function PassportSection({ userId }: { userId: string }) {
           </p>
         </div>
         {isActive && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gold)]/50 bg-[var(--gold)]/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-gold">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-border bg-gold-tint px-3 py-1 text-xs font-bold uppercase tracking-wide text-gold">
             <BadgeCheck className="h-3.5 w-3.5" /> Zanonimizowane
           </span>
         )}
@@ -163,7 +163,7 @@ export function PassportSection({ userId }: { userId: string }) {
 
 
       {profile?.passport_serial && (
-        <div className="mt-4 grid gap-3 rounded-2xl border border-border bg-background/40 p-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3 rounded-2xl border border-border bg-background p-4 sm:grid-cols-2">
           <div>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Identyfikator anonimowy</div>
             <div className="font-mono text-sm font-semibold">{profile.passport_serial}</div>
@@ -179,7 +179,7 @@ export function PassportSection({ userId }: { userId: string }) {
 
 
       {unlocked && (
-        <div className="mt-4 rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/5 p-4 text-sm">
+        <div className="mt-4 rounded-2xl border border-gold-border bg-gold-tint p-4 text-sm">
           <div className="font-semibold text-gold">Administrator odblokował dane tożsamości</div>
           <p className="mt-1 text-xs text-muted-foreground">
             Możesz jednorazowo poprawić imię, nazwisko, datę urodzenia oraz PESEL / dokument. Po zapisaniu sekcja zostanie ponownie zablokowana.
@@ -187,7 +187,7 @@ export function PassportSection({ userId }: { userId: string }) {
         </div>
       )}
       {fieldsLocked && (
-        <div className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 text-xs text-muted-foreground">
+        <div className="mt-4 rounded-2xl border border-gold-border bg-gold-tint p-4 text-xs text-muted-foreground">
           Te dane są zablokowane i nie resetują się przy składaniu wniosku o nowy paszport. Aby je zmienić, wyślij prośbę do administratora — po jej akceptacji formularz zostanie odblokowany.
         </div>
       )}
@@ -208,18 +208,18 @@ export function PassportSection({ userId }: { userId: string }) {
         </div>
         <div>
           <Label>Rodzaj identyfikacji</Label>
-          <div className="mt-1.5 inline-flex rounded-xl border border-border bg-background/40 p-1 text-sm">
+          <div className="mt-1.5 inline-flex rounded-xl border border-border bg-background p-1 text-sm">
             <button
               type="button"
               onClick={() => setMode("pesel")}
-              className={`rounded-lg px-3 py-1.5 font-semibold ${mode === "pesel" ? "bg-[var(--gold)] text-[var(--gold-foreground)]" : "text-muted-foreground"}`}
+              className={`rounded-lg px-3 py-1.5 font-semibold ${mode === "pesel" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
             >
               PESEL
             </button>
             <button
               type="button"
               onClick={() => setMode("doc")}
-              className={`rounded-lg px-3 py-1.5 font-semibold ${mode === "doc" ? "bg-[var(--gold)] text-[var(--gold-foreground)]" : "text-muted-foreground"}`}
+              className={`rounded-lg px-3 py-1.5 font-semibold ${mode === "doc" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
             >
               Dokument zagraniczny
             </button>
@@ -265,7 +265,7 @@ export function PassportSection({ userId }: { userId: string }) {
           <Button
             onClick={() => issue(true)}
             disabled={busy}
-            className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+            className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
           >
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
             Zapisz zmienione dane tożsamości
@@ -276,7 +276,7 @@ export function PassportSection({ userId }: { userId: string }) {
           <Button
             onClick={() => issue(false)}
             disabled={busy}
-            className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+            className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
           >
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
             Zanonimizuj moje dane
@@ -313,7 +313,7 @@ function RequestDataChangeDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+        <Button className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
           <MailQuestion className="mr-2 h-4 w-4" /> Poproś administratora o zmianę danych
         </Button>
       </DialogTrigger>
@@ -333,7 +333,7 @@ function RequestDataChangeDialog() {
         />
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>Anuluj</Button>
-          <Button onClick={submit} disabled={busy} className="bg-[var(--gold)] text-[var(--gold-foreground)] hover:opacity-90">
+          <Button onClick={submit} disabled={busy} className="bg-primary text-primary-foreground hover:opacity-90">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Wyślij prośbę
           </Button>

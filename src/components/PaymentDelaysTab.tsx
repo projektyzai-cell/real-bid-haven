@@ -98,7 +98,7 @@ export function PaymentDelaysTab() {
       {loading ? (
         <p>Ładowanie danych z bazy...</p>
       ) : transactions.length === 0 ? (
-        <p className="text-sm text-gray-500">Brak zgłoszonych opóźnień w płatnościach.</p>
+        <p className="text-sm text-muted-foreground">Brak zgłoszonych opóźnień w płatnościach.</p>
       ) : (
         <div className="border rounded-md overflow-hidden bg-card overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1100px]">

@@ -32,13 +32,13 @@ function JakDzialamyPage() {
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-12">
-      <div className="relative overflow-hidden rounded-3xl border border-[var(--gold)]/30 bg-gradient-to-br from-background via-background to-[var(--gold)]/5 p-8 sm:p-12">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--gold)]/15 blur-3xl" />
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">
+      <div className="relative overflow-hidden rounded-3xl border border-gold-border bg-gradient-to-br from-background via-background to-[var(--gold)]/5 p-8 sm:p-12">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gold-tint blur-3xl" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-gold-border bg-gold-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">
           <Sparkles className="h-3.5 w-3.5" /> {t("howItWorks.badge")}
         </div>
         <h1 className="mt-4 text-4xl font-black uppercase tracking-tight sm:text-5xl">
-          {t("howItWorks.title1")} <span className="bg-gradient-to-r from-[var(--gold)] to-amber-300 bg-clip-text text-transparent">Stay Safe</span>
+          {t("howItWorks.title1")} <span className="text-emerald">Stay Safe</span>
         </h1>
         <p className="mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
           {t("howItWorks.subtitle")}
@@ -49,9 +49,9 @@ function JakDzialamyPage() {
         <h2 className="text-2xl font-bold tracking-tight">{t("howItWorks.stepsTitle")}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {steps.map(({ Icon, title, text }) => (
-            <div key={title} className="group relative rounded-2xl border border-border bg-card/50 p-5 transition hover:border-[var(--gold)]/50 hover:bg-card">
+            <div key={title} className="group relative rounded-2xl border border-border bg-card p-5 transition hover:border-gold-border hover:bg-card">
               <div className="flex items-start gap-4">
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--gold)]/30 bg-[var(--gold)]/10">
+                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-gold-border bg-gold-tint">
                   <Icon className="h-5 w-5 text-gold" />
                 </div>
                 <div className="min-w-0">
@@ -68,8 +68,8 @@ function JakDzialamyPage() {
         <h2 className="text-2xl font-bold tracking-tight">{t("howItWorks.principlesTitle")}</h2>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {principles.map((p) => (
-            <div key={p.label} className="flex gap-3 rounded-2xl border border-border bg-card/30 p-4">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+            <div key={p.label} className="flex gap-3 rounded-2xl border border-border bg-card p-4">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-hover" />
               <div>
                 <div className="font-semibold">{p.label}</div>
                 <div className="text-sm text-muted-foreground">{p.text}</div>
@@ -79,15 +79,15 @@ function JakDzialamyPage() {
         </div>
       </section>
 
-      <section className="mt-12 rounded-3xl border border-[var(--gold)]/40 bg-[var(--gold)]/5 p-8 text-center">
+      <section className="mt-12 rounded-3xl border border-gold-border bg-gold-tint p-8 text-center">
         <Star className="mx-auto h-8 w-8 text-gold" />
         <h2 className="mt-3 text-2xl font-bold">{t("howItWorks.ctaTitle")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t("howItWorks.ctaSub")}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <Link to="/najem/paszport" className="inline-flex items-center gap-2 rounded-2xl bg-[var(--gold)] px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+          <Link to="/najem/paszport" className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
             <ShieldCheck className="h-4 w-4" /> {t("howItWorks.ctaPassport")}
           </Link>
-          <Link to="/najem/nowa-oferta" className="inline-flex items-center gap-2 rounded-2xl border border-[var(--gold)]/50 bg-background px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-gold hover:bg-[var(--gold)]/10">
+          <Link to="/najem/nowa-oferta" className="inline-flex items-center gap-2 rounded-2xl border border-gold-border bg-background px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-gold hover:bg-gold-tint">
             {t("howItWorks.ctaListing")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

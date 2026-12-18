@@ -105,8 +105,8 @@ function CityLandingPage() {
             onClick={() => setKind(opt.value)}
             className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
               kind === opt.value
-                ? "border-amber-400 bg-amber-400 text-amber-950"
-                : "border-border bg-card/40 text-muted-foreground hover:border-amber-400/50 hover:text-foreground"
+                ? "border-amber-400 bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:border-gold-border hover:text-foreground"
             }`}
           >
             {opt.label}
@@ -136,7 +136,7 @@ function ListingCard({ r }: { r: RentalRow }) {
   const main = r.images?.[r.main_image_index] ?? r.images?.[0];
   return (
     <Link to="/najem/oferty/$id" params={{ id: r.id }}
-      className={`group block overflow-hidden rounded-3xl bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-glow ${r.promoted ? "ring-2 ring-amber-400" : ""}`}>
+      className={`group block overflow-hidden rounded-3xl bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-glow ${r.promoted ? "ring-2 ring-gold" : ""}`}>
       {main ? (
         <img src={main} alt={r.title} loading="lazy" className="aspect-[4/3] w-full object-cover transition group-hover:scale-105" />
       ) : (
@@ -145,7 +145,7 @@ function ListingCard({ r }: { r: RentalRow }) {
       <div className="space-y-2 p-5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge className="rounded-full">{r.area_m2} m²</Badge>
-          {r.promoted && <Badge className="rounded-full bg-amber-400 text-amber-950">{t("offers.promoted")}</Badge>}
+          {r.promoted && <Badge className="rounded-full bg-primary text-primary-foreground">{t("offers.promoted")}</Badge>}
           <ListingReviewedBadge listingId={r.id} />
         </div>
         <h3 className="line-clamp-1 font-semibold">{r.title}</h3>
@@ -200,9 +200,9 @@ function LatestSiteWide() {
 
 function CityEmptyState() {
   return (
-    <div className="mt-10 flex flex-col items-center rounded-3xl border border-white/10 bg-[#111827] px-6 py-16 text-center">
-      <div className="grid h-16 w-16 place-items-center rounded-2xl border border-amber-400/30 bg-amber-400/10">
-        <SearchX className="h-8 w-8 text-amber-400" />
+    <div className="mt-10 flex flex-col items-center rounded-3xl border border-border bg-card px-6 py-16 text-center">
+      <div className="grid h-16 w-16 place-items-center rounded-2xl border border-gold-border bg-gold-tint">
+        <SearchX className="h-8 w-8 text-gold" />
       </div>
       <h2 className="mt-5 text-xl font-bold">Brak dostępnych ofert w tym mieście</h2>
       <p className="mt-3 max-w-xl text-sm text-muted-foreground">
@@ -213,13 +213,13 @@ function CityEmptyState() {
       <div className="mt-6 flex flex-wrap justify-center gap-3">
       <Link
         to="/najem/nowe-zapytanie"
-        className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-amber-950 transition hover:bg-amber-300"
+        className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
       >
         Zostaw zapytanie najemcy
       </Link>
       <Link
         to="/najem/nowa-oferta"
-        className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-amber-950 transition hover:bg-amber-300"
+        className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
       >
         Wystaw nieruchomość do wynajmu
       </Link>

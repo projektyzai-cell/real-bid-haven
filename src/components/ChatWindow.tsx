@@ -116,7 +116,7 @@ export function ChatWindow({ chatId }: { chatId: string }) {
         )}
         <div ref={bottomRef} />
       </div>
-      <form onSubmit={send} className="flex gap-2 border-t bg-background/50 p-3">
+      <form onSubmit={send} className="flex gap-2 border-t bg-background p-3">
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}

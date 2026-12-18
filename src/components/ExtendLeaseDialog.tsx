@@ -90,7 +90,7 @@ export function ExtendLeaseDialog({
           <Button
             onClick={submit}
             disabled={busy || !newEnd}
-            className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+            className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
           >
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CalendarPlus className="mr-2 h-4 w-4" />}
             Wyślij propozycję

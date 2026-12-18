@@ -88,7 +88,7 @@ function RentalListingsPage() {
             const main = r.images?.[r.main_image_index] ?? r.images?.[0];
             return (
               <Link key={r.id} to="/najem/oferty/$id" params={{ id: r.id }}
-                className={`group block overflow-hidden rounded-3xl bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-glow ${r.promoted ? "ring-2 ring-amber-400" : ""}`}>
+                className={`group block overflow-hidden rounded-3xl bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-glow ${r.promoted ? "ring-2 ring-gold" : ""}`}>
                 {main ? (
                   <img src={main} alt={r.title} loading="lazy" className="aspect-[4/3] w-full object-cover transition group-hover:scale-105" />
                 ) : (
@@ -97,7 +97,7 @@ function RentalListingsPage() {
                 <div className="space-y-2 p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge className="rounded-full">{r.area_m2} m²</Badge>
-                    {r.promoted && <Badge className="rounded-full bg-amber-400 text-amber-950">{t("offers.promoted")}</Badge>}
+                    {r.promoted && <Badge className="rounded-full bg-primary text-primary-foreground">{t("offers.promoted")}</Badge>}
                     <ListingReviewedBadge listingId={r.id} />
                   </div>
                   <h3 className="line-clamp-1 font-semibold">{r.title}</h3>

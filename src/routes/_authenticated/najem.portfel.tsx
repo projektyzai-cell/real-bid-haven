@@ -92,7 +92,7 @@ function PortfelPage() {
   return (
     <div className="container mx-auto max-w-7xl px-4 py-6">
       <div className="mb-4 flex items-center gap-3">
-        <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 p-3">
+        <div className="rounded-2xl border border-gold-border bg-gold-tint p-3">
           <Wallet className="h-6 w-6 text-gold" />
         </div>
         <div>

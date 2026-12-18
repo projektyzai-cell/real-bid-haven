@@ -44,10 +44,10 @@ const LANDLORD_TAGS = [
 
 function Rating({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
   return (
-    <div className="rounded-xl border border-[#1e293b] bg-[#0f172a]/60 p-3">
+    <div className="rounded-xl border border-border bg-card p-3">
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="text-sm text-foreground/90">{label}</div>
-        <div className="min-w-[3ch] text-right text-lg font-bold text-[#f59e0b] tabular-nums">{value}<span className="text-xs text-muted-foreground">/10</span></div>
+        <div className="min-w-[3ch] text-right text-lg font-bold text-gold tabular-nums">{value}<span className="text-xs text-muted-foreground">/10</span></div>
       </div>
       <Slider min={1} max={10} step={1} value={[value]} onValueChange={(v) => onChange(v[0] ?? 5)} />
     </div>
@@ -126,10 +126,10 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto border-[#1e293b] bg-[#0b0f19]">
+      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto border-border bg-card">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-[#f59e0b]" />
+            <Lock className="h-4 w-4 text-gold" />
             {mode.role === "tenant" ? "Oceń wynajmującego i lokal" : "Oceń najemcę"}
           </DialogTitle>
           <DialogDescription>
@@ -138,14 +138,14 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
         </DialogHeader>
 
         {doneAll ? (
-          <p className="rounded-xl border border-[#1e293b] bg-[#0f172a]/60 p-4 text-sm text-muted-foreground">
+          <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
             Wystawiłeś już komplet ocen dla tej umowy. Dziękujemy.
           </p>
         ) : (
           <div className="space-y-5">
             {mode.role === "tenant" && !existing.landlord && (
               <section>
-                <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-[#f59e0b]">Wynajmujący</h3>
+                <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-gold">Wynajmujący</h3>
                 <div className="space-y-2">
                   {Object.entries(LANDLORD_LABELS).map(([k, label]) => (
                     <Rating key={k} label={label} value={(l as any)[k]} onChange={(n) => setL({ ...l, [k]: n })} />
@@ -155,7 +155,7 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
             )}
             {mode.role === "tenant" && !existing.property && mode.listingId && (
               <section>
-                <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-[#f59e0b]">Lokal</h3>
+                <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-gold">Lokal</h3>
                 <div className="space-y-2">
                   {Object.entries(PROPERTY_LABELS).map(([k, label]) => (
                     <Rating key={k} label={label} value={(p as any)[k]} onChange={(n) => setP({ ...p, [k]: n })} />
@@ -165,7 +165,7 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
             )}
             {mode.role === "landlord" && !existing.tenant && (
               <section>
-                <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-[#f59e0b]">Najemca</h3>
+                <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-gold">Najemca</h3>
                 <p className="mb-2 text-xs text-muted-foreground">Ocena zasila Paszport Najemcy StaySafe.</p>
                 <div className="space-y-2">
                   {Object.entries(TENANT_LABELS).map(([k, label]) => (
@@ -176,13 +176,13 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
             )}
 
             <section>
-              <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-[#f59e0b]">Szybkie tagi</h3>
+              <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-gold">Szybkie tagi</h3>
               <div className="flex flex-wrap gap-2">
                 {tagPool.map((tag) => {
                   const active = tags.includes(tag);
                   return (
                     <button key={tag} type="button" onClick={() => toggleTag(tag)}
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${active ? "border-[#f59e0b] bg-[#f59e0b]/15 text-[#f59e0b]" : "border-[#1e293b] bg-[#0f172a]/60 text-muted-foreground hover:border-[#f59e0b]/40"}`}>
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${active ? "border-gold bg-gold/15 text-gold" : "border-border bg-card text-muted-foreground hover:border-gold/40"}`}>
                       {tag}
                     </button>
                   );
@@ -191,10 +191,10 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-[#f59e0b]">Uwagi (opcjonalnie)</h3>
+              <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-gold">Uwagi (opcjonalnie)</h3>
               <Textarea value={feedback} onChange={(e) => setFeedback(e.target.value.slice(0, 1200))}
                 rows={4} placeholder="Napisz kilka zdań — max 1200 znaków"
-                className="rounded-xl border-[#1e293b] bg-[#0f172a]/60" />
+                className="rounded-xl border-border bg-card" />
             </section>
           </div>
         )}
@@ -202,7 +202,7 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} className="rounded-xl">Anuluj</Button>
           <Button onClick={submit} disabled={busy || doneAll}
-            className="rounded-xl bg-[#f59e0b] font-bold uppercase tracking-wide text-black hover:opacity-90">
+            className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Star className="mr-2 h-4 w-4" />}
             Wyślij ocenę
           </Button>

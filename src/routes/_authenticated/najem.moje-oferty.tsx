@@ -96,14 +96,14 @@ function MyRentalListings() {
             const main = r.images?.[r.main_image_index] ?? r.images?.[0];
             const promoActive = r.promoted && (!r.promoted_until || new Date(r.promoted_until) > new Date());
             return (
-              <div key={r.id} className={`overflow-hidden rounded-3xl border bg-card shadow-card ${promoActive ? "ring-2 ring-amber-400" : ""}`}>
+              <div key={r.id} className={`overflow-hidden rounded-3xl border bg-card shadow-card ${promoActive ? "ring-2 ring-gold" : ""}`}>
                 <Link to="/najem/oferty/$id" params={{ id: r.id }} className="block transition hover:opacity-95">
                   {main ? <img src={main} alt="" className="aspect-[16/10] w-full object-cover" /> : <div className="aspect-[16/10] bg-muted" />}
                 </Link>
                 <div className="space-y-2 p-4">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {promoActive && (
-                      <Badge className="rounded-full bg-amber-400 text-amber-950">
+                      <Badge className="rounded-full bg-primary text-primary-foreground">
                         <Star className="h-3 w-3" /> Promowane
                         {r.promoted_until && ` · do ${new Date(r.promoted_until).toLocaleDateString("pl-PL")}`}
                       </Badge>
@@ -126,7 +126,7 @@ function MyRentalListings() {
                     <Button variant="secondary" size="sm" className="w-full rounded-xl">Zobacz ofertę</Button>
                   </Link>
                   {expired && (
-                    <div className="rounded-xl border border-dashed border-amber-400/40 bg-amber-400/5 p-2.5 text-xs text-muted-foreground">
+                    <div className="rounded-xl border border-dashed border-gold-border bg-gold-tint p-2.5 text-xs text-muted-foreground">
                       Oferta wygasła i nie jest widoczna na stronie. Odnów ją jako zwykłe ogłoszenie (bezpłatnie) lub jako promowane — promowanie wymaga nowej opłaty.
                     </div>
                   )}
@@ -138,7 +138,7 @@ function MyRentalListings() {
                   <Button
                     onClick={() => { setPromoteFor(r); setSelectedPlan(7); }}
                     variant="outline"
-                    className="w-full rounded-xl border-amber-400/50 text-amber-600 hover:bg-amber-400/10"
+                    className="w-full rounded-xl border-gold-border text-gold hover:bg-gold-tint"
                   >
                     <Sparkles className="h-4 w-4" />{" "}
                     {expired ? "Odnów jako promowane (płatne)" : promoActive ? "Przedłuż promocję" : "Promuj ofertę"}
@@ -165,7 +165,7 @@ function MyRentalListings() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-amber-500" /> Promuj ofertę
+              <Sparkles className="h-5 w-5 text-gold" /> Promuj ofertę
             </DialogTitle>
             <DialogDescription>
               Promowane oferty pojawiają się na górze wyników, na stronie głównej najmu oraz w wynikach dopasowań. Wybierz pakiet — po zakończeniu promocji oferta wraca do standardowej widoczności.
@@ -180,8 +180,8 @@ function MyRentalListings() {
                 onClick={() => setSelectedPlan(p.days)}
                 className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                   selectedPlan === p.days
-                    ? "border-amber-400 bg-amber-400/10"
-                    : "border-border hover:border-amber-400/50"
+                    ? "border-amber-400 bg-gold-tint"
+                    : "border-border hover:border-gold-border"
                 }`}
               >
                 <div>
@@ -189,13 +189,13 @@ function MyRentalListings() {
                   <div className="text-xs text-muted-foreground">Wyróżnienie oferty i pozycja premium.</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-bold text-amber-600">{p.price} zł</div>
+                  <div className="text-lg font-bold text-gold">{p.price} zł</div>
                 </div>
               </button>
             ))}
           </div>
 
-          <div className="rounded-xl border border-dashed border-amber-400/40 bg-amber-400/5 p-3 text-xs text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-gold-border bg-gold-tint p-3 text-xs text-muted-foreground">
             <strong className="text-foreground">Bezpieczna płatność online</strong> — po kliknięciu przechodzisz do operatora Mollie (BLIK, karta, przelew). Promocja aktywuje się automatycznie po zaksięgowaniu wpłaty.
           </div>
 
@@ -205,7 +205,7 @@ function MyRentalListings() {
             <Button
               onClick={confirmPromote}
               disabled={promoting}
-              className="bg-amber-500 text-black hover:bg-amber-400"
+              className="bg-gold text-gold-foreground hover:bg-primary"
             >
               {promoting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
               Przejdź do płatności

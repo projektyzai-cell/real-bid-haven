@@ -35,3 +35,6 @@
 - [x] Unikalne opisy 51 miast na podstronach /najem/miasto/$city (src/lib/city-descriptions.ts, render pod intro)
 
 - [x] Prywatność paszportu: właściciel/admin; test właściciela, administratora i obcego użytkownika wykonany w bazie; podgląd administratora i gościa sprawdzony. Dotychczasowe świadome udostępnianie w czacie zachowane; nie sprawdzano nowego udostępnienia w rozmowie.
+
+- [x] Jasny, ciepły wygląd całego serwisu (kolory, menu użytkownika, strona główna, karta paszportu, podstrony, generator umów, portfel) — sprawdzone w podglądzie; liczby „4.9/5” i „30 000” pominięte do czasu podania prawdziwych danych; emoji w generatorze umów zostały
+- [x] Jasny PDF paszportu w tych samych kolorach co karta — pobrany i obejrzany na danych testowych

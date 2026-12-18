@@ -160,7 +160,7 @@ export function PaymentTab() {
                     </TableCell>
                     <TableCell>
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                        isPaid ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                        isPaid ? "bg-emerald-tint text-emerald-hover border border-emerald-border" : "bg-gold-tint text-gold border border-gold-border"
                       }`}>
                         {isPaid ? "Opłacona" : "Oczekująca"}
                       </span>

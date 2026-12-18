@@ -49,7 +49,7 @@ export function CsvExportPanel() {
   return (
     <Card className="rounded-2xl p-5">
       <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <Download className="h-5 w-5 text-[var(--gold)]" /> Eksport danych do CSV
+        <Download className="h-5 w-5 text-gold" /> Eksport danych do CSV
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Pobierz pełne dane z dowolnej sekcji panelu. Pliki otwierają się w Excelu (separator średnik).

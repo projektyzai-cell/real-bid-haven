@@ -147,7 +147,7 @@ function RentalChatPage() {
           </div>
           {passportAvailable && chat.transaction && (
             <Button size="sm" variant="outline" onClick={() => setShowPassport(true)}
-              className="rounded-xl border-[var(--gold)]/40 text-gold hover:bg-[var(--gold)]/10">
+              className="rounded-xl border-gold-border text-gold hover:bg-gold-tint">
               <ShieldCheck className="mr-1 h-3.5 w-3.5" /> {t("chat.viewPassport", { defaultValue: "Zobacz paszport" })}
             </Button>
           )}
@@ -171,7 +171,7 @@ function RentalChatPage() {
                 const showPassportBtn = key === "passport_shared" && isLandlord && chat.transaction;
                 return (
                   <div key={m.id} className="my-2 flex justify-center">
-                    <div className="max-w-[85%] rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/5 px-4 py-2.5 text-center text-xs">
+                    <div className="max-w-[85%] rounded-2xl border border-gold-border bg-gold-tint px-4 py-2.5 text-center text-xs">
                       <div className="flex items-center justify-center gap-1.5 text-gold">
                         {key === "passport_shared" ? <ShieldCheck className="h-3.5 w-3.5" /> : <FileSignature className="h-3.5 w-3.5" />}
                         <span className="font-semibold uppercase tracking-wide">
@@ -204,7 +204,7 @@ function RentalChatPage() {
           )}
           <div ref={bottomRef} />
         </div>
-        <form onSubmit={send} className="flex gap-2 border-t bg-background/50 p-3">
+        <form onSubmit={send} className="flex gap-2 border-t bg-background p-3">
           <Input value={text} onChange={(e) => setText(e.target.value)}
             placeholder="Napisz wiadomość..." maxLength={4000} disabled={sending} className="rounded-xl" />
           <Button type="submit" disabled={sending || !text.trim()} className="rounded-xl">

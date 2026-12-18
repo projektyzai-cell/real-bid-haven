@@ -44,7 +44,7 @@ export function ConfirmDialog({
               className={`inline-flex h-8 w-8 items-center justify-center rounded-full border ${
                 destructive
                   ? "border-destructive/40 bg-destructive/10 text-destructive"
-                  : "border-[var(--gold)]/40 bg-[var(--gold)]/10 text-gold"
+                  : "border-gold-border bg-gold-tint text-gold"
               }`}
             >
               <AlertTriangle className="h-4 w-4" />
@@ -70,7 +70,7 @@ export function ConfirmDialog({
             className={`rounded-xl font-bold uppercase tracking-wide ${
               destructive
                 ? "bg-destructive text-destructive-foreground hover:opacity-90"
-                : "bg-[var(--gold)] text-[var(--gold-foreground)] hover:opacity-90"
+                : "bg-primary text-primary-foreground hover:opacity-90"
             }`}
           >
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

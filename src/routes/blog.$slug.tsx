@@ -83,7 +83,7 @@ function BlogPostPage() {
           <Link
             to="/blog/$slug"
             params={{ slug: prev.slug }}
-            className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400 hover:text-amber-300"
+            className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:text-gold"
           >
             <span className="truncate">Zobacz kolejny artykuł: {prev.title}</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -112,7 +112,7 @@ function BlogPostPage() {
             <Link
               to="/blog/$slug"
               params={{ slug: prev.slug }}
-              className="mt-2 inline-flex items-center gap-1.5 text-base font-medium text-amber-400 hover:text-amber-300"
+              className="mt-2 inline-flex items-center gap-1.5 text-base font-medium text-gold hover:text-gold"
             >
               {prev.title}
               <ArrowRight className="h-4 w-4 shrink-0" />

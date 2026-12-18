@@ -50,7 +50,7 @@ export function CityConnector() {
   return (
     <section aria-label="Miasta z ofertami najmu" className="container mx-auto px-4 py-12">
       <h2 className="mb-6 text-xl font-bold sm:text-2xl">
-        🏙️ Znajdź bezpieczne mieszkanie w swoim mieście
+        Znajdź bezpieczne mieszkanie w swoim mieście
       </h2>
       <div className="relative px-9 sm:px-12">
         <Button type="button" size="icon" variant="outline" aria-label="Poprzednie miasta" title="Poprzednie miasta" onClick={() => carousel?.scrollPrev()} className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-full border-gold/50 text-gold hover:bg-gold hover:text-gold-foreground">
@@ -87,7 +87,7 @@ export function CityConnector() {
               <p className="text-xs text-muted-foreground">
                 Sprawdzone oferty dla zweryfikowanych najemców
               </p>
-              <span className="mt-auto inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-xs font-bold text-gold-foreground transition group-hover:brightness-110">
+              <span className="mt-auto inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground transition group-hover:brightness-110">
                 Zobacz oferty <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </div>

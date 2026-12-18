@@ -43,8 +43,8 @@ export function LeaseStageBar({ t }: { t: LeaseStageInput }) {
             key={label}
             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
               done
-                ? "border-[var(--gold)]/50 bg-[var(--gold)]/10 text-gold"
-                : "border-border bg-card/40 text-muted-foreground"
+                ? "border-gold-border bg-gold-tint text-gold"
+                : "border-border bg-card text-muted-foreground"
             } ${current ? "ring-1 ring-[var(--gold)]/60" : ""}`}
           >
             {done ? <Check className="h-3 w-3" /> : <Circle className="h-2.5 w-2.5" />}

@@ -122,8 +122,8 @@ function ConciergePage() {
   return (
     <div className="container mx-auto max-w-6xl px-4 py-10">
       <div className="flex items-center gap-3">
-        <div className="rounded-2xl border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-3">
-          <Sparkles className="h-6 w-6 text-[#f59e0b]" />
+        <div className="rounded-2xl border border-gold/40 bg-gold/10 p-3">
+          <Sparkles className="h-6 w-6 text-gold" />
         </div>
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Usługi Concierge</h1>
@@ -138,24 +138,24 @@ function ConciergePage() {
           return (
             <div
               key={s.key}
-              className="group relative flex flex-col rounded-2xl border border-[#1e293b] bg-gradient-to-b from-[#0f172a]/80 to-[#0b0f19]/80 p-5 shadow-lg backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#f59e0b]/60 hover:shadow-[0_0_24px_-6px_rgba(245,158,11,0.35)]"
+              className="group relative flex flex-col rounded-2xl border border-border bg-gradient-to-b from-card to-secondary p-5 shadow-lg backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-[0_0_24px_-6px_rgba(245,158,11,0.35)]"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="rounded-xl border border-[#f59e0b]/30 bg-[#f59e0b]/10 p-2.5">
-                  <Icon className="h-5 w-5 text-[#f59e0b]" />
+                <div className="rounded-xl border border-gold/30 bg-gold/10 p-2.5">
+                  <Icon className="h-5 w-5 text-gold" />
                 </div>
-                <span className="rounded-full border border-[#1e293b] bg-[#0b0f19]/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                <span className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                   {s.audienceLabel}
                 </span>
               </div>
 
-              <h3 className="mt-4 text-base font-semibold leading-snug text-slate-50">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.short}</p>
+              <h3 className="mt-4 text-base font-semibold leading-snug text-foreground">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.short}</p>
 
               <button
                 type="button"
                 onClick={() => setExpanded((e) => ({ ...e, [s.key]: !e[s.key] }))}
-                className="mt-3 inline-flex items-center gap-1 self-start text-xs font-semibold uppercase tracking-wider text-[#f59e0b] hover:text-[#fbbf24]"
+                className="mt-3 inline-flex items-center gap-1 self-start text-xs font-semibold uppercase tracking-wider text-gold hover:text-[#fbbf24]"
               >
                 Dowiedz się więcej
                 {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -167,7 +167,7 @@ function ConciergePage() {
                 }`}
               >
                 <div className="overflow-hidden">
-                  <p className="text-sm leading-relaxed text-slate-300">{s.long}</p>
+                  <p className="text-sm leading-relaxed text-foreground">{s.long}</p>
                 </div>
               </div>
 
@@ -175,7 +175,7 @@ function ConciergePage() {
               <Button
                 onClick={() => setModal(s)}
                 className="w-full font-bold"
-                style={{ backgroundColor: "#f59e0b", color: "#0b0f19" }}
+                style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}
               >
                 Zgłoś zainteresowanie
               </Button>
@@ -249,7 +249,7 @@ function LeadModal({
 
         {done ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+            <CheckCircle2 className="h-10 w-10 text-emerald-hover" />
             <p className="text-sm">Dziękujemy — Twoje zgłoszenie trafiło do naszego zespołu concierge.</p>
             <Button onClick={onClose} className="mt-2">Zamknij</Button>
           </div>
@@ -264,10 +264,10 @@ function LeadModal({
               <Input id="lead-phone" type="tel" inputMode="tel" placeholder="+48 …" value={phone}
                 onChange={(e) => setPhone(e.target.value)} required />
             </div>
-            <label className="flex items-start gap-2 rounded-xl border border-[#1e293b] bg-[#0b0f19]/40 p-3 text-xs leading-relaxed">
+            <label className="flex items-start gap-2 rounded-xl border border-border bg-card p-3 text-xs leading-relaxed">
               <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
               <span>
-                <span className="font-semibold text-[#f59e0b]">* </span>
+                <span className="font-semibold text-gold">* </span>
                 Wyrażam zgodę na kontakt telefoniczny i mailowy ze strony StaySafe oraz na przekazanie moich danych
                 kontaktowych zaufanemu partnerowi realizującemu usługę w celu jej wyceny i wykonania.
               </span>
@@ -275,7 +275,7 @@ function LeadModal({
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>Anuluj</Button>
               <Button type="submit" disabled={submitting || !consent}
-                style={{ backgroundColor: "#f59e0b", color: "#0b0f19" }} className="font-bold">
+                style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }} className="font-bold">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Wyślij zgłoszenie
               </Button>

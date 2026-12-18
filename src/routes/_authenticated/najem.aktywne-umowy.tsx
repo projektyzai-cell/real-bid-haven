@@ -199,7 +199,7 @@ function AktywneUmowyPage({
   return (
     <div className="container mx-auto max-w-5xl px-4 py-10">
       <div className="flex items-center gap-3">
-        <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 p-3">
+        <div className="rounded-2xl border border-gold-border bg-gold-tint p-3">
           <FileSignature className="h-6 w-6 text-gold" />
         </div>
         <div>
@@ -226,7 +226,7 @@ function AktywneUmowyPage({
             <Loader2 className="h-4 w-4 animate-spin" /> Ładuję umowy…
           </div>
         ) : rows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
             <FileSignature className="mx-auto h-8 w-8 text-muted-foreground" />
             <div className="mt-3 font-semibold">
               {isArchive ? "Brak zakończonych umów" : "Nie masz jeszcze aktywnych umów"}
@@ -253,7 +253,7 @@ function AktywneUmowyPage({
                   const isGroup = !key.startsWith("__flat_") && items[0]?.role === "landlord";
                   const listing = items[0]?.listing;
                   return (
-                    <div key={key} className={isGroup ? "rounded-3xl border border-border/70 bg-card/60 p-4" : ""}>
+                    <div key={key} className={isGroup ? "rounded-3xl border border-border/70 bg-card p-4" : ""}>
                       {isGroup && (
                         <div className="mb-3 flex items-center gap-2">
                           <MapPin className="h-4 w-4 text-gold" />
@@ -289,7 +289,7 @@ function AktywneUmowyPage({
                                       className="h-24 w-32 shrink-0 rounded-xl border border-border object-cover"
                                     />
                                   ) : !finished ? (
-                                    <div className="flex h-24 w-32 shrink-0 items-center justify-center rounded-xl border border-dashed border-border bg-card/40 text-muted-foreground">
+                                    <div className="flex h-24 w-32 shrink-0 items-center justify-center rounded-xl border border-dashed border-border bg-card text-muted-foreground">
                                       <ImageOff className="h-5 w-5" />
                                     </div>
                                   ) : null}
@@ -325,14 +325,14 @@ function AktywneUmowyPage({
                                           <Clock className="h-3 w-3" /> Zakończona
                                         </div>
                                         {t.archived_at && (
-                                          <div className="inline-flex items-center gap-1 rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
+                                          <div className="inline-flex items-center gap-1 rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
                                             <CalendarPlus className="h-3 w-3" /> Przedłużona — nowa umowa
                                           </div>
                                         )}
                                       </div>
                                     )}
                                     {t.extension_of_id && (
-                                      <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
+                                      <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
                                         <CalendarPlus className="h-3 w-3" /> Umowa z przedłużenia
                                       </div>
                                     )}
@@ -343,7 +343,7 @@ function AktywneUmowyPage({
                                       </div>
                                     )}
                                     {hasPendingExtension && (
-                                      <div className="mt-2 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 p-2 text-[11px] text-foreground">
+                                      <div className="mt-2 rounded-xl border border-gold-border bg-gold-tint p-2 text-[11px] text-foreground">
                                         <div className="flex items-center gap-1 font-semibold text-gold">
                                           <CalendarPlus className="h-3.5 w-3.5" /> Propozycja przedłużenia
                                         </div>
@@ -355,7 +355,7 @@ function AktywneUmowyPage({
                                         {otherRequestedExtension && (
                                           <div className="mt-2 flex gap-2">
                                             <Button size="sm" onClick={() => respondExtension(t.id, true)}
-                                              className="rounded-lg bg-emerald-500 text-black hover:opacity-90">
+                                              className="rounded-lg bg-emerald text-primary-foreground hover:opacity-90">
                                               <Check className="mr-1 h-3.5 w-3.5" /> Akceptuj
                                             </Button>
                                             <Button size="sm" variant="outline" onClick={() => respondExtension(t.id, false)}
@@ -373,7 +373,7 @@ function AktywneUmowyPage({
                                     <Link
                                       to="/najem/chats/$id"
                                       params={{ id: t.chat_id }}
-                                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-gold hover:bg-[var(--gold)]/20"
+                                      className="inline-flex items-center gap-1.5 rounded-xl border border-gold-border bg-gold-tint px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-gold hover:bg-gold-tint"
                                     >
                                       <MessageCircle className="h-3.5 w-3.5" /> Czat
                                     </Link>
@@ -394,7 +394,7 @@ function AktywneUmowyPage({
                                   {t.role === "tenant" && finished && (
                                     <button
                                       onClick={() => setRating({ role: "tenant", contractId: t.id, landlordId: t.landlord_id, listingId: t.listing_id })}
-                                      className="inline-flex items-center gap-1 rounded-xl bg-[#f59e0b] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-black hover:opacity-90">
+                                      className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
                                       <Star className="h-3 w-3" /> Oceń wynajmującego
                                     </button>
                                   )}
@@ -415,7 +415,7 @@ function AktywneUmowyPage({
                                       {finished && (
                                         <button
                                           onClick={() => setRating({ role: "landlord", contractId: t.id, tenantId: t.tenant_id, listingId: t.listing_id })}
-                                          className="inline-flex items-center gap-1 rounded-xl bg-[#f59e0b] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-black hover:opacity-90">
+                                          className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
                                           <Star className="h-3 w-3" /> Oceń najemcę
                                         </button>
                                       )}

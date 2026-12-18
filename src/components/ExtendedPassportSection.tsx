@@ -89,9 +89,9 @@ const empty: Profile = {
 };
 
 function StatusPill({ status }: { status: string | null }) {
-  if (status === "verified") return <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-500">Zweryfikowano</span>;
+  if (status === "verified") return <span className="rounded-full border border-emerald-border bg-emerald-tint px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-hover">Zweryfikowano</span>;
   if (status === "rejected") return <span className="rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase text-destructive">Odrzucono</span>;
-  return <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-500">Oczekuje weryfikacji</span>;
+  return <span className="rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase text-gold">Oczekuje weryfikacji</span>;
 }
 
 function validSocial(kind: "linkedin" | "facebook", url: string) {
@@ -352,7 +352,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
     return (
       <ul className="mt-2 space-y-1">
         {arr.map((u, i) => (
-          <li key={u + i} className="flex items-center gap-2 rounded-lg border bg-background/40 px-3 py-1.5 text-xs">
+          <li key={u + i} className="flex items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs">
             <span className="flex-1 truncate">{i + 1}. {u.split("/").pop()}</span>
             <button type="button" disabled={i === 0} onClick={() => moveFile(field, i, -1)} className="text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
             <button type="button" disabled={i === arr.length - 1} onClick={() => moveFile(field, i, 1)} className="text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>
@@ -373,8 +373,8 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
   return (
     <section className="mt-6 space-y-6">
       {locked && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
-          <div className="font-semibold text-amber-600">
+        <div className="rounded-2xl border border-gold-border bg-gold-tint p-4 text-sm">
+          <div className="font-semibold text-gold">
             {status === "submitted" ? "Aplikacja w trakcie weryfikacji" : `Paszport wydany${profile.passport_serial ? " · " + profile.passport_serial : ""}`}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -384,7 +384,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
             <div className="mt-4">
               <Button
                 onClick={startRenewal}
-                className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+                className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
               >
                 <RefreshCw className="mr-2 h-4 w-4" /> Złóż wniosek o nowy paszport
               </Button>
@@ -396,7 +396,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
         </div>
       )}
       {inRenewal && (
-        <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/5 p-4 text-sm">
+        <div className="rounded-2xl border border-gold-border bg-gold-tint p-4 text-sm">
           <div className="font-semibold text-gold">Tryb edycji nowego wniosku</div>
           <p className="mt-1 text-xs text-muted-foreground">
             Wszystkie pola są aktywne (oprócz danych tożsamości objętych anonimizacją). Zaktualizuj dane i na dole kliknij <strong>„Aplikuj o Paszport Najemcy StaySafe"</strong>. Kolejny paszport jest płatny — przed wysłaniem do administratora przekierujemy Cię do ekranu płatności.
@@ -405,13 +405,12 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       )}
       <fieldset disabled={locked} className={locked ? "opacity-70 pointer-events-none space-y-6" : "space-y-6"}>
 
-      <div className="relative overflow-hidden rounded-3xl border border-[var(--gold)]/40 bg-gradient-to-br from-[#0B132B] via-[#0B132B] to-[#101a3a] p-6 text-white shadow-[0_0_40px_-10px_rgba(212,175,55,0.4)] backdrop-blur">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.18),transparent_60%)]" />
+      <div className="relative overflow-hidden rounded-2xl border border-emerald-border bg-emerald-tint p-6 shadow-sm">
         <div className="relative">
-          <h3 className="text-xl font-bold tracking-tight text-[#D4AF37]">
+          <h3 className="text-xl font-bold tracking-tight text-foreground">
             Twoje dane to Twoja waluta na rynku najmu.
           </h3>
-          <p className="mt-2 text-sm text-white/80">
+          <p className="mt-2 text-sm text-foreground">
             Przechodzisz do wypełnienia szczegółowych informacji o sobie. Pamiętaj: im więcej poprawnych i zweryfikowanych danych przekażesz, tym wyższa stanie się Twoja wiarygodność w oczach Właścicieli.
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
@@ -420,10 +419,10 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
               { Icon: Percent, title: "Lepsze Warunki", text: "Wysoka wiarygodność pozwala negocjować niższą kaucję lub preferencyjne stawki czynszu." },
               { Icon: KeyRound, title: "Większy Wybór", text: "Najlepsi Wynajmujący wybierają wyłącznie zweryfikowanych lokatorów. Odblokuj dostęp do ofert Premium." },
             ].map(({ Icon, title, text }) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
-                <Icon className="h-6 w-6 text-[#D4AF37]" />
+              <div key={title} className="rounded-2xl border border-border bg-card p-4">
+                <Icon className="h-6 w-6 text-emerald" />
                 <div className="mt-2 text-sm font-bold">{title}</div>
-                <p className="mt-1 text-xs text-white/70">{text}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -431,13 +430,13 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ CREDIBILITY METER ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/30 bg-card p-5 shadow-card">
+      <div className="rounded-3xl border border-gold-border bg-card p-5 shadow-card">
         <div className="flex items-center justify-between text-sm">
           <span className="font-semibold">Aktualna wiarygodność: <span className="text-gold">{credibility.label}</span></span>
           <span className="font-mono text-xs text-muted-foreground">{credibility.pct}%</span>
         </div>
         <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#D4AF37] to-[#f3d77a] transition-all duration-500" style={{ width: `${credibility.pct}%` }} />
+          <div className="h-full rounded-full bg-emerald transition-all duration-500" style={{ width: `${credibility.pct}%` }} />
         </div>
         {credibility.pct < 100 && (
           <p className="mt-2 text-xs text-muted-foreground">
@@ -447,7 +446,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ 1. IDENTITY ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/20 bg-card p-6 shadow-card">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 shadow-card">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-gold" />
@@ -484,7 +483,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ 2. INCOME ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/20 bg-card p-6 shadow-card">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 shadow-card">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-2">
             <Wallet className="h-5 w-5 text-gold" />
@@ -492,7 +491,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
           </div>
           <StatusPill status={profile.income_verification_status} />
         </div>
-        <div className="mt-2 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-600">
+        <div className="mt-2 flex items-start gap-2 rounded-xl border border-gold-border bg-gold-tint p-3 text-xs text-gold">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>Podaj <strong>średnią z 3 ostatnich miesięcy</strong> dochodu netto. Weryfikacja po stronie admina obejmuje kwotę dochodu oraz aktualną ważność umowy.</span>
         </div>
@@ -550,7 +549,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
           </div>
 
           {/* === Trust Score: 3.1 student status + 2.2 deposit + 2.3 guarantor === */}
-          <div className="sm:col-span-2 space-y-3 rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/5 p-4">
+          <div className="sm:col-span-2 space-y-3 rounded-2xl border border-gold-border bg-gold-tint p-4">
             <label className="flex items-start gap-3 text-sm">
               <Checkbox
                 checked={!!profile.is_student}
@@ -618,7 +617,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ 3. SOCIAL ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/20 bg-card p-6 shadow-card">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 shadow-card">
         <div className="flex items-center gap-2">
           <Globe2 className="h-5 w-5 text-gold" />
           <h2 className="text-lg font-semibold">3. Cyfrowy ślad i weryfikacja społecznościowa</h2>
@@ -628,7 +627,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
         </p>
         <div className="mt-4 space-y-4">
           {/* LinkedIn */}
-          <div className="rounded-2xl border bg-background/40 p-4">
+          <div className="rounded-2xl border bg-background p-4">
             <Label>LinkedIn URL</Label>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <Input value={profile.linkedin_url ?? ""} onChange={(e) => set("linkedin_url", e.target.value)}
@@ -649,7 +648,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
           </div>
 
           {/* Facebook */}
-          <div className="rounded-2xl border bg-background/40 p-4">
+          <div className="rounded-2xl border bg-background p-4">
             <Label>Facebook URL</Label>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <Input value={profile.social_facebook_url ?? ""} onChange={(e) => set("social_facebook_url", e.target.value)}
@@ -670,7 +669,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
           </div>
 
           {/* Instagram (oświadczenie) */}
-          <div className="rounded-2xl border bg-background/40 p-4">
+          <div className="rounded-2xl border bg-background p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label>Instagram — nazwa użytkownika</Label>
@@ -693,7 +692,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ 4. LEASE HISTORY ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/20 bg-card p-6 shadow-card">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 shadow-card">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <History className="h-5 w-5 text-gold" />
@@ -709,7 +708,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
         <div className="mt-4 space-y-3">
           {history.map((e, i) => (
             e._editing || !e.id ? (
-              <div key={e.id ?? `new-${i}`} className="rounded-2xl border bg-background/40 p-4">
+              <div key={e.id ?? `new-${i}`} className="rounded-2xl border bg-background p-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label>Od</Label>
@@ -768,8 +767,8 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
                 </div>
               </div>
             ) : (
-              <div key={e.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-background/40 px-4 py-3 text-sm">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <div key={e.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-background px-4 py-3 text-sm">
+                <CheckCircle2 className="h-4 w-4 text-emerald-hover" />
                 <div className="flex-1 min-w-[200px]">
                   <div className="font-semibold">
                     {e.property_kind === "mieszkanie" ? "Mieszkanie" : e.property_kind === "pokoj" ? "Pokój" : "Dom"}
@@ -795,7 +794,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ 5. LEGAL ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/20 bg-card p-6 shadow-card">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 shadow-card">
         <div className="flex items-center gap-2">
           <ScrollText className="h-5 w-5 text-gold" />
           <h2 className="text-lg font-semibold">5. Zgody prawne i ubezpieczeniowe</h2>
@@ -817,7 +816,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ 6. O MNIE + ZDJĘCIE ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/20 bg-card p-6 shadow-card">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 shadow-card">
         <div className="flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-gold" />
           <h2 className="text-lg font-semibold">6. Kilka słów o mnie</h2>
@@ -876,9 +875,9 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
       </div>
 
       {/* ============ SUBMIT ============ */}
-      <div className="rounded-3xl border border-[var(--gold)]/30 bg-card p-6 shadow-card text-center">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 shadow-card text-center">
         <Button onClick={submitApplication} disabled={saving} size="lg"
-          className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] shadow-lg hover:opacity-90">
+          className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground shadow-lg hover:opacity-90">
           {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
           Aplikuj o Paszport Najemcy StaySafe
         </Button>
@@ -886,7 +885,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
           Po pozytywnej weryfikacji Twój paszport pojawi się w zakładce <strong>„Mój Paszport"</strong> w panelu użytkownika
           — w wersji gotowej do pobrania (PDF z QR-kodem) i udostępnienia Właścicielowi.
           {isPaidApplication() && (
-            <span className="mt-2 block font-semibold text-amber-600">
+            <span className="mt-2 block font-semibold text-gold">
               Kolejny paszport jest płatny — po kliknięciu zostaniesz przekierowany do ekranu płatności.
             </span>
           )}
@@ -911,7 +910,7 @@ export function ExtendedPassportSection({ userId }: { userId: string }) {
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setPaymentOpen(false)}>Anuluj</Button>
-            <Button onClick={goToPayment} disabled={payRedirecting} className="bg-[var(--gold)] text-[var(--gold-foreground)] hover:opacity-90">
+            <Button onClick={goToPayment} disabled={payRedirecting} className="bg-primary text-primary-foreground hover:opacity-90">
               {payRedirecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
               Zapłać {PASSPORT_RENEWAL_PRICE} zł
             </Button>

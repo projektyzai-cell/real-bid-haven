@@ -55,10 +55,10 @@ function SimilarListings({ currentId, city, kind, price }: { currentId: string; 
           const main = r.images?.[r.main_image_index] ?? r.images?.[0];
           return (
             <Link key={r.id} to="/najem/oferty/$id" params={{ id: r.id }}
-              className={`group overflow-hidden rounded-3xl border bg-card/60 shadow-card transition hover:-translate-y-0.5 hover:shadow-glow ${r.promoted ? "border-amber-400/50" : "border-border"}`}>
+              className={`group overflow-hidden rounded-3xl border bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-glow ${r.promoted ? "border-gold-border" : "border-border"}`}>
               {main ? <img src={main} alt="" className="aspect-[16/10] w-full object-cover transition group-hover:scale-105" /> : <div className="aspect-[16/10] bg-muted" />}
               <div className="space-y-1.5 p-4">
-                {r.promoted && <Badge className="rounded-full bg-amber-400 text-amber-950">{t("offers.promoted")}</Badge>}
+                {r.promoted && <Badge className="rounded-full bg-primary text-primary-foreground">{t("offers.promoted")}</Badge>}
                 <h3 className="line-clamp-1 font-semibold">{r.title}</h3>
                 <div className="text-xs text-muted-foreground">{r.city} · {r.street}</div>
                 <div className="flex items-center justify-between text-sm">
@@ -103,15 +103,15 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
       </div>
       {open && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-4" onClick={() => setOpen(false)}>
-          <button className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white"
+          <button className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white"
             onClick={() => setOpen(false)}><X className="h-5 w-5" /></button>
           {images.length > 1 && (
             <>
-              <button className="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white"
+              <button className="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white"
                 onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}>
                 <ChevronLeft className="h-5 w-5" />
               </button>
-              <button className="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white"
+              <button className="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white"
                 onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}>
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -231,7 +231,7 @@ function RentalDetailPage() {
           )}
 
 
-          <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border bg-card/50 p-4 text-sm sm:grid-cols-3">
+          <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border bg-card p-4 text-sm sm:grid-cols-3">
             <div>
               <dt className="text-xs text-muted-foreground">{t("offers.totalCost")}</dt>
               <dd className="text-lg font-bold tabular-nums text-gold">{formatPLN(Number(r.monthly_price))} {t("offers.perMonth")}</dd>
@@ -436,7 +436,7 @@ function ListingDetailsPanel({ r }: { r: Record<string, unknown> & { kind: strin
   if (requirements.length === 0 && features.length === 0 && valueRows.length === 0) return null;
 
   return (
-    <div className="mt-4 rounded-2xl border bg-card/50 p-4">
+    <div className="mt-4 rounded-2xl border bg-card p-4">
       <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Szczegóły oferty</h3>
 
       {valueRows.length > 0 && (

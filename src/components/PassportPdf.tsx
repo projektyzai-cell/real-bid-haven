@@ -1,46 +1,48 @@
 import React from "react";
-import { Document, Page, View, Text, Svg, Path, Circle, Rect, Defs, LinearGradient, Stop, StyleSheet, Font, pdf, Link } from "@react-pdf/renderer";
+import { Document, Page, View, Text, Svg, Path, Circle, Rect, StyleSheet, Font, pdf, Link } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { passportName, passportTier, passportTrustLabel, passportAspects, passportDeclarations, type PassportData } from "@/lib/passport-presentation";
 
-const NAVY = "#0B132B";
-const NAVY_2 = "#101a3a";
-const GOLD = "#D4AF37";
+const INK = "#1E293B";
+const SURFACE = "#FAF8F5";
+const ACCENT = "#047857";
+const AMBER = "#B45309";
+const BORDER = "#EAE6DF";
 const styles = StyleSheet.create({
-  page: { backgroundColor: NAVY, color: "#ffffff", fontFamily: "PassportSans", fontSize: 9, padding: 36, paddingBottom: 54 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#554727", paddingBottom: 12, marginBottom: 16 },
-  brand: { fontSize: 8, color: GOLD, fontWeight: 700, letterSpacing: 2 },
+  page: { backgroundColor: "#FFFFFF", color: INK, fontFamily: "PassportSans", fontSize: 9, padding: 36, paddingBottom: 54 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: BORDER, paddingBottom: 12, marginBottom: 16 },
+  brand: { fontSize: 8, color: ACCENT, fontWeight: 700, letterSpacing: 2 },
   serial: { fontSize: 16, fontWeight: 700 },
-  muted: { color: "#b8bbc6", fontSize: 8 },
+  muted: { color: "#64748B", fontSize: 8 },
   identity: { flexDirection: "row", gap: 16, alignItems: "center", marginBottom: 16 },
   nameBlock: { flexGrow: 1, flexBasis: 0, gap: 8 },
   name: { fontSize: 20, fontWeight: 700, lineHeight: 1.35 },
-  badge: { color: GOLD, fontSize: 8, fontWeight: 700, borderWidth: 1, borderColor: GOLD, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4, alignSelf: "flex-start" },
-  verified: { color: "#6ee7b7", fontSize: 8, fontWeight: 700 },
-  gauge: { width: 160, alignItems: "center", borderWidth: 1, borderColor: "#554727", borderRadius: 12, padding: 10, backgroundColor: NAVY_2 },
+  badge: { color: AMBER, backgroundColor: "#FEF3C7", fontSize: 8, fontWeight: 700, borderWidth: 1, borderColor: "#FDE68A", borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4, alignSelf: "flex-start" },
+  verified: { color: ACCENT, fontSize: 8, fontWeight: 700 },
+  gauge: { width: 160, alignItems: "center", borderWidth: 1, borderColor: BORDER, borderRadius: 12, padding: 10, backgroundColor: SURFACE },
   score: { fontSize: 28, lineHeight: 1.2, fontWeight: 700, marginTop: 6 },
   stats: { flexDirection: "row", gap: 8, marginBottom: 16 },
-  stat: { flexGrow: 1, flexBasis: 0, minHeight: 82, padding: 10, borderWidth: 1, borderColor: "#554727", borderRadius: 10, backgroundColor: NAVY_2, gap: 6 },
-  title: { color: GOLD, fontSize: 9, lineHeight: 1.4, fontWeight: 700, marginBottom: 10 },
-  statTitle: { color: GOLD, fontSize: 7, lineHeight: 1.4, fontWeight: 700 },
-  card: { padding: 12, borderWidth: 1, borderColor: "#554727", borderRadius: 12, backgroundColor: NAVY_2, marginBottom: 16 },
+  stat: { flexGrow: 1, flexBasis: 0, minHeight: 82, padding: 10, borderWidth: 1, borderColor: BORDER, borderRadius: 10, backgroundColor: SURFACE, gap: 6 },
+  title: { color: INK, fontSize: 9, lineHeight: 1.4, fontWeight: 700, marginBottom: 10 },
+  statTitle: { color: "#64748B", fontSize: 7, lineHeight: 1.4, fontWeight: 700 },
+  card: { padding: 12, borderWidth: 1, borderColor: BORDER, borderRadius: 12, backgroundColor: SURFACE, marginBottom: 16 },
   strong: { fontSize: 10, fontWeight: 700, lineHeight: 1.4, marginBottom: 6 },
-  body: { color: "#d8dae1", fontSize: 9, lineHeight: 1.5 },
+  body: { color: "#334155", fontSize: 9, lineHeight: 1.5 },
   aspectRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
-  aspect: { flexBasis: 0, flexGrow: 1, minHeight: 96, padding: 10, borderRadius: 8, borderWidth: 1, borderColor: "#346153", backgroundColor: NAVY_2 },
+  aspect: { flexBasis: 0, flexGrow: 1, minHeight: 96, padding: 10, borderRadius: 8, borderWidth: 1, borderColor: "#A7F3D0", backgroundColor: SURFACE },
   aspectTitle: { fontSize: 10, fontWeight: 700, lineHeight: 1.4, marginBottom: 6 },
   declaration: { flexDirection: "row", gap: 8, marginBottom: 6 },
-  footer: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: "#554727", paddingTop: 12 },
-  pageNumber: { position: "absolute", bottom: 22, left: 36, right: 36, textAlign: "center", fontSize: 8, lineHeight: 1.2, color: "#b8bbc6" },
+  footer: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: BORDER, paddingTop: 12 },
+  pageNumber: { position: "absolute", bottom: 22, left: 36, right: 36, textAlign: "center", fontSize: 8, lineHeight: 1.2, color: "#64748B" },
 });
 
 function Shield({ size = 52 }: { size?: number }) {
   return <Svg width={size} height={size} viewBox="0 0 64 64">
-    <Rect x="1" y="1" width="62" height="62" rx="12" stroke={GOLD} strokeWidth="2" fill={NAVY_2} />
-    <Path d="M32 10 L49 17 V30 C49 42 40 50 32 54 C24 50 15 42 15 30 V17 Z" fill="none" stroke={GOLD} strokeWidth="2.5" />
-    <Path d="M23 31 L29 37 L41 24" fill="none" stroke={GOLD} strokeWidth="3" />
+    <Rect x="1" y="1" width="62" height="62" rx="12" stroke="#A7F3D0" strokeWidth="2" fill="#ECFDF5" />
+    <Path d="M32 10 L49 17 V30 C49 42 40 50 32 54 C24 50 15 42 15 30 V17 Z" fill="none" stroke={ACCENT} strokeWidth="2.5" />
+    <Path d="M23 31 L29 37 L41 24" fill="none" stroke={ACCENT} strokeWidth="3" />
   </Svg>;
 }
 
@@ -49,14 +51,11 @@ function ScoreGauge({ score }: { score: number }) {
   const angle = Math.PI * (1 - clamped / 100);
   return <View style={styles.gauge}>
     <Svg width={138} height={74} viewBox="0 0 240 130">
-      <Defs><LinearGradient id="trust" x1="0" y1="0" x2="1" y2="0">
-        <Stop offset="0" stopColor="#ef4444" /><Stop offset="0.25" stopColor="#f97316" />
-        <Stop offset="0.5" stopColor="#eab308" /><Stop offset="0.75" stopColor="#84cc16" /><Stop offset="1" stopColor="#16a34a" />
-      </LinearGradient></Defs>
-      <Path d="M28 120 A92 92 0 0 1 212 120" fill="none" stroke="url(#trust)" strokeWidth="18" strokeLinecap="round" />
-      <Circle cx={120 + 92 * Math.cos(angle)} cy={120 - 92 * Math.sin(angle)} r="7" fill="#ffffff" stroke={NAVY} strokeWidth="2" />
+      <Path d="M28 120 A92 92 0 0 1 212 120" fill="none" stroke="#F1ECE6" strokeWidth="18" strokeLinecap="round" />
+      {clamped > 0 && <Path d={`M28 120 A92 92 0 0 1 ${120 + 92 * Math.cos(angle)} ${120 - 92 * Math.sin(angle)}`} fill="none" stroke="#059669" strokeWidth="18" strokeLinecap="round" />}
+      <Circle cx={120 + 92 * Math.cos(angle)} cy={120 - 92 * Math.sin(angle)} r="7" fill="#ffffff" stroke={ACCENT} strokeWidth="3" />
     </Svg>
-    <Text style={styles.score}>{clamped}<Text style={{ fontSize: 11, color: "#b8bbc6" }}> / 100</Text></Text>
+    <Text style={styles.score}>{clamped}<Text style={{ fontSize: 11, color: "#64748B" }}> / 100</Text></Text>
     <Text style={{ ...styles.brand, fontSize: 7, letterSpacing: 0.6, marginTop: 6 }}>TRUSTED TENANT SCORE</Text>
     <Text style={{ ...styles.muted, textAlign: "center", marginTop: 4 }}>{passportTrustLabel(score)}</Text>
   </View>;
@@ -71,7 +70,7 @@ function Qr({ url }: { url: string }) {
   }
   return <Svg width={64} height={64} viewBox={`0 0 ${size + 8} ${size + 8}`}>
     <Rect width={size + 8} height={size + 8} fill="#ffffff" />
-    <Path d={d} fill={NAVY} />
+    <Path d={d} fill={INK} />
   </Svg>;
 }
 
@@ -100,7 +99,7 @@ export function PassportPdf({ data }: { data: PassportData }) {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><Shield size={36} /><View>
           <Text style={styles.brand}>STAYSAFE.PL</Text><Text style={styles.serial}>{data.serial}</Text>
         </View></View>
-        <View><Text style={styles.muted}>Ważny do</Text><Text style={{ color: GOLD, fontWeight: 700 }}>{data.expiresAt ? new Date(data.expiresAt).toLocaleDateString("pl-PL") : "—"}</Text></View>
+        <View><Text style={styles.muted}>Ważny do</Text><Text style={{ color: ACCENT, fontWeight: 700 }}>{data.expiresAt ? new Date(data.expiresAt).toLocaleDateString("pl-PL") : "—"}</Text></View>
       </View>
       <View style={styles.identity} wrap={false}>
         <View style={styles.nameBlock}>
@@ -117,9 +116,9 @@ export function PassportPdf({ data }: { data: PassportData }) {
           ["Status paszportu", "Aktywny i zweryfikowany"],
           ["Najmy StaySafe", `${internal} ${internal === 1 ? "udany najem" : "udane najmy"}`],
           ["Najmy zewnętrzne", `${external} zadeklarowane`],
-        ].map(([title, value]) => <View key={title} style={styles.stat}><Text style={styles.statTitle}>{title}</Text><Text style={{ fontWeight: 700, ...(title === "Status paszportu" ? { color: "#6ee7b7" } : {}) }}>{value}</Text></View>)}
+        ].map(([title, value]) => <View key={title} style={styles.stat}><Text style={styles.statTitle}>{title}</Text><Text style={{ fontWeight: 700, ...(title === "Status paszportu" ? { color: ACCENT } : {}) }}>{value}</Text></View>)}
       </View>
-      <View style={{ ...styles.card, borderColor: GOLD }} wrap={false}>
+      <View style={{ ...styles.card, borderColor: "#A7F3D0", backgroundColor: "#ECFDF5" }} wrap={false}>
         <Text style={styles.title}>Zawarte najmy przez StaySafe</Text>
         <Text style={styles.strong}>Historia bezpiecznych umów: {internal} {internal === 1 ? "udany najem" : "udane najmy"}</Text>
         <Text style={styles.body}>Najem w pełni procesowany, opłacany terminowo i zamknięty bezkonfliktowo bezpośrednio w systemie StaySafe.pl.</Text>
@@ -129,7 +128,7 @@ export function PassportPdf({ data }: { data: PassportData }) {
         <Text style={styles.title}>Zewnętrzna historia lokatorska (Cyfrowe CV najmu)</Text>
         <Text style={styles.strong}>Zadeklarowano {external} {external === 1 ? "historię" : external >= 2 && external <= 4 ? "historie" : "historii"} poprzednich najmów poza portalem</Text>
         <Text style={styles.body}>Wpisy dodane przez najemcę na własną odpowiedzialność. Najemca zobowiązuje się do udostępnienia referencji od właścicieli oraz skanów umów na żądanie Wynajmującego. Portal StaySafe nie weryfikuje tych wpisów.</Text>
-        <Text style={{ color: "#fcd34d", marginTop: 6, fontSize: 8 }}>Zadeklarowano</Text>
+        <Text style={{ color: AMBER, marginTop: 6, fontSize: 8 }}>Zadeklarowano</Text>
       </View>
       {bioBlocks(data.bio ?? "").map((block, index) => <View key={index} style={styles.card} wrap={false}>
         {index === 0 && <Text style={styles.title}>O mnie</Text>}<Text style={styles.body}>{block}</Text>
@@ -170,7 +169,7 @@ export async function createPassportPdfBlob(data: PassportData): Promise<Blob> {
   const pages = document.getPages();
   pages.forEach((page, index) => {
     const label = `${index + 1} / ${pages.length}`;
-    page.drawText(label, { x: (page.getWidth() - font.widthOfTextAtSize(label, 8)) / 2, y: 22, size: 8, font, color: rgb(0.72, 0.73, 0.78) });
+    page.drawText(label, { x: (page.getWidth() - font.widthOfTextAtSize(label, 8)) / 2, y: 22, size: 8, font, color: rgb(0.39, 0.45, 0.55) });
   });
   const bytes = await document.save();
   return new Blob([new Uint8Array(bytes)], { type: "application/pdf" });

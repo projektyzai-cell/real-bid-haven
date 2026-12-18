@@ -123,7 +123,7 @@ function InterestedTenantsPage() {
             busy={accepting === t.id}
             extraTop={
               <Button size="sm" variant="outline" onClick={() => setPassportTxn(t.id)}
-                className="rounded-xl border-[var(--gold)]/40 text-gold hover:bg-[var(--gold)]/10">
+                className="rounded-xl border-gold-border text-gold hover:bg-gold-tint">
                 <Download className="mr-1 h-3.5 w-3.5" /> Pobierz paszport (PDF)
               </Button>
             }
@@ -149,7 +149,7 @@ function InterestedTenantsPage() {
                   </Button>
                 )}
                 <Button size="sm" variant="outline" onClick={() => setPassportTxn(t.id)}
-                  className="rounded-xl border-[var(--gold)]/40 text-gold hover:bg-[var(--gold)]/10">
+                  className="rounded-xl border-gold-border text-gold hover:bg-gold-tint">
                   <Download className="h-4 w-4" /> Paszport (PDF)
                 </Button>
                 <Link to="/najem/umowa/$transactionId" params={{ transactionId: t.id }}
@@ -160,7 +160,7 @@ function InterestedTenantsPage() {
                   size="sm"
                   variant="outline"
                   onClick={() => setRate({ transactionId: t.id, tenantId: t.tenant_id })}
-                  className="rounded-xl border-[var(--gold)]/40 text-gold hover:bg-[var(--gold)]/10"
+                  className="rounded-xl border-gold-border text-gold hover:bg-gold-tint"
                 >
                   <Star className="h-4 w-4" /> Oceń najemcę
                 </Button>
@@ -184,7 +184,7 @@ function InterestedTenantsPage() {
 
 
       {rows.length === 0 && (
-        <div className="mt-8 rounded-3xl border border-dashed bg-card/40 p-12 text-center text-muted-foreground">
+        <div className="mt-8 rounded-3xl border border-dashed bg-card p-12 text-center text-muted-foreground">
           Nikt jeszcze nie wyraził zainteresowania Twoimi ofertami.
         </div>
       )}
@@ -221,7 +221,7 @@ type RowProps = {
 function TenantRow({ t, onAccept, busy, cta, extraTop }: RowProps) {
   const p = t.passport;
   return (
-    <div className="rounded-2xl border border-[var(--gold)]/30 bg-card p-5 shadow-card">
+    <div className="rounded-2xl border border-gold-border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -232,7 +232,7 @@ function TenantRow({ t, onAccept, busy, cta, extraTop }: RowProps) {
                 Paszport wygasł
               </span>
             ) : p ? (
-              <span className="rounded-full border border-[var(--gold)]/50 bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
+              <span className="rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
                 Aktywny
               </span>
             ) : null}
@@ -265,7 +265,7 @@ function TenantRow({ t, onAccept, busy, cta, extraTop }: RowProps) {
             </div>
           )}
           {cta ?? (onAccept && (
-            <Button onClick={onAccept} disabled={busy || !p || p.is_expired} className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+            <Button onClick={onAccept} disabled={busy || !p || p.is_expired} className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
               {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BadgeCheck className="mr-2 h-4 w-4" />}
               Akceptuj najemcę
             </Button>
@@ -283,7 +283,7 @@ function TenantRow({ t, onAccept, busy, cta, extraTop }: RowProps) {
 
 function Chip({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold uppercase tracking-wide ${ok ? "border-[var(--gold)]/50 bg-[var(--gold)]/10 text-gold" : "border-border bg-card/40 text-muted-foreground"}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold uppercase tracking-wide ${ok ? "border-gold-border bg-gold-tint text-gold" : "border-border bg-card text-muted-foreground"}`}>
       {ok ? "✓" : "·"} {label}
     </span>
   );

@@ -11,7 +11,7 @@ function UmowyPage() {
   return (
     <div className="container mx-auto max-w-5xl px-4 py-10">
       <div className="flex items-center gap-3">
-        <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 p-3">
+        <div className="rounded-2xl border border-gold-border bg-gold-tint p-3">
           <FileSignature className="h-6 w-6 text-gold" />
         </div>
         <div>
@@ -25,7 +25,7 @@ function UmowyPage() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <Link
           to="/najem/portfel"
-          className="flex items-center justify-between rounded-2xl border-2 border-[var(--gold)]/50 bg-gradient-to-br from-[var(--gold)]/15 to-transparent p-5 shadow-card transition hover:border-[var(--gold)] hover:shadow-lg"
+          className="flex items-center justify-between rounded-2xl border-2 border-gold-border bg-gradient-to-br from-[var(--gold)]/15 to-transparent p-5 shadow-card transition hover:border-[var(--gold)] hover:shadow-lg"
         >
           <div className="flex items-start gap-3">
             <Wallet className="mt-0.5 h-5 w-5 text-gold" />
@@ -41,7 +41,7 @@ function UmowyPage() {
 
         <Link
           to="/najem/aktywne-umowy"
-          className="flex items-center justify-between rounded-2xl border-2 border-[var(--gold)]/50 bg-gradient-to-br from-[var(--gold)]/15 to-transparent p-5 shadow-card transition hover:border-[var(--gold)] hover:shadow-lg"
+          className="flex items-center justify-between rounded-2xl border-2 border-gold-border bg-gradient-to-br from-[var(--gold)]/15 to-transparent p-5 shadow-card transition hover:border-[var(--gold)] hover:shadow-lg"
         >
           <div className="flex items-start gap-3">
             <FileText className="mt-0.5 h-5 w-5 text-gold" />
@@ -57,7 +57,7 @@ function UmowyPage() {
 
         <Link
           to="/najem/zakonczone-umowy"
-          className="flex items-center justify-between rounded-2xl border-2 border-[var(--gold)]/50 bg-gradient-to-br from-[var(--gold)]/15 to-transparent p-5 shadow-card transition hover:border-[var(--gold)] hover:shadow-lg"
+          className="flex items-center justify-between rounded-2xl border-2 border-gold-border bg-gradient-to-br from-[var(--gold)]/15 to-transparent p-5 shadow-card transition hover:border-[var(--gold)] hover:shadow-lg"
         >
           <div className="flex items-start gap-3">
             <Archive className="mt-0.5 h-5 w-5 text-gold" />

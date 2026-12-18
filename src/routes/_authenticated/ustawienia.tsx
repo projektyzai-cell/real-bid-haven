@@ -94,7 +94,7 @@ function SettingsPage() {
 
       <DeleteAccountSection />
 
-      <section className="mt-6 rounded-3xl border border-dashed bg-card/40 p-6 text-sm text-muted-foreground">
+      <section className="mt-6 rounded-3xl border border-dashed bg-card p-6 text-sm text-muted-foreground">
         <p>{t("settings.soon")}</p>
       </section>
     </div>

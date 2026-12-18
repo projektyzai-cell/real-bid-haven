@@ -462,7 +462,7 @@ function UsersTab() {
                   </td>
                   <td className="px-2 py-1.5">
                     {u.concierge_subscription
-                      ? <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/40 text-[10px] gap-1"><Sparkles className="h-3 w-3" />Concierge</Badge>
+                      ? <Badge className="bg-gold-tint text-gold border-gold-border text-[10px] gap-1"><Sparkles className="h-3 w-3" />Concierge</Badge>
                       : <span className="text-muted-foreground">—</span>}
                   </td>
                   <td className="px-2 py-1.5 font-semibold text-gold">{u.active_listings ?? 0}</td>
@@ -554,11 +554,11 @@ function UserDetail({
         )}
       </div>
 
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+      <div className="rounded-xl border border-gold-border bg-gold-tint p-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-1.5 text-sm font-semibold">
-              <Sparkles className="h-4 w-4 text-amber-600" /> Subskrypcja Concierge
+              <Sparkles className="h-4 w-4 text-gold" /> Subskrypcja Concierge
             </div>
             <div className="text-xs text-muted-foreground">
               {p.concierge_subscription
@@ -601,7 +601,7 @@ function UserDetail({
           </div>
         )}
         {tempPassword && (
-          <p className="text-[11px] text-amber-600">
+          <p className="text-[11px] text-gold">
             Zapisz to hasło teraz — po zamknięciu nie będzie ponownie widoczne.
           </p>
         )}
@@ -921,7 +921,7 @@ function StatsTab() {
 
       <section>
         <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-          <AlertTriangle className="h-5 w-5 text-amber-500" /> Alerty: duplikaty kont
+          <AlertTriangle className="h-5 w-5 text-gold" /> Alerty: duplikaty kont
         </h2>
         {d.data && d.data.length > 0 ? (
           <div className="space-y-2">
@@ -1016,7 +1016,7 @@ function RentalsTab() {
                 <td className="px-2 py-1.5"><Badge variant={l.status === "active" ? "secondary" : "outline"} className="text-[10px]">{l.status}</Badge></td>
                 <td className="px-2 py-1.5">
                   <button onClick={() => promoteMut.mutate({ id: l.id, promoted: !l.promoted })}
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] ${l.promoted ? "bg-amber-500/15 text-amber-700 border border-amber-500/40" : "border text-muted-foreground"}`}>
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] ${l.promoted ? "bg-gold-tint text-gold border border-gold-border" : "border text-muted-foreground"}`}>
                     <Star className="h-3 w-3" /> {l.promoted ? "TAK" : "nie"}
                   </button>
                 </td>
@@ -1102,7 +1102,7 @@ function RequestsTab() {
                       : <span className="text-muted-foreground">brak</span>}
                 </td>
                 <td className="px-2 py-1.5">
-                  {r.concierge ? <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/40 text-[10px]">Concierge</Badge> : "—"}
+                  {r.concierge ? <Badge className="bg-gold-tint text-gold border-gold-border text-[10px]">Concierge</Badge> : "—"}
                 </td>
                 <td className="px-2 py-1.5 text-right">{r.matches_count}</td>
                 <td className="px-2 py-1.5"><Badge variant={r.status === "active" ? "secondary" : "outline"} className="text-[10px]">{r.status}</Badge></td>
@@ -1648,7 +1648,7 @@ function ContractorsTab() {
                 </td>
                 <td className="px-3 py-2 text-xs max-w-[220px]">
                   {c.nationwide
-                    ? <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/40">Ogólnopolski</Badge>
+                    ? <Badge className="bg-gold-tint text-gold border-gold-border">Ogólnopolski</Badge>
                     : <span className="text-muted-foreground">{(c.cities ?? []).join(", ") || "—"}</span>}
                 </td>
                 <td className="px-3 py-2 text-xs text-muted-foreground whitespace-nowrap">
@@ -1656,7 +1656,7 @@ function ContractorsTab() {
                 </td>
                 <td className="px-3 py-2 text-xs">
                   {c.active
-                    ? <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/40">Aktywny</Badge>
+                    ? <Badge className="bg-emerald-tint text-emerald-hover border-emerald-border">Aktywny</Badge>
                     : <Badge variant="destructive">Wyłączony</Badge>}
                 </td>
               </tr>
@@ -1834,12 +1834,12 @@ function ReviewsTab() {
   }
 
   return (
-    <Card className="space-y-4 rounded-2xl border-[#1e293b] bg-[#0b0f19] p-6">
+    <Card className="space-y-4 rounded-2xl border-border bg-card p-6">
       <div className="flex flex-wrap items-end gap-3">
         <div>
           <Label className="text-xs uppercase text-muted-foreground">Typ oceny</Label>
           <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as any)}
-            className="mt-1 rounded-lg border border-[#1e293b] bg-[#0f172a] px-2 py-1.5 text-sm">
+            className="mt-1 rounded-lg border border-border bg-card px-2 py-1.5 text-sm">
             <option value="all">Wszystkie</option>
             <option value="landlord">Wynajmujący</option>
             <option value="property">Lokal</option>
@@ -1849,7 +1849,7 @@ function ReviewsTab() {
         <div>
           <Label className="text-xs uppercase text-muted-foreground">Status</Label>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="mt-1 rounded-lg border border-[#1e293b] bg-[#0f172a] px-2 py-1.5 text-sm">
+            className="mt-1 rounded-lg border border-border bg-card px-2 py-1.5 text-sm">
             <option value="all">Wszystkie</option>
             <option value="active">Aktywne</option>
             <option value="deleted">Usunięte</option>
@@ -1875,9 +1875,9 @@ function ReviewsTab() {
       {isLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Ładuję…</div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-[#0f172a] text-xs uppercase text-muted-foreground">
+            <thead className="bg-card text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left">Data</th>
                 <th className="px-3 py-2 text-left">ID umowy</th>
@@ -1893,7 +1893,7 @@ function ReviewsTab() {
             </thead>
             <tbody>
               {filtered.map((r: any) => (
-                <tr key={r.id} className="border-t border-[#1e293b] hover:bg-[#0f172a]/40">
+                <tr key={r.id} className="border-t border-border hover:bg-card">
                   <td className="px-3 py-2 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("pl-PL")}</td>
                   <td className="px-3 py-2 font-mono text-[10px] text-muted-foreground">{r.contract_id.slice(0, 8)}…</td>
                   <td className="px-3 py-2 text-xs">
@@ -1901,15 +1901,15 @@ function ReviewsTab() {
                   </td>
                   <td className="px-3 py-2 text-xs">{r.reviewerName}</td>
                   <td className="px-3 py-2 text-xs">{r.revieweeName}</td>
-                  <td className={`px-3 py-2 text-sm font-bold tabular-nums ${r.overall < 5 ? "text-red-400" : r.overall > 8 ? "text-[#f59e0b]" : "text-foreground"}`}>{r.overall.toFixed(1)}</td>
+                  <td className={`px-3 py-2 text-sm font-bold tabular-nums ${r.overall < 5 ? "text-destructive" : r.overall > 8 ? "text-gold" : "text-foreground"}`}>{r.overall.toFixed(1)}</td>
                   <td className="px-3 py-2 text-[11px] text-muted-foreground">{r.scoreStr}</td>
                   <td className="px-3 py-2 max-w-[240px] text-xs">
                     <div className="line-clamp-2">{r.feedback ?? "—"}</div>
-                    {r.tags?.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{r.tags.map((t: string) => <span key={t} className="rounded-full border border-[#1e293b] px-1.5 py-0.5 text-[10px]">{t}</span>)}</div>}
+                    {r.tags?.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{r.tags.map((t: string) => <span key={t} className="rounded-full border border-border px-1.5 py-0.5 text-[10px]">{t}</span>)}</div>}
                   </td>
                   <td className="px-3 py-2">
                     {r.status === "active" ? (
-                      <Badge className="rounded-full bg-emerald-500/15 text-emerald-400">Aktywna</Badge>
+                      <Badge className="rounded-full bg-emerald-tint text-emerald-hover">Aktywna</Badge>
                     ) : (
                       <Badge variant="outline" className="rounded-full text-destructive">Usunięta</Badge>
                     )}
@@ -2172,7 +2172,7 @@ function MatchingTab() {
             onClick={() => setPtype(p.key)}
             className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
               ptype === p.key
-                ? "bg-amber-500 text-slate-950"
+                ? "bg-gold text-gold-foreground"
                 : "text-muted-foreground hover:bg-muted"
             }`}
           >
@@ -2249,7 +2249,7 @@ function MatchingConfigEditor({ propertyType }: { propertyType: string }) {
     return (
       <Card className="space-y-3 p-6">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-amber-500" />
+          <AlertTriangle className="h-5 w-5 text-gold" />
           <span className="font-semibold">Brak konfiguracji dla tego typu nieruchomości</span>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -2296,7 +2296,7 @@ function MatchingConfigEditor({ propertyType }: { propertyType: string }) {
           <button
             type="button"
             onClick={() => update({ enabled: !cfg.enabled })}
-            className={`relative inline-flex h-7 w-12 items-center rounded-full transition ${cfg.enabled ? "bg-emerald-500" : "bg-slate-500"}`}
+            className={`relative inline-flex h-7 w-12 items-center rounded-full transition ${cfg.enabled ? "bg-emerald" : "bg-slate-500"}`}
           >
             <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${cfg.enabled ? "translate-x-6" : "translate-x-1"}`} />
           </button>
@@ -2339,7 +2339,7 @@ function MatchingConfigEditor({ propertyType }: { propertyType: string }) {
             <div key={r.key} className="flex items-center justify-between gap-4 px-5 py-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="rounded-full border-rose-400/40 bg-rose-400/10 text-rose-300">TWARDA</Badge>
+                  <Badge variant="outline" className="rounded-full border-rose-400/40 bg-rose-400/10 text-rose-700">TWARDA</Badge>
                   <span className="font-medium">{r.label}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">{r.desc}</p>
@@ -2347,7 +2347,7 @@ function MatchingConfigEditor({ propertyType }: { propertyType: string }) {
               <button
                 type="button"
                 onClick={() => update({ [r.key]: !cfg[r.key] } as any)}
-                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${cfg[r.key] ? "bg-emerald-500" : "bg-slate-500"}`}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${cfg[r.key] ? "bg-emerald" : "bg-slate-500"}`}
               >
                 <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${cfg[r.key] ? "translate-x-6" : "translate-x-1"}`} />
               </button>
@@ -2368,7 +2368,7 @@ function MatchingConfigEditor({ propertyType }: { propertyType: string }) {
             <div key={r.key} className="grid grid-cols-[1fr_auto] items-center gap-4 px-5 py-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="rounded-full border-sky-400/40 bg-sky-400/10 text-sky-300">MIĘKKA</Badge>
+                  <Badge variant="outline" className="rounded-full border-sky-400/40 bg-sky-400/10 text-sky-700">MIĘKKA</Badge>
                   <span className="font-medium">{r.label}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">{r.desc}</p>
@@ -2390,7 +2390,7 @@ function MatchingConfigEditor({ propertyType }: { propertyType: string }) {
           Przywróć
         </Button>
         <Button onClick={() => save.mutate()} disabled={save.isPending}
-          className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+          className="bg-gold text-gold-foreground hover:bg-primary">
           {save.isPending ? "Zapisuję…" : "Zapisz wszystkie ustawienia"}
         </Button>
       </div>
@@ -2493,7 +2493,7 @@ function BlogTab() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild><Link to="/blog"><Eye className="mr-2 h-4 w-4" /> Zobacz blog</Link></Button>
-          <Button onClick={() => setForm({ ...emptyPost })} className="bg-[var(--gold)] text-[var(--gold-foreground)] hover:opacity-90">
+          <Button onClick={() => setForm({ ...emptyPost })} className="bg-primary text-primary-foreground hover:opacity-90">
             <Plus className="mr-2 h-4 w-4" /> Nowy artykuł
           </Button>
         </div>
@@ -2570,7 +2570,7 @@ function BlogTab() {
             <div className="inline-flex rounded-xl border p-1 text-sm">
               {(["draft", "published"] as const).map((s) => (
                 <button key={s} type="button" onClick={() => setForm({ ...form, status: s })}
-                  className={`rounded-lg px-3 py-1.5 font-semibold ${form.status === s ? "bg-amber-500 text-slate-950" : "text-muted-foreground"}`}>
+                  className={`rounded-lg px-3 py-1.5 font-semibold ${form.status === s ? "bg-gold text-gold-foreground" : "text-muted-foreground"}`}>
                   {s === "draft" ? "Szkic" : "Opublikowany"}
                 </button>
               ))}

@@ -20,7 +20,7 @@ export function CookieConsent() {
 
   if (!show) return null;
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-3xl rounded-3xl border bg-background/95 p-4 shadow-glow backdrop-blur">
+    <div className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-3xl rounded-3xl border bg-background p-4 shadow-glow backdrop-blur">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
           <Cookie className="h-5 w-5" />

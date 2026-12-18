@@ -64,7 +64,7 @@ export function QuickSignContractDialog({
     } as never);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    if (res === "completed") toast.success('🎉 Umowa zawarta! Znajdziesz ją w sekcji „Aktywne i zakończone umowy".');
+    if (res === "completed") toast.success('Umowa zawarta! Znajdziesz ją w sekcji „Aktywne i zakończone umowy".');
     else toast.success("Twój podpis zapisany. Czekamy na drugą stronę.");
     onDone?.();
     onClose();
@@ -87,11 +87,11 @@ export function QuickSignContractDialog({
         ) : (
           <div className="space-y-3">
             {otherSignedFirst && (
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-3 text-xs text-emerald-300">
+              <div className="flex items-start gap-2 rounded-xl border border-emerald-border bg-emerald-tint p-3 text-xs text-emerald-hover">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
                   {isTenant ? "Wynajmujący" : "Najemca"} już podpisał umowę z datami:
-                  <div className="mt-1 font-semibold text-emerald-200">
+                  <div className="mt-1 font-semibold text-emerald-hover">
                     {fmt(txn.contract_start_date)} — {fmt(txn.contract_end_date)}
                   </div>
                   <div className="mt-1 opacity-80">Zatwierdź poniżej, aby sfinalizować najem.</div>
@@ -122,7 +122,7 @@ export function QuickSignContractDialog({
         <DialogFooter>
           <Button variant="outline" onClick={onClose} className="rounded-xl">Anuluj</Button>
           <Button onClick={submit} disabled={busy || loading || iAlreadySigned}
-            className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+            className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSignature className="mr-2 h-4 w-4" />}
             {iAlreadySigned ? "Już podpisano ✓" : "Zatwierdź"}
           </Button>

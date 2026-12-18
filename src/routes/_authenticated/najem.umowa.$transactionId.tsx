@@ -125,7 +125,7 @@ function ContractPage() {
     const { data: res, error } = await supabase.rpc("finalize_lease" as never, { _transaction_id: transactionId } as never);
     setFinalizing(false);
     if (error) { toast.error(error.message); return; }
-    if (res === "completed") toast.success("🎉 Umowa zawarta obustronnie!");
+    if (res === "completed") toast.success("Umowa zawarta obustronnie!");
     else toast.success("Potwierdzenie zapisane. Czekamy na drugą stronę.");
     reload();
   }
@@ -164,13 +164,13 @@ function ContractPage() {
       <div className="mt-4"><LeaseStageBar t={txn} /></div>
 
       {!canEdit && txn.state !== "completed" && (
-        <div className="mt-6 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+        <div className="mt-6 rounded-2xl border border-gold-border bg-gold-tint p-4 text-sm">
           Edycja treści umowy będzie dostępna po akceptacji Wynajmującego.
         </div>
       )}
 
       {txn.state === "completed" && (
-        <div className="mt-6 rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-4 text-sm">
+        <div className="mt-6 rounded-2xl border border-emerald-border bg-emerald-tint p-4 text-sm">
           ✅ Umowa została zawarta przez obie strony. Wersja robocza jest już tylko do wglądu.
         </div>
       )}
@@ -213,7 +213,7 @@ function ContractPage() {
           Zapisz wersję roboczą
         </Button>
         {txn.chat_id && (
-          <Link to="/najem/chats/$id" params={{ id: txn.chat_id }} className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-3 py-2 text-xs font-bold uppercase tracking-wide text-gold hover:bg-[var(--gold)]/20">
+          <Link to="/najem/chats/$id" params={{ id: txn.chat_id }} className="inline-flex items-center gap-1.5 rounded-xl border border-gold-border bg-gold-tint px-3 py-2 text-xs font-bold uppercase tracking-wide text-gold hover:bg-gold-tint">
             <MessageCircle className="h-3.5 w-3.5" /> Otwórz czat
           </Link>
         )}
@@ -223,7 +223,7 @@ function ContractPage() {
       </div>
 
       {bothAccepted && txn.state !== "completed" && (
-        <div className="mt-8 rounded-3xl border border-[var(--gold)]/40 bg-[var(--gold)]/5 p-5">
+        <div className="mt-8 rounded-3xl border border-gold-border bg-gold-tint p-5">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-gold" />
             <h2 className="text-lg font-bold">Umowa podpisana — potwierdzenie obu stron</h2>
@@ -232,17 +232,17 @@ function ContractPage() {
             Po podpisaniu umowy najmu (wygenerowanej w portalu lub własnej) każda ze stron klika „Umowa podpisana". Następnie obie strony wpisują daty najmu i klikają „Zatwierdź daty" — dopiero to finalizuje transakcję.
           </p>
           <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-            <div className={`rounded-xl border p-3 ${txn.tenant_finalized_at ? "border-emerald-500/50 bg-emerald-500/5" : "border-border"}`}>
+            <div className={`rounded-xl border p-3 ${txn.tenant_finalized_at ? "border-emerald-border bg-emerald-tint" : "border-border"}`}>
               Najemca: {txn.tenant_finalized_at ? `✓ podpisał ${new Date(txn.tenant_finalized_at).toLocaleString("pl-PL")}` : "— oczekuje"}
             </div>
-            <div className={`rounded-xl border p-3 ${txn.landlord_finalized_at ? "border-emerald-500/50 bg-emerald-500/5" : "border-border"}`}>
+            <div className={`rounded-xl border p-3 ${txn.landlord_finalized_at ? "border-emerald-border bg-emerald-tint" : "border-border"}`}>
               Wynajmujący: {txn.landlord_finalized_at ? `✓ podpisał ${new Date(txn.landlord_finalized_at).toLocaleString("pl-PL")}` : "— oczekuje"}
             </div>
           </div>
           <Button
             onClick={finalize}
             disabled={finalizing || myFinalized}
-            className="mt-4 rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+            className="mt-4 rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
           >
             {finalizing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSignature className="mr-2 h-4 w-4" />}
             {myFinalized ? "Umowa podpisana ✓" : "Umowa podpisana"}
@@ -277,13 +277,13 @@ function ContractDatesForm({
     } as never);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    if (data === "completed") toast.success("🎉 Umowa zawarta! Zobacz w Aktywnych umowach Stay Safe.");
+    if (data === "completed") toast.success("Umowa zawarta! Zobacz w Aktywnych umowach Stay Safe.");
     else toast.success("Twoje daty zapisane. Czekamy na drugą stronę.");
     onDone();
   }
 
   return (
-    <div className="mt-5 rounded-2xl border border-border bg-background/40 p-4">
+    <div className="mt-5 rounded-2xl border border-border bg-background p-4">
       <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Daty umowy najmu</h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
@@ -296,15 +296,15 @@ function ContractDatesForm({
         </div>
       </div>
       <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-        <div className={`rounded-xl border p-2 ${txn.tenant_dates_confirmed_at ? "border-emerald-500/50 bg-emerald-500/5" : "border-border"}`}>
+        <div className={`rounded-xl border p-2 ${txn.tenant_dates_confirmed_at ? "border-emerald-border bg-emerald-tint" : "border-border"}`}>
           Najemca: {txn.tenant_dates_confirmed_at ? "✓ zatwierdził" : "— oczekuje"}
         </div>
-        <div className={`rounded-xl border p-2 ${txn.landlord_dates_confirmed_at ? "border-emerald-500/50 bg-emerald-500/5" : "border-border"}`}>
+        <div className={`rounded-xl border p-2 ${txn.landlord_dates_confirmed_at ? "border-emerald-border bg-emerald-tint" : "border-border"}`}>
           Wynajmujący: {txn.landlord_dates_confirmed_at ? "✓ zatwierdził" : "— oczekuje"}
         </div>
       </div>
       <Button onClick={confirm} disabled={busy || myConfirmed || !start || !end}
-        className="mt-4 rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+        className="mt-4 rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
         {myConfirmed ? (otherConfirmed ? "Umowa zawarta ✓" : "Czekam na drugą stronę") : "Zatwierdź daty"}
       </Button>

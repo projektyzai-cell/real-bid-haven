@@ -41,7 +41,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
           className="p-0.5 transition hover:scale-110"
           aria-label={`${n} stars`}
         >
-          <Star className={`h-7 w-7 ${n <= value ? "fill-[var(--gold)] text-[var(--gold)]" : "text-muted-foreground/30"}`} />
+          <Star className={`h-7 w-7 ${n <= value ? "fill-[var(--gold)] text-gold" : "text-muted-foreground/30"}`} />
         </button>
       ))}
     </div>
@@ -59,7 +59,7 @@ function CategoryBlock({
   return (
     <div className="space-y-3">
       {(["c", "r", "q"] as const).map((k) => (
-        <div key={k} className="flex items-center justify-between gap-3 rounded-xl border bg-background/40 px-3 py-2">
+        <div key={k} className="flex items-center justify-between gap-3 rounded-xl border bg-background px-3 py-2">
           <div className="text-sm">{labels[k]}</div>
           <Stars value={value[k]} onChange={(n) => set(k, n)} />
         </div>
@@ -175,7 +175,7 @@ export function RateLeaseDialog({
 
         {direction.kind === "landlord-rates-tenant" ? (
           done.tenant ? (
-            <p className="rounded-xl border bg-background/40 p-4 text-sm text-muted-foreground">
+            <p className="rounded-xl border bg-background p-4 text-sm text-muted-foreground">
               Już oceniłeś tego najemcę. Dziękujemy.
             </p>
           ) : (
@@ -202,7 +202,7 @@ export function RateLeaseDialog({
               </div>
             )}
             {done.landlord && done.property && (
-              <p className="rounded-xl border bg-background/40 p-4 text-sm text-muted-foreground">
+              <p className="rounded-xl border bg-background p-4 text-sm text-muted-foreground">
                 Wystawiłeś już komplet ocen. Dziękujemy.
               </p>
             )}
@@ -214,7 +214,7 @@ export function RateLeaseDialog({
           <Button
             onClick={submit}
             disabled={busy || (direction.kind === "landlord-rates-tenant" ? done.tenant : done.landlord && done.property)}
-            className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+            className="rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
           >
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Star className="mr-2 h-4 w-4" />}
             Wyślij oceny
@@ -231,7 +231,7 @@ export function StarsDisplay({ value, count }: { value: number | null; count: nu
   }
   return (
     <span className="inline-flex items-center gap-1 text-xs font-semibold">
-      <Star className="h-3.5 w-3.5 fill-[var(--gold)] text-[var(--gold)]" />
+      <Star className="h-3.5 w-3.5 fill-[var(--gold)] text-gold" />
       <span className="text-foreground">{value.toFixed(2)}</span>
       <span className="text-muted-foreground">({count})</span>
     </span>

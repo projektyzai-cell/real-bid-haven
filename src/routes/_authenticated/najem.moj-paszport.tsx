@@ -50,22 +50,22 @@ function MyPassportPage() {
       )}
 
       {!loading && (!profile || !profile.passport_application_status) && (
-        <div className="mt-8 rounded-3xl border border-[var(--gold)]/30 bg-card p-8 text-center shadow-card">
+        <div className="mt-8 rounded-3xl border border-gold-border bg-card p-8 text-center shadow-card">
           <FileQuestion className="mx-auto h-12 w-12 text-muted-foreground" />
           <h2 className="mt-4 text-xl font-semibold">Nie złożyłeś jeszcze aplikacji o Paszport Najemcy</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Wypełnij szczegółowy profil i kliknij „Aplikuj o Paszport Najemcy StaySafe", aby uruchomić weryfikację.
           </p>
           <Link to="/najem/paszport"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[var(--gold)] px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
             <Sparkles className="h-4 w-4" /> Stwórz swój Paszport
           </Link>
         </div>
       )}
 
       {!loading && profile?.passport_application_status === "submitted" && (
-        <div className="mt-8 rounded-3xl border border-amber-500/40 bg-amber-500/5 p-8 text-center shadow-card">
-          <Clock className="mx-auto h-12 w-12 text-amber-500" />
+        <div className="mt-8 rounded-3xl border border-gold-border bg-gold-tint p-8 text-center shadow-card">
+          <Clock className="mx-auto h-12 w-12 text-gold" />
           <h2 className="mt-4 text-xl font-semibold">Twoja aplikacja jest w trakcie weryfikacji</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Administrator porównuje załączone dokumenty z Twoimi deklaracjami. Otrzymasz powiadomienie po zakończeniu procesu.

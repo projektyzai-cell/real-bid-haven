@@ -222,7 +222,7 @@ function AuthPage() {
 
   if (resetMode) {
     return (
-      <div className="container mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
+      <div className="bg-surface"><div className="container mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
         <div className="w-full rounded-3xl border bg-card p-8 shadow-card">
           <h1 className="text-2xl font-semibold">{t("auth.forgotTitle")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("auth.forgotSub")}</p>
@@ -241,12 +241,12 @@ function AuthPage() {
             </button>
           </form>
         </div>
-      </div>
+      </div></div>
     );
   }
 
   return (
-    <div className="container mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
+    <div className="bg-surface"><div className="container mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
       <div className="w-full rounded-3xl border bg-card p-8 shadow-card">
         <h1 className="text-2xl font-semibold">{t("auth.welcome")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("auth.oneAccount")}</p>
@@ -308,8 +308,8 @@ function AuthPage() {
               </div>
 
               {accountType === "contractor" && (
-                <div className="space-y-3 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-amber-500">
+                <div className="space-y-3 rounded-2xl border border-gold-border bg-gold-tint p-4">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-gold">
                     <Sparkles className="h-4 w-4" /> Profil Wykonawcy Concierge
                   </div>
                   <div>
@@ -332,7 +332,7 @@ function AuthPage() {
                         return (
                           <button type="button" key={s.key}
                             onClick={() => setContractorServices((prev) => on ? prev.filter((k) => k !== s.key) : [...prev, s.key])}
-                            className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${on ? "border-amber-500 bg-amber-500/15 text-amber-500" : "border-border text-muted-foreground hover:bg-muted/50"}`}>
+                            className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${on ? "border-amber-500 bg-gold-tint text-gold" : "border-border text-muted-foreground hover:bg-muted/50"}`}>
                             {s.label}
                           </button>
                         );
@@ -340,7 +340,7 @@ function AuthPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="flex items-center gap-2 rounded-xl border border-border bg-background/50 p-3 text-xs">
+                    <label className="flex items-center gap-2 rounded-xl border border-border bg-background p-3 text-xs">
                       <Checkbox checked={contractorNationwide}
                         onCheckedChange={(v) => setContractorNationwide(v === true)} />
                       <span className="font-semibold">Zasięg ogólnopolski (usługi zdalne)</span>
@@ -349,14 +349,14 @@ function AuthPage() {
                   {!contractorNationwide && (
                     <div>
                       <Label>Miasta obsługi</Label>
-                      <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-border bg-background/40 p-2">
+                      <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-border bg-background p-2">
                         <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
                           {CONTRACTOR_CITIES.map((city) => {
                             const on = contractorCities.includes(city);
                             return (
                               <button type="button" key={city}
                                 onClick={() => setContractorCities((prev) => on ? prev.filter((c) => c !== city) : [...prev, city])}
-                                className={`rounded-lg border px-2 py-1 text-[11px] transition ${on ? "border-amber-500 bg-amber-500/15 text-amber-500" : "border-transparent text-muted-foreground hover:bg-muted/50"}`}>
+                                className={`rounded-lg border px-2 py-1 text-[11px] transition ${on ? "border-amber-500 bg-gold-tint text-gold" : "border-transparent text-muted-foreground hover:bg-muted/50"}`}>
                                 {city}
                               </button>
                             );
@@ -400,7 +400,7 @@ function AuthPage() {
                   <p className="mt-1 text-xs text-destructive">{t("auth.passwordsDiffer")}</p>
                 )}
               </div>
-              <label className="flex items-start gap-3 rounded-2xl border bg-background/50 p-3 text-sm">
+              <label className="flex items-start gap-3 rounded-2xl border bg-background p-3 text-sm">
                 <Checkbox checked={acceptTerms} onCheckedChange={(v) => setAcceptTerms(v === true)} className="mt-0.5" />
                 <span>
                   <span className="font-semibold text-primary">*</span> {t("auth.acceptText1")}{" "}
@@ -423,6 +423,6 @@ function AuthPage() {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </div></div>
   );
 }

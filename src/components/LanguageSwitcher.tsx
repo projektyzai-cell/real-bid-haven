@@ -41,7 +41,7 @@ export function LanguageSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded-xl border border-border/60 bg-background/60 px-2 py-1.5 text-sm hover:bg-muted">
+      <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded-xl border border-border/60 bg-background px-2 py-1.5 text-sm hover:bg-muted">
         <span className="text-base leading-none">{current.flag}</span>
         <ChevronDown className="h-3 w-3 opacity-70" />
       </DropdownMenuTrigger>

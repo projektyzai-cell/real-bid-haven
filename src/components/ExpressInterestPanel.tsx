@@ -77,7 +77,7 @@ export function ExpressInterestPanel({
   if (isOwner) return null;
   if (loading) {
     return (
-      <div className="rounded-3xl border border-[var(--gold)]/30 bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-3xl border border-gold-border bg-card p-6 text-sm text-muted-foreground">
         <Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> Sprawdzam Twój Paszport…
       </div>
     );
@@ -90,7 +90,7 @@ export function ExpressInterestPanel({
 
   if (!hasPassport) {
     return (
-      <div className="rounded-3xl border border-[var(--gold)]/30 bg-card p-6">
+      <div className="rounded-3xl border border-gold-border bg-card p-6">
         <div className="flex items-center gap-2 font-semibold">
           <ShieldCheck className="h-5 w-5 text-gold" /> Wystaw Paszport, aby się zgłosić
         </div>
@@ -98,7 +98,7 @@ export function ExpressInterestPanel({
           Aby wyrazić zainteresowanie, potrzebujesz aktywnego Paszportu StaySafe (ważnego 90 dni).
         </p>
         <Link to="/ustawienia">
-          <Button className="mt-4 w-full rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+          <Button className="mt-4 w-full rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
             Utwórz Paszport
           </Button>
         </Link>
@@ -110,7 +110,7 @@ export function ExpressInterestPanel({
     const accepted = txn.state === "accepted" || txn.state === "chatting" || txn.state === "completed";
     return (
       <>
-        <div className="rounded-3xl border border-[var(--gold)]/30 bg-card p-6">
+        <div className="rounded-3xl border border-gold-border bg-card p-6">
           <div className="flex items-center gap-2 font-semibold">
             <CheckCircle2 className="h-5 w-5 text-gold" />
             {accepted ? "Wynajmujący zaakceptował Twoje zgłoszenie" : "Paszport udostępniony"}
@@ -131,7 +131,7 @@ export function ExpressInterestPanel({
             <Button
               variant="outline"
               onClick={() => setRateOpen(true)}
-              className="mt-2 w-full rounded-xl border-[var(--gold)]/40 text-gold hover:bg-[var(--gold)]/10"
+              className="mt-2 w-full rounded-xl border-gold-border text-gold hover:bg-gold-tint"
             >
               <Star className="mr-2 h-4 w-4" /> Oceń wynajmującego i lokal
             </Button>
@@ -147,14 +147,14 @@ export function ExpressInterestPanel({
   }
 
   return (
-    <div className="rounded-3xl border border-[var(--gold)]/30 bg-card p-6">
+    <div className="rounded-3xl border border-gold-border bg-card p-6">
       <div className="flex items-center gap-2 font-semibold">
         <ShieldCheck className="h-5 w-5 text-gold" /> Wyraź zainteresowanie
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
         Klikając poniżej udostępnisz wynajmującemu snapshot swojego Paszportu (numer + score + odznaki). Twoje dane wrażliwe pozostają prywatne.
       </p>
-      <div className="mt-3 rounded-xl bg-background/40 p-3 text-xs">
+      <div className="mt-3 rounded-xl bg-background p-3 text-xs">
         <div className="flex justify-between">
           <span className="text-muted-foreground">Numer Paszportu</span>
           <span className="font-mono font-semibold">{profile!.passport_serial}</span>
@@ -167,7 +167,7 @@ export function ExpressInterestPanel({
       <Button
         onClick={express}
         disabled={busy}
-        className="mt-4 w-full rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+        className="mt-4 w-full rounded-xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
       >
         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
         Udostępnij Paszport i zgłoś się

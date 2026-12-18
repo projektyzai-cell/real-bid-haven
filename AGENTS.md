@@ -12,3 +12,5 @@
 - City cards use exact database counts of active, unexpired rental listings with the same city-name filter as city pages; city-offers.ts sorts positive counts descending and uses a mount-time shuffle only for empty cities, avoiding SSR randomness.
 - Passport PDF exports use a user-action-loaded React PDF document with local Unicode fonts and vector artwork; passport-presentation.ts shares presentation rules, and only the existing owner view supplies identity names to preserve public/shared privacy boundaries.
 - Read shared basic profile labels from profile_directory, which excludes all passport fields; profiles_public is owner/admin-only, and chat passport access uses consent-checked RPCs. This preserves conversation labels without exposing passports.
+
+- The visual theme is defined only by semantic tokens in src/styles.css (surface, emerald, primary, gold families); components use those tokens, and the standalone iframe tools in public/*.html mirror the palette in their own :root variables, so a theme change is made in those places rather than per component.

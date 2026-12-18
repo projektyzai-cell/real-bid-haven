@@ -74,9 +74,9 @@ function AdminLogin() {
 
   return (
     <div className="container mx-auto flex max-w-md flex-col px-4 py-16">
-      <Card className="rounded-3xl border-[var(--gold)]/40 p-8">
+      <Card className="rounded-3xl border-gold-border p-8">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 p-3">
+          <div className="rounded-2xl border border-gold-border bg-gold-tint p-3">
             <ShieldCheck className="h-6 w-6 text-gold" />
           </div>
           <div>
@@ -127,7 +127,7 @@ function AdminLogin() {
             type="submit"
             disabled={busy}
             size="lg"
-            className="w-full rounded-2xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90"
+            className="w-full rounded-2xl bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
           >
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Lock className="mr-2 h-4 w-4" />}
             Zaloguj do panelu

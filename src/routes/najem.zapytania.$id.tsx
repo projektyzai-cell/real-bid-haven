@@ -118,7 +118,7 @@ function RequestDetailPage() {
               const v = r[k] === true;
               return (
                 <div key={k} className="flex items-center gap-2 text-sm">
-                  {v ? <Check className="h-4 w-4 text-emerald-500" /> : <X className="h-4 w-4 text-muted-foreground/50" />}
+                  {v ? <Check className="h-4 w-4 text-emerald-hover" /> : <X className="h-4 w-4 text-muted-foreground/50" />}
                   <span className={v ? "" : "text-muted-foreground/60 line-through"}>{label}</span>
                 </div>
               );

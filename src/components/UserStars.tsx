@@ -27,10 +27,10 @@ export function UserStars({ userId, className }: Props) {
       aria-label={`${count} wygranych aukcji`}
     >
       {Array.from({ length: shown }).map((_, i) => (
-        <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
+        <Star key={i} className="h-3 w-3 fill-gold text-gold" />
       ))}
       {count > 5 && (
-        <span className="ml-0.5 text-[10px] font-medium text-amber-500">+{count - 5}</span>
+        <span className="ml-0.5 text-[10px] font-medium text-gold">+{count - 5}</span>
       )}
     </span>
   );

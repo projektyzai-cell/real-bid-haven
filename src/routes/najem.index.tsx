@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ShieldCheck, KeyRound, Building, ArrowRight, Search, Sparkles, Users, Linkedin, CheckCircle2, BadgeCheck, FileText, Handshake, Magnet, FileSignature, Wrench, Award } from "lucide-react";
+import { ShieldCheck, ArrowRight, Search, Sparkles, CheckCircle2, Magnet, FileSignature, Wrench, Award, Key, Home, Star } from "lucide-react";
+import logo from "@/assets/logo.jpg";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,27 +50,30 @@ function NajemHub() {
 function Hero() {
   const { t } = useTranslation();
   return (
-    <section className="relative overflow-hidden">
-      {/* Ambient gold glow */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[600px] w-[1200px] -translate-x-1/2 rounded-full bg-[var(--gold)]/15 blur-3xl" />
-      <div className="container mx-auto grid gap-10 px-4 py-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-20">
-        {/* Left */}
-        <div className="relative flex items-center gap-6 lg:gap-8">
-          <SealBadge />
-          <div className="min-w-0">
-            <div className="text-sm font-medium tracking-wide text-gold">{t("home.tagline")}</div>
-            <h1 className="mt-2 text-4xl font-black uppercase leading-[0.95] tracking-tight sm:text-5xl lg:text-6xl">
-              {t("home.heroTitle1")}<br />{t("home.heroTitle2")}<br />
-              <span className="bg-gradient-to-r from-[var(--gold)] to-amber-300 bg-clip-text text-transparent">{t("home.heroTitle3")}</span>
-            </h1>
-            <h2 className="mt-5 max-w-xl text-base font-normal text-muted-foreground sm:text-lg">
-              {t("home.heroSub")}
-            </h2>
-
+    <section className="border-b border-border bg-surface">
+      <div className="container mx-auto grid gap-10 px-4 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:py-20">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-border bg-emerald-tint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-hover">
+            <CheckCircle2 className="h-3.5 w-3.5" /> {t("home.heroTag")}
+          </div>
+          <h1 className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            {t("home.heroHeadline")}
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-body sm:text-lg">
+            {t("home.heroSub")}
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link to="/najem/paszport"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover">
+              {t("home.heroCta")} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/jak-dzialamy"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald bg-card px-5 py-3 text-sm font-bold text-emerald-hover transition-colors hover:bg-emerald-tint">
+              {t("home.heroHow")}
+            </Link>
           </div>
         </div>
-        {/* Right — Passport card */}
-        <div className="relative flex items-center justify-center">
+        <div className="flex min-w-0 items-center justify-center">
           <PassportCard />
         </div>
       </div>
@@ -77,51 +81,60 @@ function Hero() {
   );
 }
 
-function SealBadge() {
-  return (
-    <div className="relative hidden h-32 w-32 shrink-0 sm:block lg:h-40 lg:w-40">
-      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-300 via-[var(--gold)] to-amber-700 shadow-[0_10px_40px_-5px_rgba(212,175,55,0.6)]" />
-      <div className="absolute inset-1.5 rounded-full bg-gradient-to-br from-[var(--gold)] to-amber-600" />
-      <div className="absolute inset-3 grid place-items-center rounded-full border-2 border-amber-900/30 bg-gradient-to-br from-amber-200 to-[var(--gold)] text-center">
-        <div>
-          <div className="text-[9px] font-bold uppercase tracking-widest text-amber-950">Stay</div>
-          <div className="text-[9px] font-bold uppercase tracking-widest text-amber-950">Safe</div>
-          <CheckCircle2 className="mx-auto mt-1 h-5 w-5 text-amber-950" strokeWidth={3} />
-          <div className="mt-0.5 text-[8px] font-semibold uppercase tracking-wider text-amber-950">Verified</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function PassportCard() {
   const { t } = useTranslation();
+  const areas = [
+    { title: "Tożsamość", text: "Zweryfikowano dowód / mObywatel" },
+    { title: "Dochody", text: "Potwierdzona stabilność finansowa" },
+    { title: "Historia najmu", text: "3 udane umowy" },
+    { title: "Profil społecznościowy", text: "LinkedIn / Kontakt" },
+  ];
   return (
-    <div className="relative w-full max-w-md rotate-[-3deg] transition hover:rotate-0">
-      <div className="absolute -inset-2 rounded-3xl bg-gradient-to-br from-[var(--gold)]/40 via-transparent to-[var(--gold)]/30 blur-2xl" />
-      <div className="glass-strong relative rounded-3xl border-2 border-[var(--gold)]/40 p-6 shadow-glow">
-        <div className="absolute right-4 top-4 rounded-full border border-[var(--gold)]/40 px-2 py-0.5 text-[10px] font-bold tracking-wider text-gold">PL/EN</div>
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 rotate-[-90deg] origin-left whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.3em] text-gold/80">
-          Tenant Passport
-        </div>
-        <div className="ml-6 flex items-center gap-5">
-          <ScoreRing score={88} />
+    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-lg" aria-label="Przykładowy Paszport Najemcy">
+      <div className="flex items-start justify-between gap-3 bg-linear-to-b from-emerald-tint to-card px-5 pb-3 pt-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <img src={logo} alt="" className="h-11 w-11 shrink-0 rounded-full bg-white object-contain" />
           <div className="min-w-0">
-            <div className="truncate text-xl font-bold">Jan Kowalski</div>
-            <div className="mt-1 flex items-center gap-1 text-xs">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              <span className="text-muted-foreground">{t("home.verification")}</span>
-              <span className="font-semibold text-emerald-400">{t("home.verificationGood")}</span>
-            </div>
-            <div className="mt-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("home.verifiedBadges")}</div>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <MiniBadge icon={<Linkedin className="h-3 w-3" />} label="LinkedIn" tone="blue" />
-                <MiniBadge label={t("home.vIncome")} tone="emerald" />
-                <MiniBadge label={t("home.vPast")} tone="amber" />
-              </div>
+            <div className="text-sm font-bold text-foreground">StaySafe</div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-foreground">Paszport Najemcy</div>
+            <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Cyfrowy dokument zaufania</div>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <span className="inline-flex items-center gap-1 rounded-full bg-gold-tint px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gold-text">
+            <Star className="h-2.5 w-2.5 fill-current" /> Najemca Premium
+          </span>
+          <span className="rounded-full bg-emerald-tint px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-hover">Profil zweryfikowany</span>
+          <span className="font-mono text-[10px] text-muted-foreground">SS-A1B2C3D4</span>
+        </div>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold text-foreground">JK</span>
+          <div className="min-w-0">
+            <div className="truncate text-lg font-bold text-foreground">Jan Kowalski</div>
+            <div className="text-xs text-muted-foreground">Lokalizacja: Warszawa</div>
+            <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-tint px-2 py-0.5 text-[10px] font-semibold text-emerald-hover">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> Aktywny i zweryfikowany
             </div>
           </div>
+        </div>
+        <div className="flex flex-col items-center">
+          <ScoreRing score={84} />
+          <div className="mt-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Trusted Tenant Score</div>
+        </div>
+      </div>
+      <div className="border-t border-divider px-5 py-4">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Zweryfikowane obszary</div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {areas.map((a) => (
+            <div key={a.title} className="rounded-xl border border-border bg-surface p-2.5">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-foreground">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald" /> <span className="min-w-0 truncate">{a.title}</span>
+              </div>
+              <div className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{a.text}</div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -134,36 +147,14 @@ function ScoreRing({ score }: { score: number }) {
   return (
     <div className="relative h-20 w-20 shrink-0">
       <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90">
-        <circle cx="40" cy="40" r={r} stroke="currentColor" strokeWidth="6" className="text-muted/40" fill="none" />
-        <circle cx="40" cy="40" r={r} stroke="url(#gradTeal)" strokeWidth="6" strokeLinecap="round" fill="none"
+        <circle cx="40" cy="40" r={r} stroke="var(--muted)" strokeWidth="6" fill="none" />
+        <circle cx="40" cy="40" r={r} stroke="var(--emerald)" strokeWidth="6" strokeLinecap="round" fill="none"
           strokeDasharray={c} strokeDashoffset={offset} />
-        <defs>
-          <linearGradient id="gradTeal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#5eead4" />
-            <stop offset="100%" stopColor="#0ea5e9" />
-          </linearGradient>
-        </defs>
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
-        <div>
-          <div className="text-lg font-black leading-none">{score}<span className="text-xs">/100</span></div>
-          <div className="mt-0.5 text-[7px] font-semibold uppercase tracking-wider text-muted-foreground">Trusted<br/>Tenant<br/>Score</div>
-        </div>
+        <div className="text-xl font-extrabold leading-none text-foreground">{score}<span className="text-[10px] font-semibold text-muted-foreground"> / 100</span></div>
       </div>
     </div>
-  );
-}
-
-function MiniBadge({ icon, label, tone }: { icon?: React.ReactNode; label: string; tone: "blue" | "emerald" | "amber" }) {
-  const map = {
-    blue: "bg-blue-500/15 text-blue-300 border-blue-400/30",
-    emerald: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
-    amber: "bg-amber-500/15 text-amber-200 border-amber-400/30",
-  } as const;
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${map[tone]}`}>
-      {icon}{label}
-    </span>
   );
 }
 
@@ -171,64 +162,40 @@ function MiniBadge({ icon, label, tone }: { icon?: React.ReactNode; label: strin
 function RoleCards() {
   const { t } = useTranslation();
   return (
-    <section className="container mx-auto grid gap-5 px-4 pb-8 md:grid-cols-2 md:gap-6">
-      <TenantCard />
-      <Link to="/najem/nowa-oferta" className="group relative block">
-        <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-br from-[var(--gold)]/40 via-transparent to-[var(--gold)]/20 opacity-60 blur transition group-hover:opacity-100" />
-        <div className="glass relative h-full rounded-3xl p-6 transition group-hover:-translate-y-0.5">
-          <div className="flex items-start justify-between">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl border border-[var(--gold)]/30 bg-background/40 backdrop-blur">
-              <Building className="h-6 w-6 text-gold" />
-            </div>
-            <span className="rounded-full border border-[var(--gold)]/40 px-2 py-0.5 text-[10px] font-bold tracking-wider text-gold">PL/EN</span>
-          </div>
-          <div className="mt-4 text-lg font-semibold text-foreground/90">{t("home.landlordEyebrow")}</div>
-          <h3 className="mt-2 text-base font-black uppercase tracking-wide">{t("home.landlordTitle")}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t("home.landlordSub")}
-          </p>
-          <div className="mt-5 inline-flex items-center gap-2 rounded-2xl border border-[var(--gold)]/50 bg-[var(--gold)]/10 px-4 py-2 text-sm font-bold uppercase tracking-wide text-gold transition group-hover:bg-[var(--gold)] group-hover:text-[var(--gold-foreground)]">
-            {t("home.landlordCta")} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-          </div>
+    <section className="container mx-auto grid gap-5 px-4 py-10 md:grid-cols-2 md:gap-6">
+      <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-emerald-tint text-emerald">
+          <Key className="h-6 w-6" />
         </div>
-      </Link>
-    </section>
-  );
-}
-
-function TenantCard() {
-  const { t } = useTranslation();
-  return (
-    <div className="group relative block">
-      <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-br from-[var(--gold)]/40 via-transparent to-[var(--gold)]/20 opacity-60 blur transition group-hover:opacity-100" />
-      <div className="glass relative h-full rounded-3xl p-6 transition group-hover:-translate-y-0.5">
-        <div className="flex items-start justify-between">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl border border-[var(--gold)]/30 bg-background/40 backdrop-blur">
-            <KeyRound className="h-6 w-6 text-gold" />
-          </div>
-          <span className="rounded-full border border-[var(--gold)]/40 px-2 py-0.5 text-[10px] font-bold tracking-wider text-gold">PL/EN</span>
-        </div>
-        <div className="mt-4 text-lg font-semibold text-foreground/90">{t("home.tenantEyebrow")}</div>
-        <h3 className="mt-2 text-base font-black uppercase tracking-wide">{t("home.tenantTitle")}</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("home.tenantSub")}
-        </p>
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <Link
-            to="/najem/paszport"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/50 bg-[var(--gold)]/10 px-4 py-2 text-sm font-bold uppercase tracking-wide text-gold transition hover:bg-[var(--gold)] hover:text-[var(--gold-foreground)]"
-          >
-            <ShieldCheck className="h-4 w-4" /> {t("home.tenantCtaPassport")}
+        <div className="mt-4 text-xs font-bold uppercase tracking-wider text-emerald-hover">{t("home.tenantEyebrow")}</div>
+        <h2 className="mt-1 text-xl font-bold text-foreground">{t("home.tenantTitle")}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-body">{t("home.tenantSub")}</p>
+        <div className="mt-auto flex flex-col gap-2 pt-5 sm:flex-row sm:flex-wrap">
+          <Link to="/najem/paszport"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary-hover">
+            {t("home.tenantCtaPassport")} <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link
-            to="/najem/nowe-zapytanie"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-background/40 px-4 py-2 text-sm font-bold uppercase tracking-wide text-foreground transition hover:border-[var(--gold)]/50 hover:bg-[var(--gold)]/10 hover:text-gold"
-          >
+          <Link to="/najem/nowe-zapytanie"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted">
             <Search className="h-4 w-4" /> {t("home.tenantCtaRequest")}
           </Link>
         </div>
       </div>
-    </div>
+      <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-gold-tint text-gold-text">
+          <Home className="h-6 w-6" />
+        </div>
+        <div className="mt-4 text-xs font-bold uppercase tracking-wider text-gold-text">{t("home.landlordEyebrow")}</div>
+        <h2 className="mt-1 text-xl font-bold text-foreground">{t("home.landlordTitle")}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-body">{t("home.landlordSub")}</p>
+        <div className="mt-auto pt-5">
+          <Link to="/najem/nowa-oferta"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-emerald-foreground transition-colors hover:bg-emerald-hover">
+            {t("home.landlordCta")} <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -266,7 +233,7 @@ function QuickVerify() {
 
   return (
     <section className="container mx-auto px-4 py-4">
-      <div className="glass flex flex-col gap-3 rounded-2xl border border-[var(--gold)]/30 p-3 sm:flex-row sm:items-center sm:gap-4">
+      <div className="glass flex flex-col gap-3 rounded-2xl border border-gold-border p-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex items-center gap-2 px-2 text-sm font-semibold sm:shrink-0">
           <ShieldCheck className="h-5 w-5 text-gold" />
           {t("home.quickVerifyTitle")}
@@ -278,19 +245,19 @@ function QuickVerify() {
             onChange={(e) => setQ(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === "Enter" && check()}
             placeholder={t("home.quickVerifyPh")}
-            className="rounded-xl border-border bg-background/40 pl-9 font-mono uppercase"
+            className="rounded-xl border-border bg-background pl-9 font-mono uppercase"
           />
         </div>
         <Button
           onClick={check}
           disabled={busy}
-          className="rounded-xl bg-navy text-navy-foreground hover:opacity-90 sm:shrink-0"
+          className="sm:shrink-0"
         >
           {busy ? t("home.quickVerifyChecking") : t("home.quickVerifyCheck")}
         </Button>
       </div>
       {result && (
-        <div className="mt-3 rounded-2xl border border-[var(--gold)]/30 bg-card/40 p-4 text-sm">
+        <div className="mt-3 rounded-2xl border border-gold-border bg-card p-4 text-sm">
           {!result.data ? (
             <div className="text-muted-foreground">
               {t("home.quickVerifyNone")} <span className="font-mono font-semibold text-foreground">{result.serial}</span>.
@@ -306,7 +273,7 @@ function QuickVerify() {
                       {t("home.badgeExpired")}
                     </span>
                   ) : (
-                    <span className="rounded-full border border-[var(--gold)]/50 bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
+                    <span className="rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
                       {t("home.badgeActive")}
                     </span>
                   )}
@@ -332,7 +299,7 @@ function QuickVerify() {
 
 function VBadge({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold uppercase tracking-wide ${ok ? "border-[var(--gold)]/50 bg-[var(--gold)]/10 text-gold" : "border-border bg-card/40 text-muted-foreground"}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold uppercase tracking-wide ${ok ? "border-gold-border bg-gold-tint text-gold" : "border-border bg-card text-muted-foreground"}`}>
       {ok ? "✓" : "·"} {label}
     </span>
   );
@@ -341,28 +308,27 @@ function VBadge({ ok, label }: { ok: boolean; label: string }) {
 /* ---------- How it works — 5-step timeline (Tura 11) ---------- */
 function HowItWorks() {
   const steps = [
-    { Icon: ShieldCheck,   title: "Paszport",    desc: "Zweryfikowana tożsamość i dochód najemcy.", color: "from-amber-400 to-yellow-500" },
-    { Icon: Magnet,        title: "Smart Match", desc: "Algorytm dopasowuje ofertę do zapytania.", color: "from-sky-400 to-blue-500" },
-    { Icon: FileSignature, title: "Umowa",       desc: "Podpis obu stron w bezpiecznym generatorze.", color: "from-emerald-400 to-teal-500" },
-    { Icon: Wrench,        title: "Serwis",      desc: "Zgłoszenia usterek i wsparcie Concierge.", color: "from-orange-400 to-red-500" },
-    { Icon: Award,         title: "Oceny",       desc: "Wzajemne opinie budują reputację obu stron.", color: "from-fuchsia-400 to-purple-500" },
+    { Icon: ShieldCheck,   title: "Paszport",    desc: "Zweryfikowana tożsamość i dochód najemcy." },
+    { Icon: Magnet,        title: "Smart Match", desc: "Algorytm dopasowuje ofertę do zapytania." },
+    { Icon: FileSignature, title: "Umowa",       desc: "Podpis obu stron w bezpiecznym generatorze." },
+    { Icon: Wrench,        title: "Serwis",      desc: "Zgłoszenia usterek i wsparcie Concierge." },
+    { Icon: Award,         title: "Oceny",       desc: "Wzajemne opinie budują reputację obu stron." },
   ];
   return (
     <section className="container mx-auto px-4 py-10">
       <div className="mb-6 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-gold">
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-border bg-emerald-tint px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-hover">
           <Sparkles className="h-3.5 w-3.5" /> Jak działa StaySafe
         </div>
         <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">5 kroków do bezpiecznego najmu</h2>
       </div>
       <div className="relative">
-        <div className="pointer-events-none absolute left-0 right-0 top-9 hidden h-px bg-gradient-to-r from-transparent via-[var(--gold)]/40 to-transparent md:block" />
         <ol className="relative grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
           {steps.map((s, i) => (
             <li key={s.title} className="group flex flex-col items-center text-center">
-              <div className={`relative grid h-[72px] w-[72px] place-items-center rounded-2xl bg-gradient-to-br ${s.color} shadow-lg ring-1 ring-white/10 transition group-hover:scale-105`}>
-                <s.Icon className="h-9 w-9 text-white" strokeWidth={2.2} />
-                <span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full border border-[var(--gold)] bg-background text-[11px] font-bold text-gold">{i + 1}</span>
+              <div className="relative grid h-[72px] w-[72px] place-items-center rounded-full border border-emerald-border bg-emerald-tint">
+                <s.Icon className="h-8 w-8 text-emerald" strokeWidth={2} />
+                <span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-emerald text-[11px] font-bold text-emerald-foreground">{i + 1}</span>
               </div>
               <h3 className="mt-3 text-sm font-bold uppercase tracking-wide">{s.title}</h3>
               <p className="mt-1 text-xs text-muted-foreground">{s.desc}</p>
@@ -422,11 +388,11 @@ function PromotedStrip() {
           const main = r.images?.[r.main_image_index] ?? r.images?.[0];
           return (
             <Link key={r.id} to="/najem/oferty/$id" params={{ id: r.id }}
-              className="group overflow-hidden rounded-3xl border border-[var(--gold)]/30 bg-card/60 shadow-card transition hover:-translate-y-0.5 hover:shadow-glow">
+              className="group overflow-hidden rounded-2xl border border-gold-border bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
               {main ? <img src={main} alt="" className="aspect-[16/10] w-full object-cover transition group-hover:scale-105" /> : <div className="aspect-[16/10] bg-muted" />}
               <div className="space-y-2 p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge className="rounded-full bg-[var(--gold)]/20 text-gold"><Sparkles className="h-3 w-3" /> {t("offers.promoted")}</Badge>
+                  <Badge className="rounded-full bg-gold-tint text-gold"><Sparkles className="h-3 w-3" /> {t("offers.promoted")}</Badge>
                   <ListingReviewedBadge listingId={r.id} />
                 </div>
                 <h3 className="line-clamp-1 font-semibold">{r.title}</h3>
@@ -475,11 +441,11 @@ function LatestListings() {
           const main = r.images?.[r.main_image_index] ?? r.images?.[0];
           return (
             <Link key={r.id} to="/najem/oferty/$id" params={{ id: r.id }}
-              className="group overflow-hidden rounded-3xl border border-border bg-card/60 shadow-card transition hover:-translate-y-0.5 hover:border-[var(--gold)]/40 hover:shadow-glow">
+              className="group overflow-hidden rounded-2xl border border-border bg-card shadow-card transition hover:-translate-y-0.5 hover:border-gold-border hover:shadow-lg">
               {main ? <img src={main} alt="" className="aspect-[16/10] w-full object-cover transition group-hover:scale-105" /> : <div className="aspect-[16/10] bg-muted" />}
               <div className="space-y-2 p-4">
                 {r.promoted ? (
-                  <Badge className="rounded-full bg-[var(--gold)]/20 text-gold"><Sparkles className="h-3 w-3" /> {t("offers.promoted")}</Badge>
+                  <Badge className="rounded-full bg-gold-tint text-gold"><Sparkles className="h-3 w-3" /> {t("offers.promoted")}</Badge>
                 ) : (
                   <ListingReviewedBadge
                     listingId={r.id}

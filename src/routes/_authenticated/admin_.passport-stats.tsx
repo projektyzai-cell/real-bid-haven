@@ -59,7 +59,7 @@ function StatsPage() {
           <h1 className="text-3xl font-semibold tracking-tight">Statystyki paszportów</h1>
         </div>
         <Button onClick={exportXls} disabled={!q.data || q.data.length === 0}
-          className="bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90">
+          className="bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
           <Download className="mr-2 h-4 w-4" /> Eksportuj XLS
         </Button>
       </div>

@@ -223,9 +223,9 @@ function NewRentalRequestPage() {
       {/* ── ONBOARDING / EXPLAINER ──────────────────────────────── */}
       <section
         aria-label="Jak działa inteligentne dopasowanie StaySafe"
-        className="relative mt-6 overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-white/[0.04] via-white/[0.02] to-transparent p-5 backdrop-blur-sm shadow-card"
+        className="relative mt-6 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-white/[0.04] via-white/[0.02] to-transparent p-5 backdrop-blur-sm shadow-card"
       >
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[var(--gold)]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gold-tint blur-3xl" />
         <div className="relative flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-gold" />
           <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-gold">
@@ -250,9 +250,9 @@ function NewRentalRequestPage() {
           ].map((s) => {
             const Icon = s.icon;
             return (
-              <li key={s.n} className="relative rounded-2xl border border-white/5 bg-background/30 p-4">
+              <li key={s.n} className="relative rounded-2xl border border-border bg-background p-4">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 text-[11px] font-bold text-gold">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-gold-border bg-gold-tint text-[11px] font-bold text-gold">
                     {s.n}
                   </span>
                   <Icon className="h-3.5 w-3.5 text-gold/80" />
@@ -267,7 +267,7 @@ function NewRentalRequestPage() {
 
       <form onSubmit={onSubmit} className="mt-6 space-y-5 rounded-3xl border bg-card p-6 shadow-card">
         {/* PASZPORT */}
-        <div className="rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/5 p-4">
+        <div className="rounded-2xl border border-gold-border bg-gold-tint p-4">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
             <div className="flex-1">
@@ -280,7 +280,7 @@ function NewRentalRequestPage() {
                 <span>
                   {t("request.havePassport")}
                   {hasPassport && (
-                    <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                    <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
                       <BadgeCheck className="h-3 w-3" /> {t("request.detected")}
                     </span>
                   )}
@@ -288,7 +288,7 @@ function NewRentalRequestPage() {
               </label>
               {!passportChecked && (
                 <a href="/najem/paszport" target="_blank" rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-[var(--gold)]/50 bg-[var(--gold)]/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-gold transition hover:bg-[var(--gold)] hover:text-[var(--gold-foreground)]">
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-gold-border bg-gold-tint px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-gold transition hover:bg-primary hover:text-primary-foreground">
                   {t("request.createPassport")} <ExternalLink className="h-3 w-3" />
                 </a>
               )}
@@ -310,7 +310,7 @@ function NewRentalRequestPage() {
         </div>
 
         {/* TRYB DOPRECYZOWANIA */}
-        <div className="rounded-2xl border bg-background/40 p-4">
+        <div className="rounded-2xl border bg-background p-4">
           <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
             <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-foreground">
               {t("request.modeTitle")}
@@ -323,7 +323,7 @@ function NewRentalRequestPage() {
               const active = mode === t.id;
               return (
                 <button key={t.id} type="button" onClick={() => setMode(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold ${active ? "bg-[var(--gold)] text-[var(--gold-foreground)]" : "text-muted-foreground"}`}>
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
                   <Icon className="h-3.5 w-3.5" /> {t.label}
                 </button>
               );
@@ -348,7 +348,7 @@ function NewRentalRequestPage() {
 
         {/* INFORMACJE O NIERUCHOMOŚCI */}
         <SectionTitle>{t("request.propertyInfo")}</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-4">
+        <div className="rounded-2xl border bg-background p-4 space-y-4">
           <div>
             <Label className="mb-2 block">{t("request.whatRent")}</Label>
             <div className="grid grid-cols-3 gap-2">
@@ -360,7 +360,7 @@ function NewRentalRequestPage() {
                 <button key={id} type="button" onClick={() => setPropertyType(id)}
                   className={`h-10 rounded-xl border text-sm font-semibold transition ${
                     propertyType === id
-                      ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                      ? "border-[var(--gold)] bg-gold-tint text-gold"
                       : "border-border text-muted-foreground hover:text-foreground"
                   }`}>
                   {label}
@@ -381,7 +381,7 @@ function NewRentalRequestPage() {
                   <button key={id} type="button" onClick={() => setApartmentSubtype(id)}
                     className={`h-10 rounded-xl border text-xs font-semibold transition ${
                       apartmentSubtype === id
-                        ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                        ? "border-[var(--gold)] bg-gold-tint text-gold"
                         : "border-border text-muted-foreground hover:text-foreground"
                     }`}>
                     {label}
@@ -425,7 +425,7 @@ function NewRentalRequestPage() {
                     {t("request.floorHelp")}
                   </p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    <label className="flex cursor-pointer items-center gap-2 rounded-xl border bg-background/60 px-3 py-2 text-sm">
+                    <label className="flex cursor-pointer items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm">
                       <input
                         type="checkbox"
                         checked={floorExclusions.length === 0}
@@ -434,7 +434,7 @@ function NewRentalRequestPage() {
                       {t("request.noPref")}
                     </label>
                     {FLOOR_EXCLUSION_OPTS.map((o) => (
-                      <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-xl border bg-background/60 px-3 py-2 text-sm">
+                      <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm">
                         <input
                           type="checkbox"
                           checked={floorExclusions.includes(o.value)}
@@ -463,7 +463,7 @@ function NewRentalRequestPage() {
           )}
 
           {propertyType === "room" && (
-            <div className="space-y-4 rounded-2xl border border-white/5 bg-background/30 p-4">
+            <div className="space-y-4 rounded-2xl border border-border bg-background p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-gold">{t("request.roomInfo")}</p>
 
               <div>
@@ -477,7 +477,7 @@ function NewRentalRequestPage() {
                       onClick={() => setRoomLock((prev) => (prev === v ? "" : v))}
                       className={`h-9 rounded-xl border text-xs font-semibold transition ${
                         roomLock === v
-                          ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                          ? "border-[var(--gold)] bg-gold-tint text-gold"
                           : "border-border text-muted-foreground hover:text-foreground"
                       }`}>{label}</button>
                   ))}
@@ -495,7 +495,7 @@ function NewRentalRequestPage() {
                       onClick={() => setAcceptsLiveInOwner((prev) => (prev === v ? null : v))}
                       className={`h-9 rounded-xl border text-xs font-semibold transition ${
                         acceptsLiveInOwner === v
-                          ? "border-[var(--gold)] bg-[var(--gold)]/10 text-gold"
+                          ? "border-[var(--gold)] bg-gold-tint text-gold"
                           : "border-border text-muted-foreground hover:text-foreground"
                       }`}>{label}</button>
                   ))}
@@ -528,7 +528,7 @@ function NewRentalRequestPage() {
 
         {/* WARUNKI UMOWY */}
         <SectionTitle>{t("request.contractTerms")}</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-4">
+        <div className="rounded-2xl border bg-background p-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label>{t("request.budgetMax")}</Label>
@@ -562,7 +562,7 @@ function NewRentalRequestPage() {
             </div>
             <div>
               <Label>{t("request.activeFor")}</Label>
-              <div className="mt-1.5 flex h-10 items-center rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/5 px-3 text-sm font-semibold text-gold">
+              <div className="mt-1.5 flex h-10 items-center rounded-xl border border-gold-border bg-gold-tint px-3 text-sm font-semibold text-gold">
                 {t("request.activeDaysVal")}
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground">
@@ -598,7 +598,7 @@ function NewRentalRequestPage() {
 
         {/* INNE PREFERENCJE */}
         <SectionTitle>{t("request.otherPrefs")}</SectionTitle>
-        <div className="rounded-2xl border bg-background/40 p-4 space-y-2">
+        <div className="rounded-2xl border bg-background p-4 space-y-2">
           <label className="flex items-start gap-3 text-sm">
             <Checkbox checked={flags.pets_caged} onCheckedChange={() => toggle("pets_caged")} className="mt-0.5" />
             <span>{t("request.petsCaged")}</span>
@@ -628,7 +628,7 @@ function NewRentalRequestPage() {
 
         {/* POWIADOMIENIA SMS */}
         <SectionTitle>{t("request.smsTitle")}</SectionTitle>
-        <div className="rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/5 p-4 space-y-3">
+        <div className="rounded-2xl border border-gold-border bg-gold-tint p-4 space-y-3">
           <label className="flex items-start gap-3 text-sm">
             <Checkbox checked={sms.enabled} onCheckedChange={() => setSms((p) => ({ ...p, enabled: !p.enabled }))} className="mt-0.5" />
             <span>

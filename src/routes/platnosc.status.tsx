@@ -44,7 +44,7 @@ function PaymentStatusPage() {
             {isLoading ? (
               <Loader2 className="mx-auto h-10 w-10 animate-spin text-muted-foreground" />
             ) : (
-              <Clock className="mx-auto h-10 w-10 text-amber-500" />
+              <Clock className="mx-auto h-10 w-10 text-gold" />
             )}
             <h1 className="mt-4 text-2xl font-semibold">Potwierdzamy płatność…</h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -53,7 +53,7 @@ function PaymentStatusPage() {
           </>
         ) : paid ? (
           <>
-            <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
+            <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-hover" />
             <h1 className="mt-4 text-2xl font-semibold">Płatność zaksięgowana</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {data?.description} — {formatPLN(Number(data?.amount ?? 0))}. Usługa została aktywowana.

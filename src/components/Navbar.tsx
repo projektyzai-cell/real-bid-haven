@@ -1,24 +1,55 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Plus, LogOut, User as UserIcon, List, MessageCircle, Building2,
-  KeyRound, Settings, ShieldCheck, Sparkles, BadgeCheck, HandHeart,
-  FileSignature, Home, FileText, Wrench, Facebook, Newspaper,
+  Plus, LogOut, User as UserIcon, Key, Settings, ShieldCheck, Sparkles, BadgeCheck, HandHeart,
+  FileSignature, Home, FileText, Wrench, Facebook, Newspaper, Award, ListTodo, FileCheck,
+  MessageSquare, ChevronRight, Star, type LucideIcon,
 } from "lucide-react";
 import logo from "@/assets/logo.jpg";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
-  DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuPortal,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
+import { passportTier } from "@/lib/passport-presentation";
+
+type Tone = "emerald" | "gold" | "muted";
+type MenuItem = { to: string; label: string; icon: LucideIcon; tone: Tone; trailing?: ReactNode; chevron?: boolean };
+type OwnPassport = { serial: string; score: number };
+
+const ICON_TONE: Record<Tone, string> = {
+  emerald: "bg-emerald-tint text-emerald",
+  gold: "bg-gold-tint text-gold-text",
+  muted: "bg-muted text-muted-foreground",
+};
+
+function UnreadBadge({ count }: { count: number }) {
+  return (
+    <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
+
+function RowContent({ item }: { item: MenuItem }) {
+  const Icon = item.icon;
+  return (
+    <>
+      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${ICON_TONE[item.tone]}`}>
+        <Icon className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      {item.trailing}
+      {item.chevron && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+    </>
+  );
+}
 
 export function Navbar() {
   const { user, displayName, signOut } = useAuth();
@@ -28,6 +59,7 @@ export function Navbar() {
   const isMobile = useIsMobile();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isContractor, setIsContractor] = useState(false);
+  const [passport, setPassport] = useState<OwnPassport | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const tabs = [
     { to: "/jak-dzialamy", label: t("nav.howItWorks"), icon: Sparkles },
@@ -36,11 +68,15 @@ export function Navbar() {
     { to: "/blog", label: t("nav.blog"), icon: Newspaper },
   ] as const;
   useEffect(() => {
-    if (!user) { setIsAdmin(false); setIsContractor(false); return; }
+    if (!user) { setIsAdmin(false); setIsContractor(false); setPassport(null); return; }
     supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle()
       .then(({ data }) => setIsAdmin(!!data));
     supabase.from("contractors" as any).select("id").eq("user_id", user.id).eq("active", true).maybeSingle()
       .then(({ data }) => setIsContractor(!!data));
+    supabase.from("profiles").select("passport_serial,passport_score,passport_application_status").eq("id", user.id).maybeSingle()
+      .then(({ data }) => setPassport(
+        data?.passport_serial && data.passport_application_status === "approved" ? { serial: data.passport_serial, score: data.passport_score ?? 0 } : null,
+      ));
   }, [user]);
 
   async function handleSignOut() {
@@ -49,46 +85,95 @@ export function Navbar() {
     navigate({ to: "/" });
   }
 
-  const tenantItems = [
-    { to: "/najem/paszport", label: t("nav.createPassport"), icon: ShieldCheck, gold: true },
-    { to: "/najem/moj-paszport", label: t("nav.myPassport"), icon: BadgeCheck, gold: true },
-    { to: "/najem/moje-zapytania", label: t("nav.myInquiries"), icon: List, gold: false },
-    { to: "/najem/moje-umowy", label: "Moje umowy", icon: FileSignature, gold: false },
-  ] as const;
-
-  const landlordItems = [
-    { to: "/najem/nowa-oferta", label: t("nav.addProperty"), icon: Plus },
-    { to: "/najem/moje-oferty", label: t("nav.myListings"), icon: Home },
-    { to: "/najem/umowy", label: t("nav.manageLeases"), icon: FileSignature },
-  ] as const;
-
-  const generalItems = [
-    { to: "/najem/generator-umow", label: t("nav.contractGen"), icon: FileText, badge: false },
-    { to: "/najem/concierge", label: t("nav.concierge"), icon: Sparkles, badge: false },
-    { to: "/messages", label: t("nav.messages"), icon: MessageCircle, badge: true },
-    { to: "/ustawienia", label: t("nav.settings"), icon: Settings, badge: false },
-  ] as const;
-
   function go(to: string) {
     setSheetOpen(false);
     navigate({ to });
   }
 
-  return (
-    <header className="sticky top-0 z-50 glass border-b border-border/60">
-      <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
-        <Link to="/najem" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
-          <img src={logo} alt="StaySafe" className="h-12 w-12 shrink-0 rounded-full bg-white p-1 object-contain" />
-          <span className="text-lg hidden sm:inline tracking-wide">
-            Stay<span className="text-gold">Safe</span>
+  const hubItems: MenuItem[] = [
+    { to: "/najem/moje-zapytania", label: t("nav.tenantZone"), icon: Key, tone: "emerald", chevron: true },
+    { to: "/najem/moje-oferty", label: t("nav.landlordZone"), icon: Home, tone: "gold", chevron: true },
+  ];
+
+  const tenantItems: MenuItem[] = [
+    { to: "/najem/paszport", label: t("nav.createPassport"), icon: ShieldCheck, tone: "emerald" },
+    {
+      to: "/najem/moj-paszport",
+      label: passport ? `${t("nav.myPassport")} (${passport.serial})` : t("nav.myPassport"),
+      icon: Award, tone: "emerald",
+      ...(passport ? {
+        trailing: (
+          <span className="shrink-0 rounded-full border border-emerald-border bg-emerald-tint px-2 py-0.5 text-[10px] font-bold text-emerald-hover">
+            {passport.score}/100
           </span>
+        ),
+      } : {}),
+    },
+    { to: "/najem/moje-zapytania", label: t("nav.myInquiries"), icon: ListTodo, tone: "muted" },
+    { to: "/najem/moje-umowy", label: "Moje umowy", icon: FileCheck, tone: "muted" },
+  ];
+
+  const landlordItems: MenuItem[] = [
+    { to: "/najem/nowa-oferta", label: t("nav.addProperty"), icon: Plus, tone: "muted" },
+    { to: "/najem/moje-oferty", label: t("nav.myListings"), icon: Home, tone: "muted" },
+    { to: "/najem/umowy", label: t("nav.manageLeases"), icon: FileSignature, tone: "muted" },
+  ];
+
+  const toolItems: MenuItem[] = [
+    { to: "/najem/generator-umow", label: t("nav.contractGen"), icon: FileText, tone: "muted" },
+    { to: "/najem/concierge", label: t("nav.concierge"), icon: Sparkles, tone: "muted" },
+    {
+      to: "/messages", label: t("nav.messages"), icon: MessageSquare, tone: "muted",
+      ...(unread > 0 ? { trailing: <UnreadBadge count={unread} /> } : {}),
+    },
+    { to: "/ustawienia", label: t("nav.settings"), icon: Settings, tone: "muted" },
+    ...(isContractor ? [{ to: "/wykonawca", label: "Strefa Wykonawcy", icon: Wrench, tone: "gold" as const }] : []),
+    ...(isAdmin ? [{ to: "/admin", label: t("nav.admin"), icon: ShieldCheck, tone: "emerald" as const }] : []),
+  ];
+
+  const groups: MenuItem[][] = [hubItems, tenantItems, landlordItems, toolItems];
+
+  const userHeader = user ? (
+    <div className="flex items-center gap-3 bg-surface px-4 py-4 text-left">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border bg-card text-sm font-bold uppercase text-foreground">
+        {(displayName ?? user.email ?? "?").charAt(0)}
+      </span>
+      <div className="min-w-0">
+        <div className="text-xs font-normal text-muted-foreground">{t("nav.loggedInAs")}:</div>
+        <div className="truncate text-sm font-semibold text-foreground">{user.email ?? displayName}</div>
+        {passport && (
+          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold-text">
+            <Star className="h-3 w-3 fill-current" /> {passportTier(passport.score)}
+          </span>
+        )}
+      </div>
+    </div>
+  ) : null;
+
+  const trigger = (
+    <Button variant="outline" size="icon" aria-label="Menu użytkownika" className="relative rounded-full">
+      <UserIcon className="h-4 w-4" />
+      {unread > 0 && (
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-background">
+          {unread > 9 ? "9+" : unread}
+        </span>
+      )}
+    </Button>
+  );
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
+      <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
+        <Link to="/najem" className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-foreground">
+          <img src={logo} alt="StaySafe" className="h-12 w-12 shrink-0 rounded-full bg-white object-contain" />
+          <span className="hidden text-lg sm:inline">StaySafe</span>
         </Link>
 
         <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
           {tabs.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm whitespace-nowrap hover:bg-muted"
-              activeProps={{ className: "bg-primary/10 text-primary font-semibold" }}>
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm whitespace-nowrap text-body hover:bg-muted"
+              activeProps={{ className: "bg-emerald-tint text-emerald-hover font-semibold" }}>
               <Icon className="h-4 w-4" /> {label}
             </Link>
           ))}
@@ -101,184 +186,68 @@ export function Navbar() {
             rel="noopener noreferrer"
             aria-label="Stay Safe na Facebooku"
             title="Stay Safe na Facebooku"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-[var(--gold)]/50 hover:bg-muted hover:text-gold"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:bg-muted hover:text-foreground"
           >
             <Facebook className="h-4 w-4" />
           </a>
           <LanguageSwitcher />
           {!user ? (
-            <Button onClick={() => navigate({ to: "/auth" })} className="rounded-2xl">
+            <Button onClick={() => navigate({ to: "/auth" })}>
               {t("nav.signIn")}
             </Button>
           ) : isMobile ? (
-            /* ---------- MOBILE: pełnoekranowy panel z rozwiniętymi sekcjami ---------- */
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="relative rounded-full">
-                  <UserIcon className="h-4 w-4" />
-                  {unread > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-400 px-1 text-[10px] font-bold text-yellow-950 ring-2 ring-background">
-                      {unread > 9 ? "9+" : unread}
-                    </span>
-                  )}
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[88vw] max-w-sm overflow-y-auto custom-scrollbar p-0">
-                <SheetHeader className="border-b border-border/60 p-4 text-left">
-                  <SheetTitle className="text-sm font-normal text-muted-foreground">
-                    {t("nav.loggedInAs")}
-                    <div className="truncate text-base font-medium text-foreground">{displayName ?? user.email}</div>
-                  </SheetTitle>
+              <SheetTrigger asChild>{trigger}</SheetTrigger>
+              <SheetContent side="right" className="w-[88vw] max-w-sm overflow-y-auto custom-scrollbar bg-card p-0">
+                <SheetHeader className="space-y-0 border-b border-divider p-0">
+                  <SheetTitle asChild>{userHeader}</SheetTitle>
                 </SheetHeader>
-
-                <div className="space-y-5 p-4 pb-10">
-                  <section>
-                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold">
-                      <KeyRound className="h-4 w-4" /> {t("nav.tenantZone")}
-                    </div>
-                    <div className="space-y-1.5">
-                      {tenantItems.map(({ to, label, icon: Icon, gold }) => (
-                        <button key={to} onClick={() => go(to)}
-                          className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm ${gold ? "bg-gold/10 font-semibold text-gold" : "bg-muted/40"}`}>
-                          <Icon className="h-4 w-4 shrink-0" /> <span className="min-w-0 truncate">{label}</span>
+                <div className="p-2 pb-10">
+                  {groups.map((group, index) => (
+                    <div key={index} className={index > 0 ? "mt-2 border-t border-divider pt-2" : ""}>
+                      {group.map((item) => (
+                        <button key={item.to + item.label} type="button" onClick={() => go(item.to)}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-accent">
+                          <RowContent item={item} />
                         </button>
                       ))}
                     </div>
-                  </section>
-
-                  <section>
-                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold">
-                      <Building2 className="h-4 w-4" /> {t("nav.landlordZone")}
-                    </div>
-                    <div className="space-y-1.5">
-                      {landlordItems.map(({ to, label, icon: Icon }) => (
-                        <button key={to} onClick={() => go(to)}
-                          className="flex w-full items-center gap-3 rounded-xl bg-muted/40 px-3 py-3 text-left text-sm">
-                          <Icon className="h-4 w-4 shrink-0" /> <span className="min-w-0 truncate">{label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </section>
-
-                  <section className="space-y-1.5 border-t border-border/60 pt-4">
-                    {generalItems.map(({ to, label, icon: Icon, badge }) => (
-                      <button key={to} onClick={() => go(to)}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm ${badge && unread > 0 ? "bg-yellow-400/15 font-semibold text-yellow-200" : ""}`}>
-                        <Icon className="h-4 w-4 shrink-0" /> <span className="min-w-0 flex-1 truncate">{label}</span>
-                        {badge && unread > 0 && (
-                          <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[10px] font-bold text-yellow-950">
-                            {unread > 9 ? "9+" : unread}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                    {isContractor && (
-                      <button onClick={() => go("/wykonawca")}
-                        className="flex w-full items-center gap-3 rounded-xl bg-amber-500/10 px-3 py-3 text-left text-sm font-semibold text-amber-500">
-                        <Wrench className="h-4 w-4 shrink-0" /> Strefa Wykonawcy
-                      </button>
-                    )}
-                    {isAdmin && (
-                      <button onClick={() => go("/admin")}
-                        className="flex w-full items-center gap-3 rounded-xl bg-gold/10 px-3 py-3 text-left text-sm font-semibold text-gold">
-                        <ShieldCheck className="h-4 w-4 shrink-0" /> {t("nav.admin")}
-                      </button>
-                    )}
-                    <button onClick={handleSignOut}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-muted-foreground">
-                      <LogOut className="h-4 w-4 shrink-0" /> {t("nav.signOut")}
+                  ))}
+                  <div className="mt-2 border-t border-divider pt-2">
+                    <button type="button" onClick={handleSignOut}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive-tint">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-destructive-tint"><LogOut className="h-4 w-4" /></span>
+                      {t("nav.signOut")}
                     </button>
-                  </section>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
           ) : (
-            /* ---------- DESKTOP ---------- */
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="relative rounded-full">
-                  <UserIcon className="h-4 w-4" />
-                  {unread > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-400 px-1 text-[10px] font-bold text-yellow-950 ring-2 ring-background">
-                      {unread > 9 ? "9+" : unread}
-                    </span>
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-72 rounded-2xl">
-                <DropdownMenuLabel className="font-normal">
-                  <div className="text-xs text-muted-foreground">{t("nav.loggedInAs")}</div>
-                  <div className="truncate font-medium">{displayName ?? user.email}</div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="my-1 rounded-xl bg-gold/5 py-3 font-semibold text-foreground data-[state=open]:bg-gold/15">
-                    <KeyRound className="h-4 w-4 text-gold" /> {t("nav.tenantZone")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent
-                      sideOffset={6}
-                      alignOffset={-4}
-                      className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-gold/20 bg-popover/95 p-1 shadow-glow backdrop-blur"
-                    >
-                      {tenantItems.map(({ to, label, icon: Icon, gold }) => (
-                        <DropdownMenuItem key={to} onClick={() => navigate({ to })}
-                          className={`rounded-xl py-3 ${gold ? "bg-gold/10 font-semibold text-gold focus:bg-gold/20" : ""}`}>
-                          <Icon className="h-4 w-4" /> {label}
+              <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={8}
+                className="w-[22rem] overflow-hidden rounded-2xl border-border bg-card p-0 shadow-lg">
+                {userHeader}
+                <div className="max-h-[min(70vh,34rem)] overflow-y-auto custom-scrollbar border-t border-divider p-2">
+                  {groups.map((group, index) => (
+                    <div key={index}>
+                      {index > 0 && <DropdownMenuSeparator className="mx-1 my-2 bg-divider" />}
+                      {group.map((item) => (
+                        <DropdownMenuItem key={item.to + item.label} onClick={() => navigate({ to: item.to })}
+                          className="cursor-pointer gap-3 rounded-xl px-3 py-2 text-sm font-medium text-foreground focus:bg-accent focus:text-foreground">
+                          <RowContent item={item} />
                         </DropdownMenuItem>
                       ))}
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
-
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="my-1 rounded-xl bg-gold/5 py-3 font-semibold text-foreground data-[state=open]:bg-gold/15">
-                    <Building2 className="h-4 w-4 text-gold" /> {t("nav.landlordZone")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent
-                      sideOffset={6}
-                      alignOffset={-4}
-                      className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-gold/20 bg-popover/95 p-1 shadow-glow backdrop-blur"
-                    >
-                      {landlordItems.map(({ to, label, icon: Icon }) => (
-                        <DropdownMenuItem key={to} className="rounded-xl py-3" onClick={() => navigate({ to })}>
-                          <Icon className="h-4 w-4" /> {label}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
-
-                <DropdownMenuSeparator />
-                {generalItems.map(({ to, label, icon: Icon, badge }) => (
-                  <DropdownMenuItem key={to} onClick={() => navigate({ to })}
-                    className={badge && unread > 0 ? "bg-yellow-100 font-semibold text-yellow-900 focus:bg-yellow-200 dark:bg-yellow-500/20 dark:text-yellow-100" : ""}>
-                    <Icon className="h-4 w-4" /> {label}
-                    {badge && unread > 0 && (
-                      <span className="ml-auto rounded-full bg-yellow-400 px-2 py-0.5 text-[10px] font-bold text-yellow-950">
-                        {unread > 9 ? "9+" : unread}
-                      </span>
-                    )}
+                    </div>
+                  ))}
+                  <DropdownMenuSeparator className="mx-1 my-2 bg-divider" />
+                  <DropdownMenuItem onClick={handleSignOut}
+                    className="cursor-pointer gap-3 rounded-xl px-3 py-2 text-sm font-medium text-destructive focus:bg-destructive-tint focus:text-destructive">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-destructive-tint"><LogOut className="h-4 w-4" /></span>
+                    {t("nav.signOut")}
                   </DropdownMenuItem>
-                ))}
-                {isContractor && (
-                  <DropdownMenuItem onClick={() => navigate({ to: "/wykonawca" })}
-                    className="bg-amber-500/10 font-semibold text-amber-600 focus:bg-amber-500/20">
-                    <Wrench className="h-4 w-4" /> Strefa Wykonawcy
-                  </DropdownMenuItem>
-                )}
-                {isAdmin && (
-                  <DropdownMenuItem onClick={() => navigate({ to: "/admin" })}
-                    className="bg-gold/10 font-semibold text-gold focus:bg-gold/20">
-                    <ShieldCheck className="h-4 w-4" /> {t("nav.admin")}
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut}>
-                  <LogOut className="h-4 w-4" /> {t("nav.signOut")}
-                </DropdownMenuItem>
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
