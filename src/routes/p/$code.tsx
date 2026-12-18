@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ShieldCheck, AlertCircle, Download, Share2, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShieldCheck, AlertCircle, Loader2 } from "lucide-react";
 import { PassportDownloadButton } from "@/components/PassportDownloadButton";
 import { TenantPassportCard, type PassportData } from "@/components/TenantPassportCard";
 
@@ -43,19 +42,6 @@ function PublicPassportPage() {
     },
   });
 
-  const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "Paszport Najemcy Stay Safe", url: window.location.href });
-      } catch (err) {
-        console.error(err);
-      }
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      alert("Skopiowano link do schowka!");
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#090d16]">
@@ -69,9 +55,9 @@ function PublicPassportPage() {
       <div className="flex min-h-screen items-center justify-center bg-[#090d16] px-4">
         <div className="mx-auto max-w-md rounded-3xl border border-[var(--gold)]/35 bg-card p-8 text-center shadow-xl">
           <AlertCircle className="mx-auto h-12 w-12 text-destructive" />
-          <h1 className="mt-4 text-xl font-bold text-white">Nie znaleziono paszportu</h1>
+          <h1 className="mt-4 text-xl font-bold text-white">Paszport jest prywatny</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Podany kod paszportu ({code}) jest nieaktywny, nieprawidłowy lub uległ przedawnieniu.
+            Paszport może otworzyć jego właściciel lub administrator. Udostępniony paszport znajdziesz w rozmowie po dopasowaniu.
           </p>
         </div>
       </div>
@@ -126,14 +112,6 @@ function PublicPassportPage() {
             <span className="font-bold tracking-tight text-white">Stay Safe — Paszport Najemcy</span>
           </div>
           <div className="flex items-center gap-2">
-            <Button 
-              onClick={handleShare} 
-              variant="outline" 
-              size="sm"
-              className="gap-1.5 rounded-full border-[var(--gold)]/40 bg-card text-foreground hover:bg-[var(--gold)]/10"
-            >
-              <Share2 className="h-3.5 w-3.5" /> Kopiuj link
-            </Button>
             <PassportDownloadButton data={passportPayload} label="Pobierz PDF" variant="outline" size="sm" className="gap-1.5 rounded-full border-[var(--gold)]/40 bg-card text-foreground hover:bg-[var(--gold)]/10" />
           </div>
         </div>

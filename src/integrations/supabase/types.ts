@@ -2487,7 +2487,39 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      profile_directory: {
+        Row: {
+          avatar_url: string | null
+          display_name: string | null
+          home_city: string | null
+          id: string | null
+          personal_bio_pl: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          display_name?: string | null
+          home_city?: string | null
+          id?: string | null
+          personal_bio_pl?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          display_name?: string | null
+          home_city?: string | null
+          id?: string | null
+          personal_bio_pl?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_public_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       accept_bid: { Args: { _bid_id: string }; Returns: string }

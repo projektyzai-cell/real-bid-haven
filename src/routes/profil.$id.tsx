@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ShieldCheck, Star, MapPin, User as UserIcon } from "lucide-react";
+import { ArrowLeft, Star, MapPin, User as UserIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,8 +15,8 @@ export const Route = createFileRoute("/profil/$id")({
   }),
   loader: async ({ params }) => {
     const { data: profile } = await supabase
-      .from("profiles_public")
-      .select("id, display_name, avatar_url, home_city, passport_city, personal_bio_pl, passport_serial, passport_expires_at")
+      .from("profile_directory")
+      .select("id, display_name, avatar_url, home_city, personal_bio_pl")
       .eq("id", params.id)
       .maybeSingle();
     if (!profile) throw notFound();
@@ -54,7 +54,6 @@ function PublicProfilePage() {
     },
   });
 
-  const passportValid = profile.passport_serial && profile.passport_expires_at && new Date(profile.passport_expires_at) > new Date();
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-10">
@@ -72,15 +71,10 @@ function PublicProfilePage() {
           </Avatar>
           <div className="flex-1">
             <h1 className="text-2xl font-semibold tracking-tight">{profile.display_name ?? "Użytkownik"}</h1>
-            {(profile.passport_city || profile.home_city) && (
+            {profile.home_city && (
               <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
-                <MapPin className="h-3.5 w-3.5" /> {profile.passport_city ?? profile.home_city}
+                <MapPin className="h-3.5 w-3.5" /> {profile.home_city}
               </p>
-            )}
-            {passportValid && (
-              <Badge className="mt-2 border-[#f59e0b]/40 bg-[#f59e0b]/10 text-[#f59e0b] hover:bg-[#f59e0b]/20">
-                <ShieldCheck className="mr-1 h-3 w-3" /> Aktywny Paszport Najemcy
-              </Badge>
             )}
             {profile.personal_bio_pl && (
               <p className="mt-3 text-sm leading-relaxed text-foreground/80">{profile.personal_bio_pl}</p>

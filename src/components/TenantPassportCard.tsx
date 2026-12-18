@@ -1,11 +1,9 @@
 import { useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  ShieldCheck, BadgeCheck, Link2,
-  IdCard, Linkedin, Facebook, Instagram, Wallet, Mail, Share2, Gem, ClipboardList, CheckCircle2,
+  ShieldCheck, BadgeCheck,
+  IdCard, Linkedin, Facebook, Instagram, Wallet, Mail, Gem, ClipboardList, CheckCircle2,
 } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 
 import { PassportDownloadButton } from "@/components/PassportDownloadButton";
 import { passportName, passportTier, passportTrustLabel, MISSING_PASSPORT_NAME, type PassportData } from "@/lib/passport-presentation";
@@ -85,25 +83,6 @@ export function TenantPassportCard({ data }: { data: PassportData }) {
   if (data.socials.instagram) aspects.push({ label: "Konto Instagram", sub: "Profil społecznościowy został pomyślnie zweryfikowany", icon: Instagram });
   aspects.push({ label: "Dane kontaktowe", sub: "Adres e-mail został pomyślnie zweryfikowany", icon: Mail });
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(qrUrl);
-      toast.success("Skopiowano link do paszportu");
-    } catch {
-      toast.error("Nie udało się skopiować linku");
-    }
-  }
-
-  async function shareNative() {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: `Paszport Najemcy ${data.serial}`, url: qrUrl });
-      } else {
-        await copyLink();
-      }
-    } catch { /* user cancelled */ }
-  }
-
   return (
     <div className="space-y-3">
       {/* Page-level header strip with completion + share */}
@@ -124,10 +103,7 @@ export function TenantPassportCard({ data }: { data: PassportData }) {
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div className="h-full rounded-full bg-[#D4AF37]" style={{ width: `${completion}%` }} />
           </div>
-          <Button onClick={shareNative} variant="outline"
-            className="mt-2.5 w-full rounded-xl border-[#D4AF37]/50 bg-transparent text-xs font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/10 hover:text-[#D4AF37]">
-            <Share2 className="mr-1.5 h-3.5 w-3.5" /> Udostępnij Paszport
-          </Button>
+          <p className="mt-2.5 text-xs text-white/70">Paszport jest prywatny. Możesz wysłać pobrany PDF lub udostępnić go w rozmowie po dopasowaniu.</p>
         </div>
       </div>
 
@@ -280,9 +256,6 @@ export function TenantPassportCard({ data }: { data: PassportData }) {
 
       {/* Action buttons */}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button onClick={copyLink} variant="outline" className="rounded-xl">
-          <Link2 className="mr-2 h-4 w-4" /> Kopiuj link do paszportu
-        </Button>
         <PassportDownloadButton data={data} className="rounded-xl bg-[var(--gold)] font-bold uppercase tracking-wide text-[var(--gold-foreground)] hover:opacity-90" />
       </div>
     </div>

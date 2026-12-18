@@ -51,13 +51,15 @@ export function PaymentTab() {
 
       if (userIds.length > 0) {
         const { data: profilesData } = await supabase
-          .from("profiles_public")
+          .from("profile_directory")
           .select("id, display_name")
           .in("id", userIds);
 
         if (profilesData) {
           const map = new Map<string, Profile>();
-          profilesData.forEach(p => map.set(p.id, p));
+          profilesData.forEach(p => {
+            if (p.id) map.set(p.id, { id: p.id, display_name: p.display_name ?? "Użytkownik" });
+          });
           setProfilesMap(map);
         }
       }

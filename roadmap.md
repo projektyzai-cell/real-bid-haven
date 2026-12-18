@@ -33,3 +33,5 @@
 - [x] Artykuł bloga: u góry link do bloga + „Zobacz kolejny artykuł: [tytuł]", na dole link do bloga + „Zobacz także" z linkiem do poprzedniego artykułu
 - [x] Mapa strony: data ostatniej modyfikacji 2026-11-12 przy wszystkich 51 stronach miast
 - [x] Unikalne opisy 51 miast na podstronach /najem/miasto/$city (src/lib/city-descriptions.ts, render pod intro)
+
+- [x] Prywatność paszportu: właściciel/admin; test właściciela, administratora i obcego użytkownika wykonany w bazie; podgląd administratora i gościa sprawdzony. Dotychczasowe świadome udostępnianie w czacie zachowane; nie sprawdzano nowego udostępnienia w rozmowie.

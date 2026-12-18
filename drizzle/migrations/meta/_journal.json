@@ -36,6 +36,13 @@
       "when": 1794906205003,
       "tag": "0004_scope_profiles_public_and_rental_listings_select",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797582154820,
+      "tag": "0005_restrict_passport_profiles_to_owner_admin",
+      "breakpoints": true
     }
   ]
 }
