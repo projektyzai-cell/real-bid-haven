@@ -43,6 +43,13 @@
       "when": 1797582154820,
       "tag": "0005_restrict_passport_profiles_to_owner_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797584776608,
+      "tag": "0006_allow_guests_active_rental_listings",
+      "breakpoints": true
     }
   ]
 }
