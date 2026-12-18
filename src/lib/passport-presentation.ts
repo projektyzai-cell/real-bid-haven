@@ -71,3 +71,15 @@ export function passportDeclarations(data: PassportData): string[] {
   if (data.hasGuarantor) result.push("Posiada dodatkową możliwość pełnego poręczenia umowy najmu przez osobę trzecią z udokumentowanymi dochodami.");
   return result;
 }
+/** Bio lengths tried in order until the PDF fits one A4 page; 0 drops the section. */
+export const PASSPORT_PDF_BIO_LIMITS = [900, 600, 400, 250, 120, 0] as const;
+
+/** Shortens the bio at a word boundary so the PDF stays on a single page. */
+export function passportBioExcerpt(bio: string | null | undefined, limit: number): string {
+  const text = (bio ?? "").replace(/\s+/g, " ").trim();
+  if (limit <= 0 || !text) return "";
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/, "")}…`;
+}
