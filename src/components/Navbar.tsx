@@ -192,8 +192,8 @@ export function Navbar() {
           </a>
           <LanguageSwitcher />
           {!user ? (
-            <Button onClick={() => navigate({ to: "/auth" })}>
-              {t("nav.signIn")}
+            <Button asChild>
+              <Link to="/auth">{t("nav.signIn")}</Link>
             </Button>
           ) : isMobile ? (
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
