@@ -49,6 +49,11 @@ function NajemHub() {
 /* ---------- HERO ---------- */
 function Hero() {
   const { t } = useTranslation();
+  const benefits = [
+    t("home.heroBenefit1"),
+    t("home.heroBenefit2"),
+    t("home.heroBenefit3"),
+  ];
   return (
     <section className="border-b border-border bg-surface">
       <div className="container mx-auto grid gap-10 px-4 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:py-20">
@@ -56,14 +61,22 @@ function Hero() {
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-border bg-emerald-tint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-hover">
             <CheckCircle2 className="h-3.5 w-3.5" /> {t("home.heroTag")}
           </div>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-5xl xl:text-6xl">
             {t("home.heroHeadline")}
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-body sm:text-lg">
             {t("home.heroSub")}
           </p>
+          <ul className="mt-6 space-y-2.5">
+            {benefits.map((benefit) => (
+              <li key={benefit} className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-foreground sm:text-base">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald" />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link to="/najem/paszport"
+            <Link to="/najem/oferty"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover">
               {t("home.heroCta")} <ArrowRight className="h-4 w-4" />
             </Link>

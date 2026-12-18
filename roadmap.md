@@ -38,3 +38,4 @@
 
 - [x] Jasny, ciepły wygląd całego serwisu (kolory, menu użytkownika, strona główna, karta paszportu, podstrony, generator umów, portfel) — sprawdzone w podglądzie; liczby „4.9/5” i „30 000” pominięte do czasu podania prawdziwych danych; emoji w generatorze umów zostały
 - [x] Jasny PDF paszportu w tych samych kolorach co karta — pobrany i obejrzany na danych testowych
+- [x] Nowa treść głównej sekcji strony głównej: Smart Match, trzy korzyści i przycisk do dopasowanych ofert
