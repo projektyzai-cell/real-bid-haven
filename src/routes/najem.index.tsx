@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatPLN } from "@/lib/format";
 import { ListingReviewedBadge } from "@/components/ReviewBadges";
 import { CityConnector } from "@/components/CityConnector";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 
 export const Route = createFileRoute("/najem/")({
   head: () => ({

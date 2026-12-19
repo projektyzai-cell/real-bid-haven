@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 import { useTranslation } from "react-i18next";
 import { MapPin, Clock, MessageCircle, Pencil, Trash2, FileSignature } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -123,7 +123,7 @@ function MyRequestsPage() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "rental_offers" }, (payload) => {
         const row = payload.new as { request_id?: string };
         if (row.request_id && ids.has(row.request_id)) {
-          toast.success(t("myreq.smartMatchToast"));
+          toast.info(t("notify.smartMatchTitle"), { description: t("notify.smartMatchBody") });
         }
         queryClient.invalidateQueries({ queryKey: ["my-rental-offers"] });
       })

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 import {
   Briefcase, Wallet, Globe2, History, FileCheck2, Upload, Loader2, Trash2, Plus,
   ShieldCheck, ScrollText, Sparkles, AlertTriangle, Percent, KeyRound, ExternalLink,

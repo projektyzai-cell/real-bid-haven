@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { toast } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import type { PassportData } from "@/lib/passport-presentation";
 
@@ -14,6 +15,7 @@ export function PassportDownloadButton({ data, label = "Pobierz paszport (PDF)",
   const [blob, setBlob] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
+  const { t } = useTranslation();
   useEffect(() => {
     generation.current++;
     setBlob(null);
@@ -30,16 +32,28 @@ export function PassportDownloadButton({ data, label = "Pobierz paszport (PDF)",
         const generated = await createPassportPdfBlob(data);
         if (current !== generation.current) return;
         setBlob(generated);
-        toast.success("PDF gotowy. Kliknij „Zapisz paszport (PDF)”, aby go pobrać.");
+        toast.success(t("notify.pdfReadyTitle"), {
+          description: t("notify.pdfReadyBody"),
+          duration: 12_000,
+          // The click on the notification is its own user action, so the download is allowed.
+          action: { label: t("notify.pdfReadyAction"), onClick: () => { void save(generated); } },
+        });
       } catch (error) {
         console.error("[passport-pdf] Nie udało się przygotować PDF", error);
-        toast.error("Nie udało się wygenerować PDF. Spróbuj ponownie.");
+        toast.error(t("notify.pdfFailTitle"), {
+          description: t("notify.pdfFailBody"),
+          action: { label: t("notify.retry"), onClick: () => { void handleClick(); } },
+        });
       } finally {
         if (current === generation.current) setBusy(false);
       }
       return;
     }
     // A separate synchronous user click preserves Safari's download activation.
+    await save(blob);
+  }
+
+  async function save(blob: Blob) {
     const filename = `paszport-${data.serial}.pdf`;
     const file = new File([blob], filename, { type: "application/pdf" });
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {

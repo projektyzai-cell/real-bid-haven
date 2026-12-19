@@ -8,13 +8,14 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CookieConsent } from "@/components/CookieConsent";
+import { PassportExpiryBanner } from "@/components/PassportExpiryBanner";
 import { supabase } from "@/integrations/supabase/client";
 import "@/lib/i18n";
 
@@ -159,13 +160,14 @@ function RootComponent() {
 
         <div className="min-h-screen flex flex-col">
           {!bare && <Navbar />}
+          {!bare && <PassportExpiryBanner />}
           <main className="flex-1">
             <Outlet />
           </main>
           {!bare && <Footer />}
         </div>
         <CookieConsent />
-        <Toaster position="bottom-right" richColors closeButton expand={false} />
+        <Toaster />
       </AuthProvider>
     </QueryClientProvider>
   );

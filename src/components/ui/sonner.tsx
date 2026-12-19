@@ -1,19 +1,24 @@
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Loader2, X } from "lucide-react";
 import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
+// Look and colours live in src/styles.css under `.ss-toaster`.
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      className="toaster group"
-      toastOptions={{
-        classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
-          actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-          cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        },
+      className="ss-toaster"
+      position="bottom-right"
+      closeButton
+      expand={false}
+      duration={6000}
+      icons={{
+        success: <CheckCircle2 aria-hidden />,
+        error: <AlertCircle aria-hidden />,
+        warning: <AlertTriangle aria-hidden />,
+        info: <Info aria-hidden />,
+        loading: <Loader2 aria-hidden className="animate-spin" />,
+        close: <X aria-hidden />,
       }}
       {...props}
     />

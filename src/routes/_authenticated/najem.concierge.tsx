@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 import {
   Sparkles, Truck, Wrench, Brush, Shield, FileSignature, Home, UserSearch, Zap,
   Gavel, ChevronDown, ChevronUp, Loader2, CheckCircle2,

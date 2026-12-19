@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 import {
   ShieldCheck, ExternalLink, BadgeCheck, MapPin, Map, Building2,
   Search, FileSignature, Sparkles,

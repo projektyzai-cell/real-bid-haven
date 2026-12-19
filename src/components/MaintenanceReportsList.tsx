@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 
 type Status = "reported" | "acknowledged" | "in_progress" | "resolved" | "rejected";
 type Urgency = "low" | "medium" | "high" | "critical";

@@ -83,3 +83,15 @@ export function passportBioExcerpt(bio: string | null | undefined, limit: number
   const space = cut.lastIndexOf(" ");
   return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/, "")}…`;
 }
+
+/** Days before expiry during which the owner is reminded to renew. */
+export const PASSPORT_EXPIRY_NOTICE_DAYS = 14;
+
+/** Whole days left until the passport expires, or null when no reminder is due (no date, already expired, or further away than the notice period). */
+export function passportExpiryDaysLeft(expiresAt: string | null | undefined, now: Date): number | null {
+  if (!expiresAt) return null;
+  const ms = new Date(expiresAt).getTime() - now.getTime();
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  const days = Math.ceil(ms / 86_400_000);
+  return days <= PASSPORT_EXPIRY_NOTICE_DAYS ? days : null;
+}

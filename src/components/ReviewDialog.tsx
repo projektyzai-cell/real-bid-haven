@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Loader2, Lock, Star } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
