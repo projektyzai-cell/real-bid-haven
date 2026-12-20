@@ -9,8 +9,7 @@ import { classifyError } from "@/lib/friendly-error";
  */
 function error(message: unknown, options?: ExternalToast) {
   const kind = classifyError(message);
-  if (!kind) return sonner.error(message as string, options);
-  if (typeof message === "string" && message.trim()) console.error("[notify]", message);
+  if (!kind) return sonner.error(message as string, { description: i18n.t("notify.genericBody"), ...options });
   return sonner.error(i18n.t(`notify.${kind}Title`), {
     description: i18n.t(`notify.${kind}Body`),
     ...options,

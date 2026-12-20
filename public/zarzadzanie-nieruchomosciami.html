@@ -275,11 +275,14 @@
 
   /* TOAST */
   .toast{
-    position:fixed; bottom:22px; right:22px; background:var(--brass); color:var(--on-gold);
-    padding:11px 18px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:var(--shadow);
-    opacity:0; transform:translateY(8px); transition:opacity .2s, transform .2s; z-index:60; pointer-events:none;
+    position:fixed; bottom:22px; right:22px; width:400px; max-width:calc(100% - 32px); background:var(--surface); color:var(--ink); border:1px solid var(--line); border-left:3px solid var(--brass);
+    padding:14px 44px 14px 18px; border-radius:16px; font-size:13px; font-weight:600; box-shadow:var(--shadow);
+    opacity:0; transform:translateY(8px); transition:opacity .2s, transform .2s; z-index:10000; pointer-events:none;
   }
-  .toast.show{ opacity:1; transform:translateY(0); }
+  .toast.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  .toast button{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--ink-faint);padding:6px;}
+  .toast svg{width:18px;height:18px;vertical-align:middle;color:var(--brass);}
+  @media(max-width:600px){.toast{left:16px;right:16px;width:auto;}}
 
   @media (max-width:900px){
     .body{ flex-direction:column; }
@@ -669,10 +672,14 @@
   let toastTimer = null;
   function toast(msg){
     const el = document.getElementById('toast');
-    el.textContent = msg;
+    el.replaceChildren(); el.setAttribute('role','status');
+    const text=document.createElement('span'); text.textContent=msg; el.append(text);
+    const close=document.createElement('button'); close.type='button'; close.setAttribute('aria-label','Zamknij');
+    close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
+    close.onclick=()=>el.classList.remove('show'); el.append(close);
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 6000);
   }
 
   /* ======================================================================
@@ -1108,7 +1115,7 @@
     const editId = card.dataset.editId;
     const roomId = fd.get('roomId') || null;
     if(property.rentalMode === 'by_room' && !roomId){
-      alert('Wybierz pokój, do którego przypisana jest umowa.');
+      toast('Wybierz pokój, do którego przypisana jest umowa.');
       return;
     }
     const data = {
@@ -1353,7 +1360,7 @@
   function deleteRateTranche(propId, costId, trancheId){
     const property = getProperty(propId);
     const rc = property.recurringCosts.find(x => x.id === costId);
-    if(rc.rateHistory.length <= 1){ alert('Musi zostać przynajmniej jedna kwota w historii.'); return; }
+    if(rc.rateHistory.length <= 1){ toast('Zostaw przynajmniej jedną kwotę w historii. Dodaj nową kwotę przed usunięciem poprzedniej.'); return; }
     if(!confirm('Usunąć tę zmianę raty?')) return;
     rc.rateHistory = rc.rateHistory.filter(t => t.id !== trancheId);
     toast('Usunięto zmianę raty.');

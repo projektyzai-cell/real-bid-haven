@@ -40,3 +40,5 @@
 - [x] Jasny PDF paszportu w tych samych kolorach co karta — pobrany i obejrzany na danych testowych
 - [x] Nowa treść głównej sekcji strony głównej: Smart Match, trzy korzyści i przycisk do dopasowanych ofert
 - [x] PDF paszportu na jednej stronie A4, ze zdjęciem użytkownika
+
+- [x] Spójne powiadomienia i błędy formularzy — testy oraz komputer i telefon sprawdzone; przypomnienie paszportu przetestowane na datach testowych

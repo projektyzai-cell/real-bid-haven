@@ -5,6 +5,7 @@ const resources = {
   pl: {
     translation: {
       notify: {
+        fieldRequired: "Uzupełnij pole lub sprawdź poprawność wpisanej wartości.",
         genericTitle: "Nie udało się wykonać operacji",
         genericBody: "Spróbuj ponownie za chwilę. Jeśli problem się powtarza, odśwież stronę.",
         networkTitle: "Brak połączenia z serwisem",
@@ -510,6 +511,7 @@ const resources = {
   en: {
     translation: {
       notify: {
+        fieldRequired: "Fill in this field or check the value you entered.",
         genericTitle: "We couldn't complete this action",
         genericBody: "Try again in a moment. If the problem continues, refresh the page.",
         networkTitle: "No connection to the service",
@@ -1013,6 +1015,7 @@ const resources = {
   uk: {
     translation: {
       notify: {
+        fieldRequired: "Заповніть поле або перевірте введене значення.",
         genericTitle: "Не вдалося виконати дію",
         genericBody: "Спробуйте ще раз за хвилину. Якщо проблема повторюється, оновіть сторінку.",
         networkTitle: "Немає з’єднання із сервісом",

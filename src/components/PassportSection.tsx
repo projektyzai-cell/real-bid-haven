@@ -3,6 +3,7 @@ import { toast } from "@/lib/notify";
 import { ShieldCheck, BadgeCheck, Loader2, MailQuestion } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,6 +37,7 @@ export function PassportSection({ userId }: { userId: string }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState("");
   const submitIdentity = useServerFn(submitIdentityHashes);
 
 
@@ -72,22 +74,23 @@ export function PassportSection({ userId }: { userId: string }) {
   }, [userId]);
 
   async function issue(renew = false) {
+    setFormError("");
     if (!firstName.trim() || !lastName.trim() || !dob) {
-      toast.error("Uzupełnij imię, nazwisko i datę urodzenia.");
+      setFormError("Uzupełnij imię, nazwisko i datę urodzenia.");
       return;
     }
     if (mode === "pesel") {
       if (!isValidPesel(pesel)) {
-        toast.error("Nieprawidłowy PESEL.");
+        setFormError("Sprawdź PESEL i wpisz poprawne 11 cyfr.");
         return;
       }
     } else {
       if (!country.trim() || country.trim().length !== 2) {
-        toast.error("Kod kraju ISO 2-literowy (np. UA, DE).");
+        setFormError("Kod kraju ISO 2-literowy (np. UA, DE).");
         return;
       }
       if (docNum.replace(/\s+/g, "").length < 4) {
-        toast.error("Numer dokumentu jest za krótki.");
+        setFormError("Wpisz pełny numer dokumentu (minimum 4 znaki).");
         return;
       }
     }
@@ -192,7 +195,7 @@ export function PassportSection({ userId }: { userId: string }) {
         </div>
       )}
 
-      <fieldset disabled={fieldsLocked} className={fieldsLocked ? "mt-5 grid gap-4 opacity-60 sm:grid-cols-2" : "mt-5 grid gap-4 sm:grid-cols-2"}>
+      <fieldset onChange={() => setFormError("")} disabled={fieldsLocked} className={fieldsLocked ? "mt-5 grid gap-4 opacity-60 sm:grid-cols-2" : "mt-5 grid gap-4 sm:grid-cols-2"}>
 
         <div>
           <Label htmlFor="fn">Imię</Label>
@@ -260,6 +263,7 @@ export function PassportSection({ userId }: { userId: string }) {
         )}
       </fieldset>
 
+      <FormError>{formError}</FormError>
       <div className="mt-5 flex flex-wrap gap-2">
         {unlocked ? (
           <Button

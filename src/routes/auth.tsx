@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/ui/form-error";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -13,6 +14,7 @@ import { CONTRACTOR_SERVICES, CONTRACTOR_CITIES } from "@/lib/contractor-constan
 import { lovable } from "@/integrations/lovable";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { safeAuthRedirect } from "@/lib/auth-redirect";
+import { classifyError } from "@/lib/friendly-error";
 import { useAuth } from "@/hooks/use-auth";
 
 type AuthSearch = { redirect?: string; mode?: string };
@@ -45,7 +47,7 @@ function PasswordInput({ id, value, onChange, autoComplete }: {
         onChange={(e) => onChange(e.target.value)} className="rounded-xl pr-10" />
       <button type="button" onClick={() => setShow((v) => !v)}
         aria-label={show ? t("auth.hidePassword") : t("auth.showPassword")}
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:bg-muted">
+        className="absolute right-2 top-[18px] -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:bg-muted">
         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
     </div>
@@ -87,6 +89,12 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [resetMode, setResetMode] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [formError, setFormError] = useState("");
+  function reportFormError(message: string) {
+    const kind = classifyError(message);
+    setFormError(kind ? `${t(`notify.${kind}Title`)}. ${t(`notify.${kind}Body`)}` : message);
+  }
+
 
   // The OAuth callback stays public; navigate only after Auth validates the session.
   useEffect(() => {
@@ -143,10 +151,11 @@ function AuthPage() {
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
+    setFormError("");
     setLoading(true);
     const { data: signInData, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-    if (error) { toast.error(mapAuthError(error.message)); return; }
+    if (error) { reportFormError(mapAuthError(error.message)); return; }
     toast.success(t("auth.okSignedIn"));
     const uid = signInData.user?.id;
     if (uid) {
@@ -163,18 +172,19 @@ function AuthPage() {
 
   async function signUp(e: React.FormEvent) {
     e.preventDefault();
-    if (!acceptTerms) { toast.error(t("auth.errTermsRequired")); return; }
-    if (!nick.trim()) { toast.error(t("auth.errNickRequired")); return; }
+    setFormError("");
+    if (!acceptTerms) { reportFormError(t("auth.errTermsRequired")); return; }
+    if (!nick.trim()) { reportFormError(t("auth.errNickRequired")); return; }
     const pwdRe = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
-    if (!pwdRe.test(password)) { toast.error(t("auth.errPwdPattern")); return; }
-    if (password !== password2) { toast.error(t("auth.errPwdMismatch")); return; }
+    if (!pwdRe.test(password)) { reportFormError(t("auth.errPwdPattern")); return; }
+    if (password !== password2) { reportFormError(t("auth.errPwdMismatch")); return; }
     if (accountType === "contractor") {
-      if (!companyName.trim()) { toast.error("Podaj nazwę firmy / imię i nazwisko wykonawcy."); return; }
-      if (contractorServices.length === 0) { toast.error("Wybierz co najmniej jedną kategorię usług."); return; }
+      if (!companyName.trim()) { reportFormError("Podaj nazwę firmy / imię i nazwisko wykonawcy."); return; }
+      if (contractorServices.length === 0) { reportFormError("Wybierz co najmniej jedną kategorię usług."); return; }
       if (!contractorNationwide && contractorCities.length === 0) {
-        toast.error("Wybierz co najmniej jedno miasto lub zaznacz zasięg ogólnopolski."); return;
+        reportFormError("Wybierz co najmniej jedno miasto lub zaznacz zasięg ogólnopolski."); return;
       }
-      if (contractorPhone.replace(/\D/g, "").length < 9) { toast.error("Podaj poprawny numer telefonu."); return; }
+      if (contractorPhone.replace(/\D/g, "").length < 9) { reportFormError("Podaj poprawny numer telefonu."); return; }
     }
     setLoading(true);
     const metadata: Record<string, unknown> = {
@@ -196,7 +206,7 @@ function AuthPage() {
         data: metadata,
       },
     });
-    if (error) { setLoading(false); toast.error(mapAuthError(error.message)); return; }
+    if (error) { setLoading(false); reportFormError(mapAuthError(error.message)); return; }
     const userId = data.user?.id ?? data.session?.user.id;
     if (userId) {
       await supabase.from("user_consents" as never).insert([
@@ -210,13 +220,14 @@ function AuthPage() {
 
   async function resetPwd(e: React.FormEvent) {
     e.preventDefault();
-    if (!email) { toast.error(t("auth.errEmailRequired")); return; }
+    setFormError("");
+    if (!email) { reportFormError(t("auth.errEmailRequired")); return; }
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setLoading(false);
-    if (error) toast.error(mapAuthError(error.message));
+    if (error) reportFormError(mapAuthError(error.message));
     else { toast.success(t("auth.okResetSent")); setResetMode(false); }
   }
 
@@ -226,12 +237,13 @@ function AuthPage() {
         <div className="w-full rounded-3xl border bg-card p-8 shadow-card">
           <h1 className="text-2xl font-semibold">{t("auth.forgotTitle")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("auth.forgotSub")}</p>
-          <form onSubmit={resetPwd} className="mt-6 space-y-4">
+          <form onChange={() => setFormError("")} onSubmit={resetPwd} className="mt-6 space-y-4">
             <div>
               <Label htmlFor="r-email">{t("auth.emailForAccount")}</Label>
               <Input id="r-email" type="email" required value={email}
                 onChange={(e) => setEmail(e.target.value)} className="mt-1.5 rounded-xl" />
             </div>
+            <FormError>{formError}</FormError>
             <Button type="submit" disabled={loading} className="w-full rounded-xl">
               {loading ? t("auth.sending") : t("auth.sendLink")}
             </Button>
@@ -251,7 +263,7 @@ function AuthPage() {
         <h1 className="text-2xl font-semibold">{t("auth.welcome")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("auth.oneAccount")}</p>
 
-        <Tabs defaultValue="signin" className="mt-6">
+        <Tabs onValueChange={() => setFormError("")} defaultValue="signin" className="mt-6">
           <TabsList className="grid w-full grid-cols-2 rounded-xl">
             <TabsTrigger value="signin">{t("auth.tabSignin")}</TabsTrigger>
             <TabsTrigger value="signup">{t("auth.tabSignup")}</TabsTrigger>
@@ -262,7 +274,7 @@ function AuthPage() {
               <GoogleSignInButton onClick={() => { void signInGoogle(); }} disabled={loading || googleLoading} />
               <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("auth.orEmail")}<span className="h-px flex-1 bg-border" /></div>
             </div>
-            <form onSubmit={signIn} className="mt-4 space-y-4">
+            <form onChange={() => setFormError("")} onSubmit={signIn} className="mt-4 space-y-4">
               <div>
                 <Label htmlFor="email">{t("auth.email")}</Label>
                 <Input id="email" type="email" required value={email}
@@ -272,7 +284,8 @@ function AuthPage() {
                 <Label htmlFor="password">{t("auth.password")}</Label>
                 <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="current-password" />
               </div>
-              <Button type="submit" disabled={loading} className="w-full rounded-xl">
+              <FormError>{formError}</FormError>
+            <Button type="submit" disabled={loading} className="w-full rounded-xl">
                 {loading ? t("auth.signingIn") : t("auth.signInBtn")}
               </Button>
               <button type="button" onClick={() => setResetMode(true)}
@@ -283,7 +296,7 @@ function AuthPage() {
           </TabsContent>
 
           <TabsContent value="signup">
-            <form onSubmit={signUp} className="mt-4 space-y-4">
+            <form onChange={() => setFormError("")} onSubmit={signUp} className="mt-4 space-y-4">
               <div>
                 <Label htmlFor="nick">{t("auth.nick")}</Label>
                 <Input id="nick" required value={nick} maxLength={40}
@@ -414,7 +427,8 @@ function AuthPage() {
                 {t("auth.afterSignupInfo")}
                 <br /><span className="font-medium text-foreground">{t("auth.freeAccount")}</span> {t("auth.deleteAnytime")}
               </p>
-              <Button type="submit" disabled={loading || !acceptTerms} className="w-full rounded-xl">
+              <FormError>{formError}</FormError>
+            <Button type="submit" disabled={loading || !acceptTerms} className="w-full rounded-xl">
                 {loading ? t("auth.creating") : t("auth.createAccount")}
               </Button>
               <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("auth.orEmail")}<span className="h-px flex-1 bg-border" /></div>

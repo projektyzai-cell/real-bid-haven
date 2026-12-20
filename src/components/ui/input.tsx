@@ -1,10 +1,16 @@
 import * as React from "react";
 
+import { useTranslation } from "react-i18next";
+import { FormError } from "@/components/ui/form-error";
 import { cn } from "@/lib/utils";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => {
+    const { t } = useTranslation();
+    const errorId = React.useId();
+    const [validation, setValidation] = React.useState("");
     return (
+      <>
       <input
         type={type}
         className={cn(
@@ -13,7 +19,18 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         )}
         ref={ref}
         {...props}
+        aria-invalid={validation ? true : props["aria-invalid"]}
+        aria-describedby={[props["aria-describedby"], validation ? errorId : null].filter(Boolean).join(" ") || undefined}
+        onInvalid={(event) => {
+          props.onInvalid?.(event);
+          event.preventDefault();
+          setValidation(type === "email" && event.currentTarget.validity.typeMismatch
+            ? t("notify.errEmailInvalid") : t("notify.fieldRequired"));
+        }}
+        onChange={(event) => { setValidation(""); props.onChange?.(event); }}
       />
+      <FormError id={errorId}>{validation}</FormError>
+      </>
     );
   },
 );

@@ -10,6 +10,7 @@ import {
   type FieldValues,
 } from "react-hook-form";
 
+import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -150,10 +151,12 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={formMessageId}
-      className={cn("text-[0.8rem] font-medium text-destructive", className)}
+      role="alert"
+      className={cn("grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-xl border border-destructive-border bg-destructive-soft p-3 text-[13px] text-foreground", className)}
       {...props}
     >
-      {body}
+      <AlertCircle className="h-4 w-4 text-destructive" aria-hidden />
+      <span>{body}</span>
     </p>
   );
 });
