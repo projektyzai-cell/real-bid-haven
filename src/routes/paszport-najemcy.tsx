@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
-  ShieldCheck, BadgeCheck, Lock, Fingerprint, Linkedin, Wallet, FileText,
+  ShieldCheck, Lock, Fingerprint, Linkedin, Wallet, FileText,
   Clock, ArrowRight, CheckCircle2, Eye, Hash,
 } from "lucide-react";
 
@@ -36,10 +36,7 @@ function PaszportPage() {
     <div className="container mx-auto max-w-5xl px-4 py-12">
       <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-gold-border bg-gold-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">
-            <BadgeCheck className="h-3.5 w-3.5" /> {t("passport.badge")}
-          </div>
-          <h1 className="mt-4 text-4xl font-black uppercase tracking-tight sm:text-5xl">
+          <h1 className="text-4xl font-black uppercase tracking-tight sm:text-5xl">
             {t("passport.titlePre")} <span className="text-emerald">{t("passport.titleAccent")}</span>
           </h1>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">

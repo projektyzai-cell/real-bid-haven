@@ -333,10 +333,7 @@ function HowItWorks() {
   return (
     <section className="container mx-auto px-4 py-10">
       <div className="mb-6 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-border bg-emerald-tint px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-hover">
-          <Sparkles className="h-3.5 w-3.5" /> Jak działa StaySafe
-        </div>
-        <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">5 kroków do bezpiecznego najmu</h2>
+        <h2 className="text-2xl font-black tracking-tight sm:text-3xl">5 kroków do bezpiecznego najmu</h2>
       </div>
       <div className="relative">
         <ol className="relative grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
@@ -394,8 +391,7 @@ function PromotedStrip() {
 
   return (
     <section className="container mx-auto px-4 py-12">
-      <div className="mb-5 flex items-center gap-2">
-        <Sparkles className="h-5 w-5 text-gold" />
+      <div className="mb-5">
         <h2 className="text-xl font-bold tracking-tight">{t("offers.promoted")}</h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

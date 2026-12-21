@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { Newspaper, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { listPublishedPosts } from "@/lib/blog.functions";
 
 const postsQuery = queryOptions({
@@ -33,10 +33,7 @@ function BlogIndex() {
   const { data: posts } = useSuspenseQuery(postsQuery);
   return (
     <div className="container mx-auto max-w-6xl px-4 py-10">
-      <div className="flex items-center gap-2">
-        <Newspaper className="h-7 w-7 text-gold" />
-        <h1 className="text-3xl font-semibold tracking-tight">Blog StaySafe</h1>
-      </div>
+      <h1 className="text-3xl font-semibold tracking-tight">Blog StaySafe</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         Praktyczna wiedza o bezpiecznym najmie: umowy, kaucje, weryfikacja najemcy i Paszport Najemcy.
       </p>

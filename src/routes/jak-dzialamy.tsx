@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
   ShieldCheck, UserPlus, FileCheck2, Search, Handshake, Key, Star,
-  Sparkles, ArrowRight, CheckCircle2,
+  ArrowRight, CheckCircle2,
 } from "lucide-react";
 
 export const Route = createFileRoute("/jak-dzialamy")({
@@ -34,10 +34,7 @@ function JakDzialamyPage() {
     <div className="container mx-auto max-w-5xl px-4 py-12">
       <div className="relative overflow-hidden rounded-3xl border border-gold-border bg-gradient-to-br from-background via-background to-[var(--gold)]/5 p-8 sm:p-12">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gold-tint blur-3xl" />
-        <div className="inline-flex items-center gap-2 rounded-full border border-gold-border bg-gold-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">
-          <Sparkles className="h-3.5 w-3.5" /> {t("howItWorks.badge")}
-        </div>
-        <h1 className="mt-4 text-4xl font-black uppercase tracking-tight sm:text-5xl">
+        <h1 className="text-4xl font-black uppercase tracking-tight sm:text-5xl">
           {t("howItWorks.title1")} <span className="text-emerald">Stay Safe</span>
         </h1>
         <p className="mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">

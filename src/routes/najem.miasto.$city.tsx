@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { MapPin, Eye, ArrowLeft, SearchX, ShieldCheck, Clock } from "lucide-react";
+import { MapPin, Eye, ArrowLeft, SearchX, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPLN } from "@/lib/format";
@@ -87,8 +87,8 @@ function CityLandingPage() {
         <ArrowLeft className="h-3.5 w-3.5" /> {t("offers.backHome")}
       </Link>
 
-      <div className="mt-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-gold">
-        <ShieldCheck className="h-4 w-4" /> StaySafe · {city.name}
+      <div className="mt-6 text-xs font-semibold uppercase tracking-widest text-gold">
+        StaySafe · {city.name}
       </div>
       <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{city.h1}</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">{city.intro}</p>

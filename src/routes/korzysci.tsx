@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
-  KeyRound, Building2, ShieldCheck, Sparkles, Clock, Wallet, Users,
+  KeyRound, Building2, ShieldCheck, Clock, Wallet, Users,
   Search, Star, FileCheck2, BellOff, MessageCircle, ArrowRight, CheckCircle2,
 } from "lucide-react";
 
@@ -49,10 +49,7 @@ function KorzysciPage() {
     <div className="container mx-auto max-w-6xl px-4 py-12">
       {/* Hero */}
       <div className="text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-gold-border bg-gold-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">
-          <Sparkles className="h-3.5 w-3.5" /> {t("benefits.badge")}
-        </div>
-        <h1 className="mt-4 text-4xl font-black uppercase tracking-tight sm:text-5xl">
+        <h1 className="text-4xl font-black uppercase tracking-tight sm:text-5xl">
           {t("benefits.title")}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
