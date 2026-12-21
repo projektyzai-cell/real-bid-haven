@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Plus, LogOut, User as UserIcon, Key, Settings, ShieldCheck, Sparkles, BadgeCheck, HandHeart,
-  FileSignature, Home, FileText, Wrench, Facebook, Newspaper, Award, ListTodo, FileCheck,
+  Plus, LogOut, User as UserIcon, Key, Settings, ShieldCheck, Sparkles,
+  FileSignature, Home, FileText, Wrench, Facebook, Award, ListTodo, FileCheck,
   MessageSquare, ChevronRight, Star, type LucideIcon,
 } from "lucide-react";
 import logo from "@/assets/logo.jpg";
@@ -62,10 +62,10 @@ export function Navbar() {
   const [passport, setPassport] = useState<OwnPassport | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const tabs = [
-    { to: "/jak-dzialamy", label: t("nav.howItWorks"), icon: Sparkles },
-    { to: "/paszport-najemcy", label: t("nav.passport"), icon: BadgeCheck },
-    { to: "/korzysci", label: t("nav.benefits"), icon: HandHeart },
-    { to: "/blog", label: t("nav.blog"), icon: Newspaper },
+    { to: "/jak-dzialamy", label: t("nav.howItWorks") },
+    { to: "/paszport-najemcy", label: t("nav.passport") },
+    { to: "/korzysci", label: t("nav.benefits") },
+    { to: "/blog", label: t("nav.blog") },
   ] as const;
   useEffect(() => {
     if (!user) { setIsAdmin(false); setIsContractor(false); setPassport(null); return; }
@@ -170,11 +170,11 @@ export function Navbar() {
         </Link>
 
         <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
-          {tabs.map(({ to, label, icon: Icon }) => (
+          {tabs.map(({ to, label }) => (
             <Link key={to} to={to}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm whitespace-nowrap text-body hover:bg-muted"
+              className="inline-flex items-center rounded-xl px-3 py-2 text-sm whitespace-nowrap text-body hover:bg-muted"
               activeProps={{ className: "bg-emerald-tint text-emerald-hover font-semibold" }}>
-              <Icon className="h-4 w-4" /> {label}
+              {label}
             </Link>
           ))}
         </nav>

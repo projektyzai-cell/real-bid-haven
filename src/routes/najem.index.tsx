@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ShieldCheck, ArrowRight, Search, Sparkles, CheckCircle2, Magnet, FileSignature, Wrench, Award, Key, Home, Star } from "lucide-react";
+import { ShieldCheck, ArrowRight, Search, Sparkles, CheckCircle2, Magnet, FileSignature, Wrench, Award, Star } from "lucide-react";
 import passportLogo from "@/assets/staysafe-passport-logo.png.asset.json";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,10 +60,7 @@ function Hero() {
     <section className="border-b border-border bg-surface">
       <div className="container mx-auto grid gap-10 px-4 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:py-20">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-border bg-emerald-tint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-hover">
-            <CheckCircle2 className="h-3.5 w-3.5" /> {t("home.heroTag")}
-          </div>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-5xl xl:text-6xl">
+          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-5xl xl:text-6xl">
             {t("home.heroHeadline")}
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-body sm:text-lg">
@@ -182,10 +179,7 @@ function RoleCards() {
   return (
     <section className="container mx-auto grid gap-5 px-4 py-10 md:grid-cols-2 md:gap-6">
       <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="grid h-12 w-12 place-items-center rounded-xl bg-emerald-tint text-emerald">
-          <Key className="h-6 w-6" />
-        </div>
-        <div className="mt-4 text-xs font-bold uppercase tracking-wider text-emerald-hover">{t("home.tenantEyebrow")}</div>
+        <div className="text-xs font-bold uppercase tracking-wider text-emerald-hover">{t("home.tenantEyebrow")}</div>
         <h2 className="mt-1 text-xl font-bold text-foreground">{t("home.tenantTitle")}</h2>
         <p className="mt-2 text-sm leading-relaxed text-body">{t("home.tenantSub")}</p>
         <div className="mt-auto flex flex-col gap-2 pt-5 sm:flex-row sm:flex-wrap">
@@ -200,10 +194,7 @@ function RoleCards() {
         </div>
       </div>
       <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="grid h-12 w-12 place-items-center rounded-xl bg-gold-tint text-gold-text">
-          <Home className="h-6 w-6" />
-        </div>
-        <div className="mt-4 text-xs font-bold uppercase tracking-wider text-gold-text">{t("home.landlordEyebrow")}</div>
+        <div className="text-xs font-bold uppercase tracking-wider text-gold-text">{t("home.landlordEyebrow")}</div>
         <h2 className="mt-1 text-xl font-bold text-foreground">{t("home.landlordTitle")}</h2>
         <p className="mt-2 text-sm leading-relaxed text-body">{t("home.landlordSub")}</p>
         <div className="mt-auto pt-5">
@@ -250,29 +241,36 @@ function QuickVerify() {
   }
 
   return (
-    <section className="container mx-auto px-4 py-4">
-      <div className="glass flex flex-col gap-3 rounded-2xl border border-gold-border p-3 sm:flex-row sm:items-center sm:gap-4">
-        <div className="flex items-center gap-2 px-2 text-sm font-semibold sm:shrink-0">
-          <ShieldCheck className="h-5 w-5 text-gold" />
-          {t("home.quickVerifyTitle")}
+    <section aria-labelledby="quick-verify-title" className="container mx-auto px-4 py-8 sm:py-10">
+      <div className="rounded-2xl border-2 border-emerald-border bg-emerald-tint p-5 shadow-card sm:p-6 lg:p-8">
+        <div className="max-w-2xl">
+          <h2 id="quick-verify-title" className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+            {t("home.quickVerifyTitle")}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-body sm:text-base">
+            {t("home.quickVerifySub")}
+          </p>
         </div>
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value.toUpperCase())}
-            onKeyDown={(e) => e.key === "Enter" && check()}
-            placeholder={t("home.quickVerifyPh")}
-            className="rounded-xl border-border bg-background pl-9 font-mono uppercase"
-          />
+        <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="relative min-w-0">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value.toUpperCase())}
+              onKeyDown={(e) => e.key === "Enter" && check()}
+              aria-label={t("home.quickVerifyTitle")}
+              placeholder={t("home.quickVerifyPh")}
+              className="h-12 rounded-xl border-emerald-border bg-card pl-10 font-mono text-base uppercase"
+            />
+          </div>
+          <Button
+            onClick={check}
+            disabled={busy}
+            className="h-12 rounded-xl px-6 text-base font-bold md:shrink-0"
+          >
+            {busy ? t("home.quickVerifyChecking") : t("home.quickVerifyCheck")}
+          </Button>
         </div>
-        <Button
-          onClick={check}
-          disabled={busy}
-          className="sm:shrink-0"
-        >
-          {busy ? t("home.quickVerifyChecking") : t("home.quickVerifyCheck")}
-        </Button>
       </div>
       {result && (
         <div className="mt-3 rounded-2xl border border-gold-border bg-card p-4 text-sm">
