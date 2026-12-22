@@ -120,12 +120,12 @@ export function Navbar() {
   ];
 
   const toolItems: MenuItem[] = [
-    { to: "/najem/generator-umow", label: t("nav.contractGen"), icon: FileText, tone: "muted" },
-    { to: "/najem/concierge", label: t("nav.concierge"), icon: Sparkles, tone: "muted" },
     {
       to: "/messages", label: t("nav.messages"), icon: MessageSquare, tone: "muted",
       ...(unread > 0 ? { trailing: <UnreadBadge count={unread} /> } : {}),
     },
+    { to: "/najem/generator-umow", label: t("nav.contractGen"), icon: FileText, tone: "muted" },
+    { to: "/najem/concierge", label: t("nav.concierge"), icon: Sparkles, tone: "muted" },
     { to: "/ustawienia", label: t("nav.settings"), icon: Settings, tone: "muted" },
     ...(isContractor ? [{ to: "/wykonawca", label: "Strefa Wykonawcy", icon: Wrench, tone: "gold" as const }] : []),
     ...(isAdmin ? [{ to: "/admin", label: t("nav.admin"), icon: ShieldCheck, tone: "emerald" as const }] : []),
