@@ -10,6 +10,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "react-i18next";
 import { formatPLN } from "@/lib/format";
 import { SharedPassportDialog } from "@/components/SharedPassportDialog";
+import { ContractChatNotice } from "@/components/ContractChatNotice";
+import { contractNotice } from "@/lib/chat-contract-notice";
 
 export const Route = createFileRoute("/_authenticated/najem/chats/$id")({
   head: () => ({ meta: [{ title: "Czat najmu — Stay Safe" }] }),
@@ -163,6 +165,9 @@ function RentalChatPage() {
             <p className="py-8 text-center text-sm text-muted-foreground">Brak wiadomości. Napisz pierwszą wiadomość.</p>
           ) : (
             messages.map((m) => {
+              if (contractNotice(m.content)) {
+                return <ContractChatNotice key={m.id} content={m.content} createdAt={m.created_at} />;
+              }
               if (m.is_system) {
                 const key = m.content;
                 const label =

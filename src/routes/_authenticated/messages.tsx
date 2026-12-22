@@ -25,6 +25,8 @@ import { SharedPassportDialog } from "@/components/SharedPassportDialog";
 import { QuickSignContractDialog } from "@/components/QuickSignContractDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FileSignature } from "lucide-react";
+import { ContractChatNotice } from "@/components/ContractChatNotice";
+import { contractNotice } from "@/lib/chat-contract-notice";
 
 export const Route = createFileRoute("/_authenticated/messages")({
   head: () => ({ meta: [{ title: "Wiadomości — Stay Safe" }] }),
@@ -1029,6 +1031,9 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
           </p>
         ) : (
           messages.map((m) => {
+            if (contractNotice(m.content)) {
+              return <ContractChatNotice key={m.id} content={m.content} createdAt={m.created_at} />;
+            }
             const mine = m.sender_id === user?.id;
             const isSystem =
               m.is_system === true ||
