@@ -96,7 +96,7 @@ function ContractorDashboard() {
 
   if (profileQ.isLoading) {
     return (
-      <div className="min-h-screen bg-card text-foreground flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-gold" />
       </div>
     );
@@ -104,7 +104,7 @@ function ContractorDashboard() {
 
   if (!profileQ.data) {
     return (
-      <div className="min-h-screen bg-card text-foreground">
+      <div className="min-h-screen bg-background text-foreground">
         <ContractorHeader displayName={user?.email ?? ""} onPwd={() => setPwdOpen(true)} onSignOut={handleSignOut} />
         <div className="container mx-auto max-w-2xl px-4 py-16 text-center">
           <Wrench className="mx-auto h-10 w-10 text-gold" />
@@ -125,7 +125,7 @@ function ContractorDashboard() {
   const done = rows.filter((r) => ["completed", "cancelled"].includes(r.assignment_status));
 
   return (
-    <div className="min-h-screen bg-card text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <ContractorHeader
         displayName={p.company_name}
         onPwd={() => setPwdOpen(true)}

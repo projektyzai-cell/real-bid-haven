@@ -69,7 +69,7 @@
 /* StaySafe — Warm Eco-Minimalism / Safe Home (light, warm, trustworthy) */
 :root {
   --radius: 0.5rem;
-  --background: oklch(1.000 0 0); /* #FFFFFF */
+  --background: var(--surface); /* Shared warm page background */
   --foreground: oklch(0.279 0.037 260.0); /* #1E293B */
   --body: oklch(0.372 0.039 257.3); /* #334155 */
   --surface: oklch(0.980 0.005 78.3); /* #FAF8F5 */
