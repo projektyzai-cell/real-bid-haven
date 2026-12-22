@@ -537,7 +537,7 @@ function ChatCard({
           <div className="truncate text-xs text-muted-foreground">{chat.subtitle}</div>
           {chat.lastMessage ? (
             <div className="mt-1 truncate text-xs text-muted-foreground/80">
-              {chat.lastMessage.content}
+              {contractNotice(chat.lastMessage.content)?.text ?? chat.lastMessage.content}
             </div>
           ) : null}
         </div>

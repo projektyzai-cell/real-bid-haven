@@ -18,4 +18,14 @@ describe("contract acceptance notices", () => {
       expect(contractNotice(text)).toBeNull();
     }
   });
+  test("asks the landlord to sign after the tenant filled rental dates", () => {
+    expect(contractNotice("tenant_signed_awaiting_landlord")?.text).toBe(
+      "Najemca podpisał umowę w portalu i uzupełnił daty najmu. Wynajmujący — teraz Twoja kolej: otwórz „Umowa podpisana”, sprawdź daty najmu i zatwierdź swój podpis.",
+    );
+  });
+  test("asks the tenant to sign after the landlord filled rental dates", () => {
+    expect(contractNotice("landlord_signed_awaiting_tenant")?.text).toBe(
+      "Wynajmujący podpisał umowę w portalu i uzupełnił daty najmu. Najemca — teraz Twoja kolej: otwórz „Umowa podpisana”, sprawdź daty najmu i zatwierdź swój podpis.",
+    );
+  });
 });
