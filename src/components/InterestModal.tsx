@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { MessageSquare, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface Props {
   isOpen: boolean;
@@ -22,10 +22,6 @@ export const InterestModal = ({ isOpen, onClose, onConfirm }: Props) => {
         </button>
 
         <div className="flex flex-col items-center text-center">
-          <div className="w-12 h-12 bg-blue-600/20 rounded-full flex items-center justify-center mb-4">
-            <MessageSquare className="text-blue-700" size={24} />
-          </div>
-
           <h3 className="text-xl font-bold text-foreground mb-2">Aktywacja czatu</h3>
           <p className="text-foreground mb-8 text-sm leading-relaxed">
             Oznaczasz się jako wstępnie zainteresowany tą ofertą i aktywujesz prywatny czat z wynajmującym. Kontynuować?
