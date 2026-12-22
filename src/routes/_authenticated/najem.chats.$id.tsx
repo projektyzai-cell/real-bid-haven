@@ -132,9 +132,12 @@ function RentalChatPage() {
 
   return (
     <div className="container mx-auto max-w-3xl px-4 py-8">
-      <Link to="/najem/moje-zapytania" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Wróć
-      </Link>
+      <Button asChild className="h-auto min-h-12 w-full justify-start whitespace-normal px-5 py-3 text-left font-semibold leading-snug sm:w-auto">
+        <Link to="/najem/moje-zapytania">
+          <ArrowLeft className="shrink-0" aria-hidden="true" />
+          Powrót do pozostałych dopasowanych ofert najmu
+        </Link>
+      </Button>
       <div className="mt-4 rounded-3xl border bg-card p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm">
