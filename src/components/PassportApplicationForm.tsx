@@ -270,6 +270,9 @@ export function PassportApplicationForm({ userId }: { userId: string }) {
     }
   }
 
+  // After issue, external leases change only within a paid renewal (enforced in the database too).
+  const historyLocked = issued && !(saved?.renewal && recentlyPaid);
+
   // ---------- external lease history ----------
   function updateEntry(index: number, patch: Partial<LeaseEntry>) {
     setHistory((list) => list.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)));
@@ -387,29 +390,32 @@ export function PassportApplicationForm({ userId }: { userId: string }) {
       <fieldset disabled={locked} className={cn("space-y-6", locked && "opacity-70")}>
         {/* 2. External lease history */}
         <Card title="2. Historia lokatorska (poza portalem)" action={
-          <Button type="button" size="sm" variant="outline" onClick={() => setHistory((list) => [{ city: "", date_from: "", date_to: null, references_available: false, editing: true }, ...list])}>
+          <Button type="button" size="sm" variant="outline" disabled={historyLocked} onClick={() => setHistory((list) => [{ city: "", date_from: "", date_to: null, references_available: false, editing: true }, ...list])}>
             <Plus className="mr-1 h-4 w-4" /> Dodaj wpis
           </Button>
         }>
           <p className="text-sm text-muted-foreground">
             Najmy zawarte w StaySafe pobieramy automatycznie. Tutaj dodaj najmy spoza portalu.
           </p>
+          {historyLocked && !locked && (
+            <p className="mt-2 text-xs font-semibold text-gold-text">Wpisy zmienisz po opłaceniu wniosku o nowy paszport.</p>
+          )}
           <div className="mt-4 space-y-3">
             {history.length === 0 && <p className="text-sm text-muted-foreground">Brak wpisów.</p>}
             {history.map((entry, index) => entry.editing || !entry.id ? (
               <div key={entry.id ?? `new-${index}`} className="rounded-xl border border-border bg-surface p-4">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <Label>Miasto</Label>
-                    <Input value={entry.city} onChange={(e) => updateEntry(index, { city: e.target.value })} maxLength={80} className="mt-1.5" />
+                    <Label htmlFor={`he-city-${index}`}>Miasto</Label>
+                    <Input id={`he-city-${index}`} value={entry.city} onChange={(e) => updateEntry(index, { city: e.target.value })} maxLength={80} className="mt-1.5" />
                   </div>
                   <div>
-                    <Label>Od</Label>
-                    <Input type="date" value={entry.date_from} onChange={(e) => updateEntry(index, { date_from: e.target.value })} className="mt-1.5" />
+                    <Label htmlFor={`he-from-${index}`}>Od</Label>
+                    <Input id={`he-from-${index}`} type="date" value={entry.date_from} onChange={(e) => updateEntry(index, { date_from: e.target.value })} className="mt-1.5" />
                   </div>
                   <div>
-                    <Label>Do (opcjonalnie)</Label>
-                    <Input type="date" value={entry.date_to ?? ""} onChange={(e) => updateEntry(index, { date_to: e.target.value || null })} className="mt-1.5" />
+                    <Label htmlFor={`he-to-${index}`}>Do (opcjonalnie)</Label>
+                    <Input id={`he-to-${index}`} type="date" value={entry.date_to ?? ""} onChange={(e) => updateEntry(index, { date_to: e.target.value || null })} className="mt-1.5" />
                   </div>
                 </div>
                 <label className="mt-3 flex items-start gap-2 text-sm">
@@ -430,8 +436,8 @@ export function PassportApplicationForm({ userId }: { userId: string }) {
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
-                  <Button type="button" size="sm" variant="ghost" onClick={() => updateEntry(index, { editing: true })} aria-label="Edytuj wpis"><Pencil className="h-4 w-4" /></Button>
-                  <Button type="button" size="sm" variant="ghost" onClick={() => deleteEntry(index)} aria-label="Usuń wpis"><Trash2 className="h-4 w-4" /></Button>
+                  <Button type="button" size="sm" variant="ghost" disabled={historyLocked} onClick={() => updateEntry(index, { editing: true })} aria-label="Edytuj wpis"><Pencil className="h-4 w-4" /></Button>
+                  <Button type="button" size="sm" variant="ghost" disabled={historyLocked} onClick={() => deleteEntry(index)} aria-label="Usuń wpis"><Trash2 className="h-4 w-4" /></Button>
                 </div>
               </div>
             ))}
