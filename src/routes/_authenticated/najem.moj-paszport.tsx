@@ -1,36 +1,39 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { ShieldCheck, ArrowLeft, Loader2, Sparkles, Clock, FileQuestion } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { TenantPassportCard, type PassportData } from "@/components/TenantPassportCard";
+import { refreshMyPassportScore } from "@/lib/passport-actions.functions";
+import { passportFromView } from "@/lib/passport-presentation";
 
 export const Route = createFileRoute("/_authenticated/najem/moj-paszport")({
-  head: () => ({ meta: [{ title: "Mój Paszport Najemcy — StaySafe" }] }),
+  head: () => ({ meta: [{ title: "Mój Paszport najemcy StaySafe" }] }),
   component: MyPassportPage,
 });
 
 function MyPassportPage() {
   const { user } = useAuth();
-  const [profile, setProfile] = useState<any>(null);
-  const [externalLeaseCount, setExternalLeaseCount] = useState(0);
-  const [internalLeaseCount, setInternalLeaseCount] = useState(0);
+  const refresh = useServerFn(refreshMyPassportScore);
+  const [passport, setPassport] = useState<PassportData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     (async () => {
-      const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      const { count: extCount } = await supabase.from("lease_history_entries")
-        .select("*", { count: "exact", head: true }).eq("user_id", user.id);
-      const { count: intCount } = await supabase.from("lease_transactions")
-        .select("*", { count: "exact", head: true })
-        .eq("tenant_id", user.id).eq("state", "completed");
-      setProfile(data);
-      setExternalLeaseCount(extCount ?? 0);
-      setInternalLeaseCount(intCount ?? 0);
+      // Bring the stored score up to date with the current history first.
+      try { await refresh(); } catch (error) { console.warn("[passport] score refresh failed", error); }
+      const { data } = await supabase.rpc("get_my_passport_view");
+      if (cancelled) return;
+      const view = data as { status?: string | null; serial?: string | null } | null;
+      setPassport(view?.status === "approved" && view.serial ? passportFromView(data, { showIdentityName: true }) : null);
       setLoading(false);
     })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   return (
@@ -38,10 +41,7 @@ function MyPassportPage() {
       <Link to="/najem" className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" /> Powrót do Strefy najmu
       </Link>
-      <div className="mt-3 flex items-center gap-2">
-        <ShieldCheck className="h-7 w-7 text-gold" />
-        <h1 className="text-3xl font-semibold tracking-tight">Mój Paszport Najemcy</h1>
-      </div>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Mój Paszport najemcy StaySafe</h1>
 
       {loading && (
         <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground">
@@ -49,71 +49,26 @@ function MyPassportPage() {
         </div>
       )}
 
-      {!loading && (!profile || !profile.passport_application_status) && (
-        <div className="mt-8 rounded-3xl border border-gold-border bg-card p-8 text-center shadow-card">
-          <FileQuestion className="mx-auto h-12 w-12 text-muted-foreground" />
-          <h2 className="mt-4 text-xl font-semibold">Nie złożyłeś jeszcze aplikacji o Paszport Najemcy</h2>
+      {!loading && !passport && (
+        <div className="mt-8 rounded-2xl border border-border bg-card p-8 text-center shadow-card">
+          <h2 className="text-xl font-semibold">Nie masz jeszcze Paszportu najemcy StaySafe</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Wypełnij szczegółowy profil i kliknij „Aplikuj o Paszport Najemcy StaySafe", aby uruchomić weryfikację.
+            Wypełnij krótki wniosek — paszport z numerem i kodem QR powstanie od razu.
           </p>
-          <Link to="/najem/paszport"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
-            <Sparkles className="h-4 w-4" /> Stwórz swój Paszport
-          </Link>
+          <Button asChild className="mt-5 font-bold">
+            <Link to="/najem/paszport">Wnioskuj o paszport</Link>
+          </Button>
         </div>
       )}
 
-      {!loading && profile?.passport_application_status === "submitted" && (
-        <div className="mt-8 rounded-3xl border border-gold-border bg-gold-tint p-8 text-center shadow-card">
-          <Clock className="mx-auto h-12 w-12 text-gold" />
-          <h2 className="mt-4 text-xl font-semibold">Twoja aplikacja jest w trakcie weryfikacji</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Administrator porównuje załączone dokumenty z Twoimi deklaracjami. Otrzymasz powiadomienie po zakończeniu procesu.
+      {!loading && passport && (
+        <div className="mt-6">
+          <p className="mb-3 text-xs text-muted-foreground">
+            Paszport jest prywatny. Możesz wysłać pobrany PDF lub udostępnić go w rozmowie po dopasowaniu.
           </p>
-        </div>
-      )}
-
-      {!loading && profile?.passport_application_status === "approved" && (
-        <div className="mt-8">
-          <TenantPassportCard data={toPassport(profile, externalLeaseCount, internalLeaseCount)} />
+          <TenantPassportCard data={passport} />
         </div>
       )}
     </div>
   );
 }
-
-function toPassport(p: any, externalLeaseCount: number, internalLeaseCount: number): PassportData {
-  return {
-    displayName: p.display_name ?? "—",
-    firstName: p.first_name,
-    lastName: p.last_name,
-    showIdentityName: true,
-    serial: p.passport_serial ?? "—",
-    issuedAt: p.passport_issued_at ?? p.passport_generated_at,
-    expiresAt: p.passport_expires_at,
-    score: p.passport_score ?? 0,
-    identityVerified: !!p.passport_name_verified,
-    incomeVerified: !!p.passport_income_verified,
-    contractValid: !!p.passport_contract_valid,
-    socialVerified: !!p.passport_social_verified,
-    leaseCount: externalLeaseCount,
-    internalLeaseCount,
-    socials: {
-      linkedin: p.linkedin_url,
-      facebook: p.social_facebook_url,
-      instagram: p.instagram_username,
-    },
-    city: p.passport_city ?? p.home_city,
-    acceptsOccasionalLease: !!p.accepts_notarial_lease,
-    acceptsOneMonthDeposit: !!p.accepts_one_month_deposit,
-    isStudent: !!p.is_student,
-    hasGuarantor: !!p.has_guarantor,
-    hasTenantInsurance: !!(p.has_tenant_insurance || p.willing_tenant_insurance),
-    bio: p.personal_bio_pl ?? null,
-    avatarUrl: p.avatar_url ?? null,
-    contactVerified: true,
-    educationVerified: false,
-    creditScoreVerified: false,
-  };
-}
-

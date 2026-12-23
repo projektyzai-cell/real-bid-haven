@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ShieldCheck, AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { PassportDownloadButton } from "@/components/PassportDownloadButton";
-import { TenantPassportCard, type PassportData } from "@/components/TenantPassportCard";
+import { TenantPassportCard } from "@/components/TenantPassportCard";
+import { passportFromView } from "@/lib/passport-presentation";
 
 export const Route = createFileRoute("/p/$code")({
-  head: () => ({ meta: [{ title: "Paszport Najemcy — StaySafe" }] }),
+  head: () => ({ meta: [{ title: "Paszport najemcy StaySafe" }] }),
   component: PublicPassportPage,
 });
 
@@ -16,29 +17,10 @@ function PublicPassportPage() {
   const { data: passportPayload, isLoading, error } = useQuery({
     queryKey: ["public-passport", code],
     queryFn: async () => {
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles_public")
-        .select("*")
-        .eq("passport_serial", code)
-        .eq("passport_application_status", "approved")
-        .maybeSingle();
-
-      if (profileError || !profile) {
-        throw profileError || new Error("Nie znaleziono paszportu");
-      }
-
-      const { count: extCount } = await supabase
-        .from("lease_history_entries")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", profile.id);
-
-      const { count: intCount } = await supabase
-        .from("lease_transactions")
-        .select("*", { count: "exact", head: true })
-        .eq("tenant_id", profile.id)
-        .eq("state", "completed");
-
-      return toPassport(profile, extCount ?? 0, intCount ?? 0);
+      // Returns the passport only to its owner or an administrator.
+      const { data, error: viewError } = await supabase.rpc("get_passport_view_by_serial", { _serial: code });
+      if (viewError || !data) throw viewError || new Error("Nie znaleziono paszportu");
+      return passportFromView(data);
     },
   });
 
@@ -108,8 +90,7 @@ function PublicPassportPage() {
         {/* Górny pasek akcji (ukrywany przy wydruku) */}
         <div className="mb-6 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-6 w-6 text-gold" />
-            <span className="font-bold tracking-tight text-foreground">Stay Safe — Paszport Najemcy</span>
+            <span className="font-bold tracking-tight text-foreground">Paszport najemcy StaySafe</span>
           </div>
           <div className="flex items-center gap-2">
             <PassportDownloadButton data={passportPayload} label="Pobierz PDF" variant="outline" size="sm" className="gap-1.5 rounded-full border-gold-border bg-card text-foreground hover:bg-gold-tint" />
@@ -124,36 +105,4 @@ function PublicPassportPage() {
       </div>
     </div>
   );
-}
-
-function toPassport(p: any, externalLeaseCount: number, internalLeaseCount: number): PassportData {
-  return {
-    displayName: p.display_name ?? "—",
-    serial: p.passport_serial ?? "—",
-    issuedAt: p.passport_issued_at ?? p.passport_generated_at,
-    expiresAt: p.passport_expires_at,
-    score: p.passport_score ?? 0,
-    identityVerified: !!p.passport_name_verified,
-    incomeVerified: !!p.passport_income_verified,
-    contractValid: !!p.passport_contract_valid,
-    socialVerified: !!p.passport_social_verified,
-    leaseCount: externalLeaseCount,
-    internalLeaseCount,
-    socials: {
-      linkedin: p.linkedin_url,
-      facebook: p.social_facebook_url,
-      instagram: p.instagram_username,
-    },
-    city: p.passport_city ?? p.home_city,
-    acceptsOccasionalLease: !!p.accepts_notarial_lease,
-    acceptsOneMonthDeposit: !!p.accepts_one_month_deposit,
-    isStudent: !!p.is_student,
-    hasGuarantor: !!p.has_guarantor,
-    hasTenantInsurance: !!(p.has_tenant_insurance || p.willing_tenant_insurance),
-    bio: p.personal_bio_pl ?? null,
-    avatarUrl: p.avatar_url ?? null,
-    contactVerified: true,
-    educationVerified: false,
-    creditScoreVerified: false,
-  };
 }

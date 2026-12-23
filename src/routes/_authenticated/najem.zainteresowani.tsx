@@ -244,10 +244,7 @@ function TenantRow({ t, onAccept, busy, cta, extraTop }: RowProps) {
           )}
           {p && (
             <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-              <Chip ok={p.verified_identity} label="Tożsamość" />
-              <Chip ok={p.verified_linkedin} label="LinkedIn" />
-              <Chip ok={p.verified_income} label="Dochód" />
-              <Chip ok={p.verified_past_contract} label="Poprzednia umowa" />
+              <Chip ok={p.verified_linkedin} label="Sprawdzone profile społecznościowe" />
             </div>
           )}
           {t.passport_shared_at && (

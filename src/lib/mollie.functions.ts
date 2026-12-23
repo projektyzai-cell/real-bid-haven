@@ -43,7 +43,7 @@ export const createMolliePayment = createServerFn({ method: "POST" })
       description = `Promowanie oferty (${plan.label}) — Stay Safe`;
     } else if (data.kind === "passport_renewal") {
       amount = PASSPORT_RENEWAL_PRICE;
-      description = "Odnowienie Paszportu Najemcy — Stay Safe";
+      description = "Odnowienie Paszportu najemcy StaySafe — Stay Safe";
     } else {
       if (!data.targetId) throw new Error("Brak zapytania do opłacenia.");
       const { data: req, error } = await ctx.supabase

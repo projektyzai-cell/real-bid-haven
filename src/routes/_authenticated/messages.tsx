@@ -810,7 +810,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
         .update({ tenant_passport_sent_at: new Date().toISOString() } as never)
         .eq("id", chat.id);
       if (error) throw new Error(error.message);
-      await postSystem("Najemca udostępnił swój Paszport Najemcy. Wynajmujący może teraz zweryfikować dane na jego profilu.");
+      await postSystem("Najemca udostępnił swój Paszport najemcy StaySafe. Wynajmujący może teraz zweryfikować dane na jego profilu.");
     },
     onSuccess: () => {
       toast.success("Paszport został udostępniony wynajmującemu.");
@@ -1052,7 +1052,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                         : m.content === "landlord_signed_awaiting_tenant"
                           ? "✍️ Wynajmujący podpisał umowę i zaproponował daty. Najemca — potwierdź swój podpis w oknie „Umowa podpisana”."
                           : m.content === "payment_delay_alert"
-                            ? "⚠ Wynajmujący zgłosił opóźnienie płatności. Masz 72 h na uregulowanie zaległej płatności — po tym czasie Twój Paszport Najemcy otrzyma adnotację o nieterminowości."
+                            ? "⚠ Wynajmujący zgłosił opóźnienie płatności. Masz 72 h na uregulowanie zaległej płatności — po tym czasie Twój Paszport najemcy StaySafe otrzyma adnotację o nieterminowości."
                             : m.content;
               return (
                 <div key={m.id} className="flex justify-center">
@@ -1099,7 +1099,7 @@ function ChatViewport({ chat, onBack }: { chat: ChatItem; onBack: () => void }) 
                     className="rounded-lg border-gold/50 text-gold hover:bg-gold/10 hover:text-gold"
                   >
                     <IdCard className="mr-1.5 h-4 w-4" />
-                    Wyślij Paszport Najemcy
+                    Wyślij Paszport najemcy StaySafe
                   </Button>
                 ) : (
                   <Link

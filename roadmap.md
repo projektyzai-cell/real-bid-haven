@@ -42,3 +42,6 @@
 - [x] PDF paszportu na jednej stronie A4, ze zdjęciem użytkownika
 
 - [x] Spójne powiadomienia i błędy formularzy — testy oraz komputer i telefon sprawdzone; przypomnienie paszportu przetestowane na datach testowych
+
+- [x] Paszport najemcy StaySafe: nowy wniosek bez PESEL-u i dokumentów, karta i PDF z trzema belkami, punktacja 100 pkt — karta, PDF i formularz sprawdzone w podglądzie
+- [ ] Panel administratora paszportów (wagi, kolejka profili społecznościowych, wnioski o zmianę nazwiska, audyt punktów) — do sprawdzenia na koncie administratora

@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { PassportSection } from "@/components/PassportSection";
 import { deleteMyAccount } from "@/lib/admin-rental.functions";
 
 export const Route = createFileRoute("/_authenticated/ustawienia")({
@@ -89,8 +88,6 @@ function SettingsPage() {
           </Button>
         </form>
       </section>
-
-      {user && <PassportSection userId={user.id} />}
 
       <DeleteAccountSection />
 

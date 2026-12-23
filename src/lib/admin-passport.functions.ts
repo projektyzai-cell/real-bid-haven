@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { loadScoreConfig, recomputePassportScore } from "@/lib/passport-score.server";
+import { normalizeScoreConfig, scoreWeightsTotal, SCORE_TOTAL } from "@/lib/trust-score";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase
@@ -26,161 +28,162 @@ export const listPassportApplications = createServerFn({ method: "GET" })
       .from("profiles")
       .select("id, display_name, passport_application_status, passport_application_submitted_at, passport_generated_at, passport_serial, passport_score, home_city, passport_city, monthly_income_net, employment_type")
       .in("passport_application_status", ["submitted", "approved"])
+      .limit(1000)
       .order("passport_application_submitted_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data ?? [];
   });
 
-export const getPassportApplication = createServerFn({ method: "POST" })
+/** Everything the audit view shows: profile, system history and the point breakdown. */
+export const getPassportAudit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ userId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context as any);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: profile, error } = await supabaseAdmin
-      .from("profiles").select("*").eq("id", data.userId).maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!profile) throw new Error("Profile not found");
-
-    const { data: history } = await supabaseAdmin
-      .from("lease_history_entries").select("*").eq("user_id", data.userId)
-      .order("date_from", { ascending: false });
-
-    const { count: completedRentals } = await supabaseAdmin
-      .from("lease_transactions")
-      .select("*", { count: "exact", head: true })
-      .eq("tenant_id", data.userId)
-      .eq("state", "completed");
-
-    async function sign(paths: string[] | null | undefined) {
-      if (!paths || paths.length === 0) return [];
-      const out: { path: string; url: string }[] = [];
-      for (const p of paths) {
-        if (!p) continue;
-        const { data: s } = await supabaseAdmin.storage
-          .from("passport-docs").createSignedUrl(p, 60 * 60);
-        if (s?.signedUrl) out.push({ path: p, url: s.signedUrl });
-      }
-      return out;
-    }
-
-    const p: any = profile;
+    const config = await loadScoreConfig();
+    const scored = await recomputePassportScore(data.userId, config);
+    if (!scored) throw new Error("Nie znaleziono profilu.");
+    const { data: profile } = await supabaseAdmin.from("profiles")
+      .select("id,display_name,first_name,last_name,linkedin_url,social_facebook_url,instagram_username,instagram_account_created_at,linkedin_review_status,facebook_review_status,instagram_review_status,passport_admin_notes,passport_count")
+      .eq("id", data.userId).maybeSingle();
+    const { data: history } = await supabaseAdmin.from("lease_history_entries")
+      .select("id,city,date_from,date_to,property_kind,references_available")
+      .eq("user_id", data.userId).order("date_from", { ascending: false });
     return {
-      profile: p,
+      profile,
       history: history ?? [],
-      completedRentals: completedRentals ?? 0,
-      docs: {
-        identity: await sign(p.identity_doc_urls ?? (p.identity_doc_url ? [p.identity_doc_url] : [])),
-        contracts: await sign(p.employment_contract_urls ?? (p.employment_contract_url ? [p.employment_contract_url] : [])),
-        bank: await sign(p.bank_statement_urls ?? []),
-      },
+      // JSON round-trip: the view is plain data, typed loosely by the database client.
+      view: JSON.parse(JSON.stringify(scored.view)) as Record<string, any>,
+      result: scored.result,
+      params: config.params,
     };
   });
 
-export const updateAdminVerification = createServerFn({ method: "POST" })
+export const saveAdminNotes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z.object({
-      userId: z.string().uuid(),
-      passport_name_verified: z.boolean().optional(),
-      passport_income_verified: z.boolean().optional(),
-      passport_contract_valid: z.boolean().optional(),
-      passport_social_verified: z.boolean().optional(),
-      passport_facebook_verified: z.boolean().optional(),
-      passport_instagram_verified: z.boolean().optional(),
-      passport_linkedin_verified: z.boolean().optional(),
-      passport_admin_notes: z.string().max(2000).optional(),
-    }).parse(d),
-  )
+  .inputValidator((d) => z.object({ userId: z.string().uuid(), notes: z.string().max(2000) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context as any);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { userId, ...patch } = data;
-    // Mirror aggregate social flag from individual channels for backwards compat.
-    if (
-      patch.passport_facebook_verified !== undefined ||
-      patch.passport_instagram_verified !== undefined ||
-      patch.passport_linkedin_verified !== undefined
-    ) {
-      const { data: cur } = await supabaseAdmin.from("profiles")
-        .select("passport_facebook_verified, passport_instagram_verified, passport_linkedin_verified")
-        .eq("id", userId).maybeSingle();
-      const fb = patch.passport_facebook_verified ?? (cur as any)?.passport_facebook_verified ?? false;
-      const ig = patch.passport_instagram_verified ?? (cur as any)?.passport_instagram_verified ?? false;
-      const li = patch.passport_linkedin_verified ?? (cur as any)?.passport_linkedin_verified ?? false;
-      (patch as any).passport_social_verified = fb || ig || li;
-    }
-    const { error } = await supabaseAdmin.from("profiles").update(patch).eq("id", userId);
+    const { error } = await supabaseAdmin.from("profiles")
+      .update({ passport_admin_notes: data.notes }).eq("id", data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
 
-export const generateTenantPassport = createServerFn({ method: "POST" })
+// -------- Social media verification queue --------
+
+const SOCIAL_COLUMNS = {
+  linkedin: { status: "linkedin_review_status", verified: "passport_linkedin_verified" },
+  instagram: { status: "instagram_review_status", verified: "passport_instagram_verified" },
+  facebook: { status: "facebook_review_status", verified: "passport_facebook_verified" },
+} as const;
+
+export const listSocialQueue = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z.object({
-      userId: z.string().uuid(),
-      score: z.number().min(0).max(100),
-      city: z.string().min(1).max(80),
-    }).parse(d),
-  )
+  .handler(async ({ context }) => {
+    await assertAdmin(context as any);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("profiles")
+      .select("id,display_name,first_name,last_name,passport_serial,linkedin_url,social_facebook_url,instagram_username,instagram_account_created_at,linkedin_review_status,facebook_review_status,instagram_review_status,passport_application_submitted_at")
+      .or("linkedin_review_status.eq.pending,facebook_review_status.eq.pending,instagram_review_status.eq.pending")
+      .order("passport_application_submitted_at", { ascending: true })
+      .limit(200);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const decideSocialProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    userId: z.string().uuid(),
+    channel: z.enum(["linkedin", "instagram", "facebook"]),
+    approve: z.boolean(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context as any);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: cur } = await supabaseAdmin.from("profiles")
+      .select("linkedin_url,social_facebook_url,instagram_username,passport_linkedin_verified,passport_instagram_verified,passport_facebook_verified")
+      .eq("id", data.userId).maybeSingle();
+    if (!cur) throw new Error("Nie znaleziono profilu.");
+    const handle = { linkedin: cur.linkedin_url, instagram: cur.instagram_username, facebook: cur.social_facebook_url }[data.channel];
+    if (!handle?.trim()) throw new Error("Najemca nie podał tego profilu.");
+    const verified = {
+      linkedin: cur.passport_linkedin_verified, instagram: cur.passport_instagram_verified, facebook: cur.passport_facebook_verified,
+      [data.channel]: data.approve,
+    };
+    const columns = SOCIAL_COLUMNS[data.channel];
+    const { error } = await supabaseAdmin.from("profiles").update({
+      [columns.status]: data.approve ? "approved" : "rejected",
+      [columns.verified]: data.approve,
+      passport_social_verified: verified.linkedin || verified.instagram || verified.facebook,
+    } as never).eq("id", data.userId);
+    if (error) throw new Error(error.message);
+    const scored = await recomputePassportScore(data.userId);
+    return { score: scored?.result.total ?? 0 };
+  });
+
+// -------- Name change requests --------
+
+export const listNameChangeRequests = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context as any);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("name_change_requests")
+      .select("id,user_id,requested_first_name,requested_last_name,reason,document_path,status,created_at")
+      .eq("status", "pending").order("created_at", { ascending: true }).limit(200);
+    if (error) throw new Error(error.message);
+    const rows = data ?? [];
+    const ids = [...new Set(rows.map((row) => row.user_id))];
+    const { data: profiles } = ids.length
+      ? await supabaseAdmin.from("profiles").select("id,first_name,last_name,passport_serial").in("id", ids)
+      : { data: [] };
+    return Promise.all(rows.map(async (row) => {
+      const { data: signed } = await supabaseAdmin.storage.from("passport-docs").createSignedUrl(row.document_path, 60 * 60);
+      const current = (profiles ?? []).find((p) => p.id === row.user_id);
+      return {
+        id: row.id,
+        requestedFirstName: row.requested_first_name,
+        requestedLastName: row.requested_last_name,
+        reason: row.reason,
+        createdAt: row.created_at,
+        currentFirstName: current?.first_name ?? null,
+        currentLastName: current?.last_name ?? null,
+        serial: current?.passport_serial ?? null,
+        documentUrl: signed?.signedUrl ?? null,
+      };
+    }));
+  });
+
+export const decideNameChange = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     const ctx = context as any;
     await assertAdmin(ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: cur } = await supabaseAdmin
-      .from("profiles")
-      .select("passport_serial, passport_count, identity_doc_urls, identity_doc_url, employment_contract_urls, employment_contract_url, bank_statement_urls")
-      .eq("id", data.userId).maybeSingle();
-    let serial = (cur as any)?.passport_serial as string | null;
-    const prevCount = Number((cur as any)?.passport_count ?? 0);
-    if (!serial) {
-      const { data: s } = await supabaseAdmin.rpc("gen_passport_serial");
-      serial = (s as unknown as string) ?? null;
+    const { data: request } = await supabaseAdmin.from("name_change_requests")
+      .select("id,user_id,requested_first_name,requested_last_name,status,document_path").eq("id", data.id).maybeSingle();
+    if (!request || request.status !== "pending") throw new Error("Wniosek został już rozpatrzony.");
+    if (data.approve) {
+      const { error: nameError } = await supabaseAdmin.from("profiles").update({
+        first_name: request.requested_first_name,
+        last_name: request.requested_last_name,
+      }).eq("id", request.user_id);
+      if (nameError) throw new Error(nameError.message);
     }
-    const now = new Date();
-    // Passport validity: 90 days from issuance.
-    const expires = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
-    const { error } = await supabaseAdmin.from("profiles").update({
-      passport_application_status: "approved",
-      passport_serial: serial,
-      passport_score: data.score,
-      passport_city: data.city,
-      passport_issued_at: now.toISOString(),
-      passport_expires_at: expires.toISOString(),
-      passport_generated_at: now.toISOString(),
-      passport_generated_by: ctx.userId,
-      passport_count: prevCount + 1,
-      passport_renewal_requested: false,
-      // Post-generation: wipe URL columns so renewal requires re-uploading fresh docs.
-      identity_doc_urls: [],
-      identity_doc_url: null,
-      employment_contract_urls: [],
-      employment_contract_url: null,
-      bank_statement_urls: [],
-    }).eq("id", data.userId);
+    const { error } = await supabaseAdmin.from("name_change_requests").update({
+      status: data.approve ? "approved" : "rejected",
+      decided_by: ctx.userId,
+      decided_at: new Date().toISOString(),
+    }).eq("id", data.id);
     if (error) throw new Error(error.message);
-
-    // Best-effort delete of uploaded source documents from storage.
-    try {
-      const p: any = cur ?? {};
-      const paths: string[] = [
-        ...(Array.isArray(p.identity_doc_urls) ? p.identity_doc_urls : []),
-        ...(p.identity_doc_url ? [p.identity_doc_url] : []),
-        ...(Array.isArray(p.employment_contract_urls) ? p.employment_contract_urls : []),
-        ...(p.employment_contract_url ? [p.employment_contract_url] : []),
-        ...(Array.isArray(p.bank_statement_urls) ? p.bank_statement_urls : []),
-      ].filter(Boolean);
-      if (paths.length > 0) {
-        await supabaseAdmin.storage.from("passport-docs").remove(paths);
-      }
-    } catch (e) {
-      console.warn("passport-docs cleanup failed", e);
-    }
-
-    return { serial, issued_at: now.toISOString(), expires_at: expires.toISOString() };
+    // The supporting document is needed only for the decision.
+    await supabaseAdmin.storage.from("passport-docs").remove([request.document_path]);
+    return { ok: true };
   });
 
 export const passportStatsRows = createServerFn({ method: "GET" })
@@ -197,75 +200,52 @@ export const passportStatsRows = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
-// -------- Trust score weights (admin-managed silnik) --------
+// -------- Scoring weights (100-point model) --------
 
-export const getTrustScoreWeights = createServerFn({ method: "GET" })
+export const getScoreConfig = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context as any);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
-      .from("trust_score_weights" as any)
-      .select("*").eq("singleton", true).maybeSingle();
-    if (error) throw new Error(error.message);
-    return data ?? null;
+    return loadScoreConfig();
   });
 
-const weightsSchema = z.object({
-  identity: z.number(),
-  income_low: z.number(),
-  income_mid: z.number(),
-  income_high: z.number(),
-  deposit: z.number(),
-  guarantor: z.number(),
-  occasional_lease: z.number(),
-  tenant_insurance: z.number(),
-  student: z.number(),
-  facebook: z.number(),
-  instagram: z.number(),
-  linkedin: z.number(),
-  external_history_first: z.number(),
-  external_history_next: z.number(),
-  external_history_reference: z.number(),
-  external_history_scan: z.number(),
-  staysafe_first_rental: z.number(),
-  staysafe_second_rental: z.number(),
-  finance_cap: z.number(),
-  social_cap: z.number(),
-  history_cap: z.number(),
-  staysafe_cap: z.number(),
-  global_cap: z.number(),
-  cap_no_staysafe: z.number(),
-}).partial();
+const weightValue = z.number().min(0).max(100);
 
-export const updateTrustScoreWeights = createServerFn({ method: "POST" })
+export const updateScoreConfig = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => weightsSchema.parse(d))
+  .inputValidator((d) => z.object({
+    items: z.record(z.string(), weightValue),
+    params: z.object({
+      ratingThreshold: z.number().min(1).max(10),
+      minAvgLeaseDays: z.number().min(0).max(3650),
+      externalSinglePoints: weightValue,
+      firstLeasePoints: weightValue,
+    }),
+  }).parse(d))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context as any);
+    const config = normalizeScoreConfig(data);
+    if (scoreWeightsTotal(config.weights) !== SCORE_TOTAL) throw new Error("Suma wag musi wynosić dokładnie 100 pkt.");
+    if (config.params.externalSinglePoints > config.weights["B1-05"]) {
+      throw new Error("Punkty za jeden najem poza portalem nie mogą przekraczać wagi B1-05.");
+    }
+    if (config.params.firstLeasePoints > config.weights["B1-01"]) {
+      throw new Error("Punkty za pierwszą umowę nie mogą przekraczać wagi B1-01.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const patch = { ...data, updated_at: new Date().toISOString(), updated_by: (context as any).userId };
-    const { error } = await supabaseAdmin
-      .from("trust_score_weights" as any)
-      .update(patch).eq("singleton", true);
+    const { error } = await supabaseAdmin.from("trust_score_weights").update({
+      passport_weights: { items: config.weights, params: config.params },
+      updated_at: new Date().toISOString(),
+      updated_by: (context as any).userId,
+    }).eq("singleton", true);
     if (error) throw new Error(error.message);
-    return { ok: true };
-  });
 
-/**
- * Admin unlocks (or re-locks) the anonymized identity section of a tenant profile,
- * so the user can edit name / date of birth / PESEL / document data once.
- */
-export const setIdentityChangeAllowed = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ userId: z.string().uuid(), allowed: z.boolean() }).parse(d))
-  .handler(async ({ data, context }) => {
-    await assertSuperAdmin(context as any);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("profiles")
-      .update({ identity_change_allowed: data.allowed } as any)
-      .eq("id", data.userId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
+    // Issued passports follow the new weights straight away.
+    const { data: issued } = await supabaseAdmin.from("profiles")
+      .select("id").eq("passport_application_status", "approved").not("passport_serial", "is", null).limit(1000);
+    const ids = (issued ?? []).map((row) => row.id);
+    for (let i = 0; i < ids.length; i += 10) {
+      await Promise.all(ids.slice(i, i + 10).map((id) => recomputePassportScore(id, config)));
+    }
+    return { recalculated: ids.length };
   });

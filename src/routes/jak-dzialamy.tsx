@@ -9,7 +9,7 @@ export const Route = createFileRoute("/jak-dzialamy")({
   head: () => ({
     meta: [
       { title: "Jak działamy — Stay Safe" },
-      { name: "description", content: "Stay Safe to bezpieczny ekosystem najmu: weryfikacja RODO, Paszport Najemcy, dopasowanie zamiast spamu i pełna obsługa 360°." },
+      { name: "description", content: "Stay Safe to bezpieczny ekosystem najmu: weryfikacja RODO, Paszport najemcy StaySafe, dopasowanie zamiast spamu i pełna obsługa 360°." },
       { property: "og:title", content: "Jak działamy — Stay Safe" },
       { property: "og:description", content: "6 kroków bezpiecznego najmu — od rejestracji po podpisanie umowy." },
     ],

@@ -2,7 +2,11 @@ import React from "react";
 import { Document, Page, View, Text, Image, Svg, Path, Circle, Rect, StyleSheet, Font, pdf, Link } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import { PDFDocument } from "pdf-lib";
-import { passportName, passportTier, passportTrustLabel, passportAspects, passportDeclarations, passportBioExcerpt, PASSPORT_PDF_BIO_LIMITS, type PassportData } from "@/lib/passport-presentation";
+import {
+  passportName, passportTier, passportTrustLabel, passportBioExcerpt, passportLocations, passportHistoryMetrics,
+  passportSocialChips, passportDeclarationTags, passportExternalLabel,
+  PASSPORT_PDF_BIO_LIMITS, PASSPORT_EXTERNAL_NOTE, PASSPORT_DISCLAIMER, type PassportData,
+} from "@/lib/passport-presentation";
 
 const INK = "#1E293B";
 const SURFACE = "#FAF8F5";
@@ -24,10 +28,13 @@ const styles = StyleSheet.create({
   verified: { color: ACCENT, fontSize: 8, fontWeight: 700 },
   gauge: { width: 150, alignItems: "center", borderWidth: 1, borderColor: BORDER, borderRadius: 12, padding: 8, backgroundColor: SURFACE },
   score: { fontSize: 24, lineHeight: 1.2, fontWeight: 700, marginTop: 2 },
-  stats: { flexDirection: "row", gap: 8, marginBottom: 14 },
-  stat: { flexGrow: 1, flexBasis: 0, padding: 9, borderWidth: 1, borderColor: BORDER, borderRadius: 10, backgroundColor: SURFACE, gap: 4 },
+  stats: { flexDirection: "row", gap: 8, marginBottom: 8 },
+  beam: { borderWidth: 1, borderRadius: 10, padding: 10, marginBottom: 10 },
+  beamHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
+  beamBadge: { fontSize: 7, fontWeight: 700, color: MUTED, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: BORDER, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
+  stat: { flexGrow: 1, flexBasis: 0, padding: 8, borderWidth: 1, borderColor: BORDER, borderRadius: 8, backgroundColor: "#FFFFFF", gap: 3 },
   statTitle: { color: MUTED, fontSize: 7, lineHeight: 1.4, fontWeight: 700 },
-  title: { color: INK, fontSize: 9, lineHeight: 1.4, fontWeight: 700, marginBottom: 6 },
+  title: { color: INK, fontSize: 9, lineHeight: 1.4, fontWeight: 700 },
   section: { marginBottom: 14 },
   body: { color: "#334155", fontSize: 9, lineHeight: 1.45 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
@@ -73,26 +80,19 @@ function Qr({ url }: { url: string }) {
 }
 
 export function PassportPdf({ data, avatar, bioLimit }: { data: PassportData; avatar: string | null; bioLimit: number }) {
-  const internal = data.internalLeaseCount ?? 0;
-  const external = data.leaseCount ?? 0;
   const bio = passportBioExcerpt(data.bio, bioLimit);
-  const declarations = passportDeclarations(data);
+  const socials = passportSocialChips(data);
+  const declarations = passportDeclarationTags(data);
   const url = `https://staysafe.pl/p/${data.serial}`;
   const name = passportName(data);
   // Unbreakable long surnames shrink instead of running into the score panel.
   const longestWord = Math.max(...name.split(/[\s-]+/).map((word) => word.length), 1);
   const nameSize = Math.max(11, Math.min(18, Math.floor(250 / (longestWord * 0.62))));
-  const stats: [string, string, string, boolean][] = [
-    ["Lokalizacja domyślna", data.city ?? "—", "", false],
-    ["Status paszportu", "Zweryfikowany", "", true],
-    ["Najmy przez StaySafe", `${internal} ${internal === 1 ? "udany najem" : "udane najmy"}`, "Zweryfikowane w systemie", false],
-    ["Najmy zewnętrzne", `${external} zadeklarowane`, "Deklaracja najemcy, bez weryfikacji StaySafe", false],
-  ];
-  return <Document title={`Paszport Najemcy ${data.serial}`} author="StaySafe" language="pl">
+  return <Document title={`Paszport najemcy StaySafe ${data.serial}`} author="StaySafe" language="pl">
     <Page size="A4" orientation="portrait" style={styles.page}>
       <View style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><Shield size={34} /><View>
-          <Text style={styles.brand}>STAYSAFE.PL · PASZPORT NAJEMCY</Text><Text style={styles.serial}>{data.serial}</Text>
+          <Text style={styles.brand}>STAYSAFE.PL • PASZPORT NAJEMCY STAYSAFE</Text><Text style={styles.serial}>{data.serial}</Text>
         </View></View>
         <View style={{ alignItems: "flex-end" }}><Text style={styles.muted}>Ważny do</Text><Text style={{ color: ACCENT, fontWeight: 700 }}>{data.expiresAt ? new Date(data.expiresAt).toLocaleDateString("pl-PL") : "—"}</Text></View>
       </View>
@@ -102,35 +102,45 @@ export function PassportPdf({ data, avatar, bioLimit }: { data: PassportData; av
           <Text style={{ ...styles.name, fontSize: nameSize }}>{name}</Text>
           <Text style={styles.badge}>{passportTier(data.score)}</Text>
           <Text style={styles.verified}>✓ Profil zweryfikowany</Text>
+          <Text style={styles.muted}>Lokalizacje: {passportLocations(data)}</Text>
         </View>
         <ScoreGauge score={data.score} />
       </View>
-      <View style={styles.stats}>
-        {stats.map(([title, value, note, accent]) => <View key={title} style={styles.stat}>
-          <Text style={styles.statTitle}>{title}</Text>
-          <Text style={{ fontWeight: 700, lineHeight: 1.3, ...(accent ? { color: ACCENT } : {}) }}>{value}</Text>
-          {note ? <Text style={{ ...styles.muted, fontSize: 7 }}>{note}</Text> : null}
-        </View>)}
-      </View>
-      {bio ? <View style={styles.section}>
-        <Text style={styles.title}>O mnie</Text><Text style={styles.body}>{bio}</Text>
-      </View> : null}
-      <View style={styles.section}>
-        <Text style={styles.title}>Zweryfikowane aspekty</Text>
-        <View style={styles.chips}>
-          {passportAspects(data).map((aspect) => <View key={aspect.label} style={styles.chip}>
-            <Text style={styles.verified}>✓</Text><Text style={{ fontSize: 8, fontWeight: 700 }}>{aspect.label}</Text>
+      <View style={{ ...styles.beam, borderColor: "#A7F3D0", backgroundColor: "#ECFDF5" }}>
+        <View style={styles.beamHead}><Text style={styles.title}>Belka 1 — Historia w StaySafe</Text><Text style={styles.beamBadge}>Potwierdzone systemowo</Text></View>
+        <View style={styles.stats}>
+          {passportHistoryMetrics(data).map((metric) => <View key={metric.label} style={styles.stat}>
+            <Text style={styles.statTitle}>{metric.label}</Text>
+            <Text style={{ fontWeight: 700, lineHeight: 1.3, ...(metric.clean ? { color: "#059669", fontSize: 11 } : {}) }}>{metric.value}</Text>
+            {metric.note ? <Text style={{ ...styles.muted, fontSize: 7 }}>{metric.note}</Text> : null}
           </View>)}
         </View>
+        <Text style={styles.body}>Zadeklarowane najmy poza portalem: <Text style={{ fontWeight: 700 }}>{passportExternalLabel(data.externalLeases)}</Text></Text>
+        {data.externalWithReferences > 0 ? <Text style={{ ...styles.muted, marginTop: 2 }}>{PASSPORT_EXTERNAL_NOTE}</Text> : null}
       </View>
-      {declarations.length > 0 ? <View style={styles.section}>
-        <Text style={styles.title}>Zgody, ubezpieczenia i warunki najmu</Text>
-        {declarations.map((text) => <View key={text} style={styles.declaration}><Text style={styles.verified}>✓</Text><Text style={{ ...styles.body, flexBasis: 0, flexGrow: 1 }}>{text}</Text></View>)}
+      <View style={{ ...styles.beam, borderColor: "#D1E7DD", backgroundColor: "#F4FAF7" }}>
+        <View style={styles.beamHead}><Text style={styles.title}>Belka 2 — Sprawdzone profile społecznościowe</Text><Text style={styles.beamBadge}>Weryfikacja ręczna</Text></View>
+        {socials.length > 0 ? <View style={styles.chips}>
+          {socials.map((chip) => <View key={chip} style={styles.chip}>
+            <Text style={styles.verified}>✓</Text><Text style={{ fontSize: 8, fontWeight: 700 }}>{chip}</Text>
+          </View>)}
+        </View> : <Text style={styles.muted}>Brak sprawdzonych profili.</Text>}
+      </View>
+      <View style={{ ...styles.beam, borderColor: BORDER, backgroundColor: SURFACE }}>
+        <View style={styles.beamHead}><Text style={styles.title}>Belka 3 — Deklaracje i warunki najmu</Text><Text style={styles.beamBadge}>Deklaracja najemcy</Text></View>
+        {declarations.length > 0 ? <View style={styles.chips}>
+          {declarations.map((tag) => <View key={tag} style={{ ...styles.chip, borderColor: BORDER, backgroundColor: "#FFFFFF" }}>
+            <Text style={{ fontSize: 8 }}>{tag}</Text>
+          </View>)}
+        </View> : <Text style={styles.muted}>Brak deklaracji.</Text>}
+      </View>
+      {bio ? <View style={styles.section}>
+        <Text style={{ ...styles.title, marginBottom: 4 }}>O mnie</Text><Text style={styles.body}>{bio}</Text>
       </View> : null}
       <View style={styles.footer} fixed>
         <View style={{ flexBasis: 0, flexGrow: 1, gap: 4, paddingRight: 16 }}>
-          <Text style={styles.muted}>„Bezpieczeństwo droższe od pieniędzy"</Text>
-          <Text style={{ ...styles.muted, fontSize: 7 }}>Najmy zewnętrzne to deklaracja najemcy; referencje i umowy udostępnia na żądanie wynajmującego.</Text>
+          <Text style={styles.muted}>„Bezpieczeństwo droższe od pieniędzy”</Text>
+          <Text style={{ ...styles.muted, fontSize: 7 }}>{PASSPORT_DISCLAIMER}</Text>
         </View>
         <View style={{ alignItems: "flex-end", gap: 4 }}><Text style={{ ...styles.brand, fontSize: 7, letterSpacing: 1 }}>Zweryfikuj autentyczność</Text><Link src={url}><Qr url={url} /></Link></View>
       </View>

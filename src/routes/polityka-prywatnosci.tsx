@@ -44,7 +44,7 @@ const CONTENT: Record<Lang, {
       { title: "2. System Auto-Matching (automatyczne dopasowywanie ofert)", body: (<ul className="list-disc space-y-1 pl-6">
         <li><strong>Cel przetwarzania:</strong> kojarzenie profili Najemców z ofertami Wynajmujących w celu optymalizacji procesu poszukiwania nieruchomości i lokatorów.</li>
         <li><strong>Podstawa prawna:</strong> niezbędność do wykonania umowy o świadczenie usług drogą elektroniczną (Art. 6 ust. 1 lit. b RODO).</li>
-        <li><strong>Profilowanie i zautomatyzowane decyzje:</strong> StaySafe analizuje preferencje Użytkowników (np. budżet, lokalizacja, wymagania dotyczące zwierząt, posiadanie Paszportu Najemcy) za pomocą algorytmów w celu rekomendowania najlepszych dopasowań.</li>
+        <li><strong>Profilowanie i zautomatyzowane decyzje:</strong> StaySafe analizuje preferencje Użytkowników (np. budżet, lokalizacja, wymagania dotyczące zwierząt, posiadanie Paszportu najemcy StaySafe) za pomocą algorytmów w celu rekomendowania najlepszych dopasowań.</li>
         <li><strong>Ważna informacja:</strong> proces ten nie stanowi wyłącznie zautomatyzowanego podejmowania decyzji, które wywołuje wobec Użytkownika skutki prawne lub w podobny sposób istotnie na niego wpływa (w rozumieniu Art. 22 RODO). System auto-matchingu pełni wyłącznie funkcję doradczą i prezentuje rekomendacje, natomiast ostateczna decyzja o nawiązaniu kontaktu lub zawarciu umowy zawsze zależy wyłącznie od woli człowieka (Użytkownika).</li>
       </ul>) },
       { title: "3. Bezpośredni kontakt stron transakcji", body: (<ul className="list-disc space-y-1 pl-6">
@@ -53,7 +53,7 @@ const CONTENT: Record<Lang, {
         <li><strong>Podział odpowiedzialności prawnej:</strong> w momencie, gdy obie strony (Najemca i Wynajmujący) wyrażą wolę bezpośredniego kontaktu, StaySafe udostępnia im wzajemnie dane kontaktowe (numer telefonu oraz adres e-mail). Z tą chwilą każda ze stron transakcji staje się niezależnym Administratorem Danych Osobowych drugiej strony i jest zobowiązana do ich przetwarzania wyłącznie w celu negocjacji, zawarcia i realizacji umowy najmu, zgodnie z przepisami RODO. StaySafe nie ponosi odpowiedzialności za dalsze przetwarzanie danych przez te osoby trzecie poza infrastrukturą portalu.</li>
       </ul>) },
       { title: "4. Dwustronny system ocen (opinie o stronach i nieruchomościach)", body: (<ul className="list-disc space-y-1 pl-6">
-        <li><strong>Cel przetwarzania:</strong> prowadzenie rzetelnego, dwustronnego systemu opinii i ocen po zakończeniu umowy najmu, służącego weryfikacji wiarygodności użytkowników, zasilaniu „Paszportu Najemcy" oraz podnoszeniu bezpieczeństwa obrotu nieruchomościami.</li>
+        <li><strong>Cel przetwarzania:</strong> prowadzenie rzetelnego, dwustronnego systemu opinii i ocen po zakończeniu umowy najmu, służącego weryfikacji wiarygodności użytkowników, zasilaniu „Paszportu najemcy StaySafe" oraz podnoszeniu bezpieczeństwa obrotu nieruchomościami.</li>
         <li><strong>Podstawa prawna:</strong> prawnie uzasadniony interes Administratora oraz Użytkowników portalu (Art. 6 ust. 1 lit. f RODO) polegający na ochronie przed nieuczciwymi praktykami i zapewnieniu bezpieczeństwa transakcji.</li>
         <li><strong>Zasada „Ślepej Próby" (Double-Blind):</strong> w celu zapewnienia maksymalnej rzetelności i ochrony przed odwetowymi, nieprawdziwymi ocenami, opinie cząstkowe (aspekty techniczne, komunikacja, terminowość itp.) oraz opisowe pozostają całkowicie ukryte przed drugą stroną do czasu, aż obie strony prześlą swoje recenzje, lub do upływu 14 dni od momentu zakończenia umowy najmu.</li>
         <li><strong>Prawo do sprzeciwu i moderacja:</strong> każdy Użytkownik ma prawo do wniesienia sprzeciwu wobec wystawionej mu oceny lub żądania jej weryfikacji. StaySafe udostępnia panel moderacji, za pośrednictwem którego Administrator – po przeprowadzeniu postępowania wyjaśniającego ze stronami i analizie dowodów – ma prawo trwale usunąć nieprawdziwą lub naruszającą regulamin opinię. Usunięcie opinii skutkuje natychmiastowym automatycznym przeliczeniem średniej ocen profilu lub nieruchomości.</li>
@@ -75,7 +75,7 @@ const CONTENT: Record<Lang, {
         <p>Dane osobowe Użytkowników będą przechowywane przez okres aktywności konta w portalu StaySafe.</p>
         <ul className="list-disc space-y-1 pl-6">
           <li>Dane dotyczące zapytań o usługi Concierge przechowywane są przez okres niezbędny do przekazania leadu i potwierdzenia realizacji usługi przez Partnera (nie dłużej niż 12 miesięcy od zgłoszenia zainteresowania).</li>
-          <li>Dane związane z umowami najmu oraz wzajemnymi ocenami (w tym w Paszporcie Najemcy) są przetwarzane przez okres niezbędny do dochodzenia ewentualnych roszczeń prawnych lub do momentu wniesienia uzasadnionego sprzeciwu/usunięcia konta przez Użytkownika.</li>
+          <li>Dane związane z umowami najmu oraz wzajemnymi ocenami (w tym w Paszporcie najemcy StaySafe) są przetwarzane przez okres niezbędny do dochodzenia ewentualnych roszczeń prawnych lub do momentu wniesienia uzasadnionego sprzeciwu/usunięcia konta przez Użytkownika.</li>
         </ul>
       </>) },
     ],

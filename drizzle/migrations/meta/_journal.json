@@ -50,6 +50,20 @@
       "when": 1797584776608,
       "tag": "0006_allow_guests_active_rental_listings",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798018191795,
+      "tag": "0007_passport_declarative_model",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798018755181,
+      "tag": "0008_passport_view_revealed_ratings",
+      "breakpoints": true
     }
   ]
 }

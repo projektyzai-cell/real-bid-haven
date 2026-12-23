@@ -894,6 +894,57 @@ export type Database = {
           },
         ]
       }
+      name_change_requests: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          document_path: string
+          id: string
+          reason: string | null
+          requested_first_name: string
+          requested_last_name: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          document_path: string
+          id?: string
+          reason?: string | null
+          requested_first_name: string
+          requested_last_name: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          document_path?: string
+          id?: string
+          reason?: string | null
+          requested_first_name?: string
+          requested_last_name?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "name_change_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -967,6 +1018,7 @@ export type Database = {
           employment_contract_url: string | null
           employment_contract_urls: string[] | null
           employment_type: string | null
+          facebook_review_status: string | null
           facebook_verified_self: boolean | null
           first_name: string | null
           has_completed_internal_staysafe_lease: boolean
@@ -974,6 +1026,7 @@ export type Database = {
           has_pesel: boolean
           has_tenant_insurance: boolean
           home_city: string | null
+          household: string | null
           id: string
           identity_change_allowed: boolean
           identity_combo_hash: string | null
@@ -981,12 +1034,15 @@ export type Database = {
           identity_doc_urls: string[] | null
           identity_source: string | null
           identity_verification_status: string | null
+          income_source: string | null
           income_verification_status: string | null
           instagram_account_created_at: string | null
+          instagram_review_status: string | null
           instagram_username: string | null
           instagram_verified_self: boolean | null
           is_student: boolean | null
           last_name: string | null
+          linkedin_review_status: string | null
           linkedin_url: string | null
           linkedin_verified_self: boolean | null
           monthly_income_net: number | null
@@ -1015,8 +1071,11 @@ export type Database = {
           personal_bio_original: string | null
           personal_bio_pl: string | null
           pesel_hash: string | null
+          pets_details: string | null
+          pets_kind: string | null
           preferred_language: string
           serial_num: number | null
+          smoking: string | null
           social_facebook_url: string | null
           staysafe_completed_rentals_count: number | null
           student_status: string | null
@@ -1030,6 +1089,7 @@ export type Database = {
           verified_past_contract: boolean
           welcome_message_sent_at: string | null
           willing_tenant_insurance: boolean
+          work_mode: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1052,6 +1112,7 @@ export type Database = {
           employment_contract_url?: string | null
           employment_contract_urls?: string[] | null
           employment_type?: string | null
+          facebook_review_status?: string | null
           facebook_verified_self?: boolean | null
           first_name?: string | null
           has_completed_internal_staysafe_lease?: boolean
@@ -1059,6 +1120,7 @@ export type Database = {
           has_pesel?: boolean
           has_tenant_insurance?: boolean
           home_city?: string | null
+          household?: string | null
           id: string
           identity_change_allowed?: boolean
           identity_combo_hash?: string | null
@@ -1066,12 +1128,15 @@ export type Database = {
           identity_doc_urls?: string[] | null
           identity_source?: string | null
           identity_verification_status?: string | null
+          income_source?: string | null
           income_verification_status?: string | null
           instagram_account_created_at?: string | null
+          instagram_review_status?: string | null
           instagram_username?: string | null
           instagram_verified_self?: boolean | null
           is_student?: boolean | null
           last_name?: string | null
+          linkedin_review_status?: string | null
           linkedin_url?: string | null
           linkedin_verified_self?: boolean | null
           monthly_income_net?: number | null
@@ -1100,8 +1165,11 @@ export type Database = {
           personal_bio_original?: string | null
           personal_bio_pl?: string | null
           pesel_hash?: string | null
+          pets_details?: string | null
+          pets_kind?: string | null
           preferred_language?: string
           serial_num?: number | null
+          smoking?: string | null
           social_facebook_url?: string | null
           staysafe_completed_rentals_count?: number | null
           student_status?: string | null
@@ -1115,6 +1183,7 @@ export type Database = {
           verified_past_contract?: boolean
           welcome_message_sent_at?: string | null
           willing_tenant_insurance?: boolean
+          work_mode?: string | null
         }
         Update: {
           accepts_notarial_lease?: boolean
@@ -1136,6 +1205,7 @@ export type Database = {
           employment_contract_url?: string | null
           employment_contract_urls?: string[] | null
           employment_type?: string | null
+          facebook_review_status?: string | null
           facebook_verified_self?: boolean | null
           first_name?: string | null
           has_completed_internal_staysafe_lease?: boolean
@@ -1143,6 +1213,7 @@ export type Database = {
           has_pesel?: boolean
           has_tenant_insurance?: boolean
           home_city?: string | null
+          household?: string | null
           id?: string
           identity_change_allowed?: boolean
           identity_combo_hash?: string | null
@@ -1150,12 +1221,15 @@ export type Database = {
           identity_doc_urls?: string[] | null
           identity_source?: string | null
           identity_verification_status?: string | null
+          income_source?: string | null
           income_verification_status?: string | null
           instagram_account_created_at?: string | null
+          instagram_review_status?: string | null
           instagram_username?: string | null
           instagram_verified_self?: boolean | null
           is_student?: boolean | null
           last_name?: string | null
+          linkedin_review_status?: string | null
           linkedin_url?: string | null
           linkedin_verified_self?: boolean | null
           monthly_income_net?: number | null
@@ -1184,8 +1258,11 @@ export type Database = {
           personal_bio_original?: string | null
           personal_bio_pl?: string | null
           pesel_hash?: string | null
+          pets_details?: string | null
+          pets_kind?: string | null
           preferred_language?: string
           serial_num?: number | null
+          smoking?: string | null
           social_facebook_url?: string | null
           staysafe_completed_rentals_count?: number | null
           student_status?: string | null
@@ -1199,6 +1276,7 @@ export type Database = {
           verified_past_contract?: boolean
           welcome_message_sent_at?: string | null
           willing_tenant_insurance?: boolean
+          work_mode?: string | null
         }
         Relationships: []
       }
@@ -2365,6 +2443,7 @@ export type Database = {
           instagram: number
           linkedin: number
           occasional_lease: number
+          passport_weights: Json | null
           singleton: boolean
           social_cap: number
           staysafe_cap: number
@@ -2396,6 +2475,7 @@ export type Database = {
           instagram?: number
           linkedin?: number
           occasional_lease?: number
+          passport_weights?: Json | null
           singleton?: boolean
           social_cap?: number
           staysafe_cap?: number
@@ -2426,6 +2506,7 @@ export type Database = {
           instagram?: number
           linkedin?: number
           occasional_lease?: number
+          passport_weights?: Json | null
           singleton?: boolean
           social_cap?: number
           staysafe_cap?: number
@@ -2588,6 +2669,8 @@ export type Database = {
       extend_rental_listing: { Args: { _id: string }; Returns: string }
       finalize_lease: { Args: { _transaction_id: string }; Returns: string }
       gen_passport_serial: { Args: Record<PropertyKey, never>; Returns: string }
+      get_my_passport_view: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_passport_view_by_serial: { Args: { _serial: string }; Returns: Json }
       get_shared_passport: {
         Args: { _transaction_id: string }
         Returns: {
@@ -2637,6 +2720,10 @@ export type Database = {
           social_facebook_url: string
           willing_tenant_insurance: boolean
         }[]
+      }
+      get_shared_passport_view: {
+        Args: { _chat_id?: string; _transaction_id?: string }
+        Returns: Json
       }
       get_user_stars: { Args: { _user_id: string }; Returns: number }
       has_role: {
@@ -2694,6 +2781,7 @@ export type Database = {
           verified_past_contract: boolean
         }[]
       }
+      passport_view: { Args: { _user_id: string }; Returns: Json }
       post_chat_system_message: {
         Args: { _chat_id: string; _content: string }
         Returns: undefined

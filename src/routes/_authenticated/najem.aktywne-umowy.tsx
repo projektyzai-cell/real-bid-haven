@@ -6,6 +6,7 @@ import { FileSignature, Loader2, MessageCircle, MapPin, AlertTriangle, Trash2, S
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { usePassportRefresh } from "@/hooks/use-passport-refresh";
 import { formatPLN } from "@/lib/format";
 import { ReviewDialog } from "@/components/ReviewDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -58,6 +59,7 @@ function AktywneUmowyPage({
   const isArchive = mode === "archive";
   const { user } = useAuth();
   const qc = useQueryClient();
+  const refreshPassport = usePassportRefresh();
   const [rating, setRating] = useState<
     | { role: "landlord"; contractId: string; tenantId: string; listingId: string | null }
     | { role: "tenant"; contractId: string; landlordId: string; listingId: string | null }
@@ -149,6 +151,7 @@ function AktywneUmowyPage({
         const { error } = await supabase.rpc("report_payment_delay" as never, { _transaction_id: id } as never);
         if (error) throw new Error(error.message);
         toast.success("Zgłoszono opóźnienie płatności");
+        refreshPassport(id);
         qc.invalidateQueries({ queryKey: ["active-leases"] });
       },
     });
@@ -163,6 +166,7 @@ function AktywneUmowyPage({
         const { error } = await supabase.rpc("cancel_payment_delay" as never, { _transaction_id: id } as never);
         if (error) throw new Error(error.message);
         toast.success("Alert cofnięty");
+        refreshPassport(id);
         qc.invalidateQueries({ queryKey: ["active-leases"] });
       },
     });

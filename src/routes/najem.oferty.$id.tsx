@@ -368,7 +368,7 @@ function ListingDetailsPanel({ r }: { r: Record<string, unknown> & { kind: strin
   if (on(r.notarial_required)) requirements.push("Wymagana umowa najmu okazjonalnego");
   if (on(r.requires_insurance)) requirements.push("Wymagane ubezpieczenie OC najemcy (na koszt najemcy)");
   if (on(r.accepts_students)) requirements.push("Akceptuje studentów");
-  if (on(r.requires_passport)) requirements.push("Wymagany aktualny Paszport Najemcy StaySafe");
+  if (on(r.requires_passport)) requirements.push("Wymagany aktualny Paszport najemcy StaySafe");
   if (on(r.pets_caged_allowed)) requirements.push("Akceptuje zwierzęta klatkowe");
   if (on(r.pets_other_allowed)) requirements.push("Akceptuje psy / koty / inne zwierzęta");
   if (on(r.allows_modifications)) requirements.push("Drobne modyfikacje po uzgodnieniu");

@@ -102,13 +102,13 @@ function PassportCard() {
     { title: "Profil społecznościowy", text: "LinkedIn / Kontakt" },
   ];
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-lg" role="region" aria-label="Przykładowy Paszport Najemcy">
+    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-lg" role="region" aria-label="Przykładowy Paszport najemcy StaySafe">
       <div className="border-b border-border bg-surface px-5 py-2 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Przykładowy paszport · dane demonstracyjne</div>
       <div className="flex items-start justify-between gap-3 bg-linear-to-b from-emerald-tint to-card px-5 pb-3 pt-5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
             <div className="text-sm font-bold text-foreground">StaySafe</div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-foreground">Paszport Najemcy</div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-foreground">Paszport najemcy StaySafe</div>
             <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Cyfrowy dokument zaufania</div>
           </div>
         </div>
@@ -295,10 +295,7 @@ function QuickVerify() {
                   )}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-                  <VBadge ok={result.data.verified_identity} label={t("home.vIdentity")} />
-                  <VBadge ok={result.data.verified_linkedin} label={t("home.vLinkedin")} />
-                  <VBadge ok={result.data.verified_income} label={t("home.vIncome")} />
-                  <VBadge ok={result.data.verified_past_contract} label={t("home.vPast")} />
+                  <VBadge ok={result.data.verified_linkedin} label={t("home.vSocial")} />
                 </div>
               </div>
               <div className="text-right">
@@ -493,7 +490,7 @@ function SeoSection() {
             aby proponować wyłącznie trafne oferty wynajmu mieszkania, domu lub pokoju.
           </p>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Każdy Najemca może wyrobić Paszport Najemcy — dokument z Trust Score potwierdzający
+            Każdy Najemca może wyrobić Paszport najemcy StaySafe — dokument z Trust Score potwierdzający
             tożsamość, stabilność finansową i historię najmu. Dzięki temu Wynajmujący wynajmuje
             świadomie, a Najemca szybciej zdobywa zaufanie i wymarzone mieszkanie.
           </p>

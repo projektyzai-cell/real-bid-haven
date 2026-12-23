@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { usePassportRefresh } from "@/hooks/use-passport-refresh";
 import { toast } from "@/lib/notify";
 
 /**
@@ -55,6 +56,8 @@ export function QuickSignContractDialog({
   const iAlreadySigned = !!(txn && ((isTenant && txn.tenant_finalized_at) || (isLandlord && txn.landlord_finalized_at)));
   const datesLocked = otherSignedFirst && !!txn?.contract_start_date && !!txn?.contract_end_date;
 
+  const refreshPassport = usePassportRefresh();
+
   async function submit() {
     if (!start || !end) { toast.error("Podaj obie daty (dd-mm-rrrr)"); return; }
     if (new Date(end) <= new Date(start)) { toast.error("Data zakończenia musi być późniejsza niż data rozpoczęcia"); return; }
@@ -64,6 +67,7 @@ export function QuickSignContractDialog({
     } as never);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    if (res === "completed") refreshPassport(transactionId);
     if (res === "completed") toast.success('Umowa zawarta! Znajdziesz ją w sekcji „Aktywne i zakończone umowy".');
     else toast.success("Twój podpis zapisany. Czekamy na drugą stronę.");
     onDone?.();

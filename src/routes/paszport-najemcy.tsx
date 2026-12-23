@@ -8,9 +8,9 @@ import {
 export const Route = createFileRoute("/paszport-najemcy")({
   head: () => ({
     meta: [
-      { title: "Co to jest Paszport Najemcy — Stay Safe" },
-      { name: "description", content: "Paszport Najemcy Stay Safe to cyfrowy dokument zaufania: tożsamość, dochód, LinkedIn i historia najmu — w zgodzie z RODO." },
-      { property: "og:title", content: "Co to jest Paszport Najemcy — Stay Safe" },
+      { title: "Co to jest Paszport najemcy StaySafe" },
+      { name: "description", content: "Paszport najemcy StaySafe to cyfrowy dokument zaufania: tożsamość, dochód, LinkedIn i historia najmu — w zgodzie z RODO." },
+      { property: "og:title", content: "Co to jest Paszport najemcy StaySafe" },
       { property: "og:description", content: "Twoja reputacja w jednym kliknięciu — bezpieczna, transparentna, ważna 90 dni." },
     ],
   }),

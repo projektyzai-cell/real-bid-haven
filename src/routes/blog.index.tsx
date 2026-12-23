@@ -14,13 +14,13 @@ export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: "Blog StaySafe – porady o bezpiecznym najmie" },
-      { name: "description", content: "Poradnik najmu: umowy, kaucje, weryfikacja najemcy i Paszport Najemcy. Praktyczna wiedza dla najemców i wynajmujących." },
+      { name: "description", content: "Poradnik najmu: umowy, kaucje, weryfikacja najemcy i Paszport najemcy StaySafe. Praktyczna wiedza dla najemców i wynajmujących." },
       { property: "og:title", content: "Blog StaySafe – porady o bezpiecznym najmie" },
-      { property: "og:description", content: "Poradnik najmu: umowy, kaucje, weryfikacja najemcy i Paszport Najemcy." },
+      { property: "og:description", content: "Poradnik najmu: umowy, kaucje, weryfikacja najemcy i Paszport najemcy StaySafe." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Blog StaySafe – porady o bezpiecznym najmie" },
-      { name: "twitter:description", content: "Poradnik najmu: umowy, kaucje, weryfikacja najemcy i Paszport Najemcy." },
+      { name: "twitter:description", content: "Poradnik najmu: umowy, kaucje, weryfikacja najemcy i Paszport najemcy StaySafe." },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(postsQuery),
@@ -35,7 +35,7 @@ function BlogIndex() {
     <div className="container mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Blog StaySafe</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Praktyczna wiedza o bezpiecznym najmie: umowy, kaucje, weryfikacja najemcy i Paszport Najemcy.
+        Praktyczna wiedza o bezpiecznym najmie: umowy, kaucje, weryfikacja najemcy i Paszport najemcy StaySafe.
       </p>
 
       {posts.length === 0 ? (

@@ -14,3 +14,4 @@
 - Read shared basic profile labels from profile_directory, which excludes all passport fields; profiles_public is owner/admin-only, and chat passport access uses consent-checked RPCs. This preserves conversation labels without exposing passports.
 
 - The visual theme is defined only by semantic tokens in src/styles.css (surface, emerald, primary, gold families); components use those tokens, and the standalone iframe tools in public/*.html mirror the palette in their own :root variables, so a theme change is made in those places rather than per component.
+- Passport facts come from one database view (passport_view, callable only through owner, shared-in-chat and service-role wrappers) and the score from one TypeScript engine (trust-score.ts) run on the server, which stores it; clients never write the score and non-owner views never receive names or social handles, so every surface shows the same numbers.

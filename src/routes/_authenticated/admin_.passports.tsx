@@ -1,32 +1,25 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
+import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Loader2 } from "lucide-react";
 import { toast } from "@/lib/notify";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  listPassportApplications,
-  getPassportApplication,
-  updateAdminVerification,
-  generateTenantPassport,
-  getTrustScoreWeights,
-  updateTrustScoreWeights,
-  setIdentityChangeAllowed,
+  listPassportApplications, getPassportAudit, saveAdminNotes, listSocialQueue, decideSocialProfile,
+  listNameChangeRequests, decideNameChange, getScoreConfig, updateScoreConfig,
 } from "@/lib/admin-passport.functions";
-
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  ShieldCheck, ArrowLeft, FileText, ExternalLink, Sparkles, Loader2, Clock,
-  CheckCircle2, Calculator, Settings, ChevronDown, ChevronUp,
-} from "lucide-react";
-import { computeTrustScore, DEFAULT_TRUST_WEIGHTS, type TrustWeights } from "@/lib/trust-score";
+  SCORE_GROUPS, SCORE_ITEMS, SCORE_TOTAL, DEFAULT_SCORE_WEIGHTS, DEFAULT_SCORE_PARAMS,
+  scoreGroupTotals, scoreWeightsTotal, type ScoreParams, type ScoreWeights,
+} from "@/lib/trust-score";
+import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({ u: z.string().optional() });
 
@@ -49,6 +42,7 @@ function AdminPassportsPage() {
   const { u } = Route.useSearch();
   const list = useServerFn(listPassportApplications);
   const q = useQuery({ queryKey: ["admin-passport-apps"], queryFn: () => list() });
+  const issued = (q.data ?? []).filter((row) => row.passport_application_status === "approved");
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8">
@@ -60,52 +54,40 @@ function AdminPassportsPage() {
           Statystyki paszportów →
         </Link>
       </div>
-      <div className="mt-3 flex items-center gap-2">
-        <ShieldCheck className="h-7 w-7 text-gold" />
-        <h1 className="text-3xl font-semibold tracking-tight">Aplikacje o paszport najemcy</h1>
-      </div>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Paszport najemcy StaySafe</h1>
 
-      <TrustWeightsEditor />
+      <WeightsManager />
+      <SocialQueue />
+      <NameChangeQueue />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[420px_1fr]">
-        <Card className="overflow-hidden rounded-2xl">
+      <h2 className="mt-10 text-xl font-semibold">Audyt paszportów</h2>
+      <div className="mt-4 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <Card className="self-start overflow-hidden rounded-2xl">
           <div className="border-b bg-muted/40 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Złożone wnioski ({q.data?.length ?? 0})
+            Wydane paszporty ({issued.length})
           </div>
           {q.isLoading && <div className="p-6 text-sm text-muted-foreground"><Loader2 className="inline h-4 w-4 animate-spin" /> Ładuję…</div>}
-          <ul className="divide-y">
-            {(q.data ?? []).map((row: any) => {
-              const active = row.id === u;
-              const isApproved = row.passport_application_status === "approved";
-              return (
-                <li key={row.id}>
-                  <Link to="/admin/passports" search={{ u: row.id }}
-                    className={`block px-4 py-3 text-sm hover:bg-muted/50 ${active ? "bg-muted/60" : ""}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">{row.display_name ?? "—"}</span>
-                      {isApproved
-                        ? <Badge variant="secondary" className="gap-1"><CheckCircle2 className="h-3 w-3" />Wydany</Badge>
-                        : <Badge variant="destructive" className="gap-1"><Clock className="h-3 w-3" />Oczekuje</Badge>}
-                    </div>
-                    <div className="mt-1 text-xs text-muted-foreground">
-                      Złożony: {row.passport_application_submitted_at ? new Date(row.passport_application_submitted_at).toLocaleString("pl-PL") : "—"}
-                    </div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">
-                      {row.home_city ?? row.passport_city ?? "—"} · {row.employment_type ?? "—"} · {row.monthly_income_net ? `${row.monthly_income_net} zł` : "—"}
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-            {q.data && q.data.length === 0 && (
-              <li className="px-4 py-6 text-sm text-muted-foreground">Brak aplikacji.</li>
-            )}
+          <ul className="max-h-[640px] divide-y overflow-y-auto">
+            {issued.map((row) => (
+              <li key={row.id}>
+                <Link to="/admin/passports" search={{ u: row.id }}
+                  className={cn("block px-4 py-3 text-sm hover:bg-muted/50", row.id === u && "bg-muted/60")}>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                    <span className="truncate font-medium">{row.display_name ?? "—"}</span>
+                    <span className="font-mono text-xs font-bold">{row.passport_score ?? 0}/100</span>
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    {row.passport_serial} · {row.home_city ?? row.passport_city ?? "—"}
+                  </div>
+                </Link>
+              </li>
+            ))}
+            {q.data && issued.length === 0 && <li className="px-4 py-6 text-sm text-muted-foreground">Brak wydanych paszportów.</li>}
           </ul>
         </Card>
-
-        {u ? <ApplicationDetail userId={u} /> : (
+        {u ? <AuditView userId={u} /> : (
           <Card className="flex items-center justify-center rounded-2xl p-12 text-sm text-muted-foreground">
-            Wybierz aplikację z listy po lewej.
+            Wybierz paszport z listy, aby zobaczyć rozbicie punktów.
           </Card>
         )}
       </div>
@@ -113,515 +95,319 @@ function AdminPassportsPage() {
   );
 }
 
-// ---------------- Trust score weights editor ----------------
+// ---------------- 1. Scoring weights ----------------
 
-const WEIGHT_FIELDS: { key: keyof TrustWeights; label: string; section: string }[] = [
-  { key: "identity", label: "Tożsamość (1.1)", section: "Tożsamość" },
-  { key: "income_low", label: "Dochód 2000–3000 zł", section: "Dochód i finanse" },
-  { key: "income_mid", label: "Dochód 3001–5000 zł / student niepracujący", section: "Dochód i finanse" },
-  { key: "income_high", label: "Dochód 5001+ zł", section: "Dochód i finanse" },
-  { key: "deposit", label: "Kaucja 1-miesięczna", section: "Dochód i finanse" },
-  { key: "guarantor", label: "Poręczyciel", section: "Dochód i finanse" },
-  { key: "occasional_lease", label: "Zgoda na najem okazjonalny", section: "Dochód i finanse" },
-  { key: "tenant_insurance", label: "OC najemcy", section: "Dochód i finanse" },
-  { key: "finance_cap", label: "Limit sumy finansowej", section: "Dochód i finanse" },
-  { key: "student", label: "Aktywny student", section: "Społeczność" },
-  { key: "facebook", label: "Facebook", section: "Społeczność" },
-  { key: "instagram", label: "Instagram", section: "Społeczność" },
-  { key: "linkedin", label: "LinkedIn", section: "Społeczność" },
-  { key: "social_cap", label: "Limit sumy społeczność", section: "Społeczność" },
-  { key: "external_history_first", label: "Pierwszy najem zewn.", section: "Historia zewnętrzna" },
-  { key: "external_history_next", label: "Kolejny najem zewn.", section: "Historia zewnętrzna" },
-  { key: "external_history_reference", label: "Referencje (per wpis)", section: "Historia zewnętrzna" },
-  { key: "external_history_scan", label: "Skan umowy (per wpis)", section: "Historia zewnętrzna" },
-  { key: "history_cap", label: "Limit historii zewn.", section: "Historia zewnętrzna" },
-  { key: "staysafe_first_rental", label: "1. najem przez StaySafe", section: "Ekosystem StaySafe" },
-  { key: "staysafe_second_rental", label: "2. najem przez StaySafe", section: "Ekosystem StaySafe" },
-  { key: "staysafe_cap", label: "Limit historii StaySafe", section: "Ekosystem StaySafe" },
-  { key: "global_cap", label: "Globalny limit (z najmem SS)", section: "Limity" },
-  { key: "cap_no_staysafe", label: "Limit bez najmu StaySafe", section: "Limity" },
+const PARAM_FIELDS: { key: keyof ScoreParams; label: string; step: string }[] = [
+  { key: "firstLeasePoints", label: "B1-01: punkty za pierwszą umowę (od 2 umów — pełna waga)", step: "1" },
+  { key: "minAvgLeaseDays", label: "B1-02: minimalna średnia długość umów (dni)", step: "1" },
+  { key: "ratingThreshold", label: "B1-04: średnia ocen musi być wyższa niż (skala 1–10)", step: "0.1" },
+  { key: "externalSinglePoints", label: "B1-05: punkty za jeden najem poza portalem (więcej niż 1 — pełna waga)", step: "1" },
 ];
 
-function TrustWeightsEditor() {
-  const get = useServerFn(getTrustScoreWeights);
-  const upd = useServerFn(updateTrustScoreWeights);
+function WeightsManager() {
+  const get = useServerFn(getScoreConfig);
+  const update = useServerFn(updateScoreConfig);
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [values, setValues] = useState<TrustWeights>(DEFAULT_TRUST_WEIGHTS);
+  const [weights, setWeights] = useState<ScoreWeights>(DEFAULT_SCORE_WEIGHTS);
+  const [params, setParams] = useState<ScoreParams>(DEFAULT_SCORE_PARAMS);
   const [dirty, setDirty] = useState(false);
-
-  const q = useQuery({
-    queryKey: ["trust-weights"],
-    queryFn: () => get(),
-  });
+  const q = useQuery({ queryKey: ["passport-score-config"], queryFn: () => get() });
 
   useEffect(() => {
-    if (q.data) {
-      const w: any = { ...DEFAULT_TRUST_WEIGHTS };
-      for (const k of Object.keys(DEFAULT_TRUST_WEIGHTS)) {
-        if ((q.data as any)[k] !== undefined && (q.data as any)[k] !== null) {
-          w[k] = Number((q.data as any)[k]);
-        }
-      }
-      setValues(w);
-      setDirty(false);
-    }
+    if (!q.data) return;
+    setWeights(q.data.weights);
+    setParams(q.data.params);
+    setDirty(false);
   }, [q.data]);
 
+  const totals = scoreGroupTotals(weights);
+  const sum = scoreWeightsTotal(weights);
+  const valid = sum === SCORE_TOTAL;
+
   const save = useMutation({
-    mutationFn: () => upd({ data: values as any }),
-    onSuccess: () => {
-      toast.success("Wagi Trust Score zapisane. Nowe wnioski liczą się według aktualizacji.");
-      setDirty(false);
-      qc.invalidateQueries({ queryKey: ["trust-weights"] });
+    mutationFn: () => update({ data: { items: weights, params } }),
+    onSuccess: (result) => {
+      toast.success(`Wagi zapisane. Przeliczono paszporty: ${result.recalculated}.`);
+      void qc.invalidateQueries({ queryKey: ["passport-score-config"] });
+      void qc.invalidateQueries({ queryKey: ["admin-passport-apps"] });
+      void qc.invalidateQueries({ queryKey: ["admin-passport-audit"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
-
-  const sections = Array.from(new Set(WEIGHT_FIELDS.map((f) => f.section)));
 
   return (
-    <Card className="mt-6 rounded-2xl">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
-      >
-        <div className="flex items-center gap-2">
-          <Settings className="h-4 w-4 text-gold" />
-          <span className="text-sm font-semibold">Silnik Trust Score — wagi punktów</span>
-          {dirty && <Badge variant="destructive" className="ml-2">Niezapisane zmiany</Badge>}
+    <Card className="mt-6 rounded-2xl p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold">Wagi punktacji</h2>
+        <div className={cn("rounded-full border px-3 py-1 text-sm font-bold", valid ? "border-emerald-border bg-emerald-tint text-emerald-hover" : "border-destructive-border bg-destructive-soft text-destructive")}
+          role="status" data-testid="weights-sum">
+          Suma: {sum} / {SCORE_TOTAL} pkt
         </div>
-        {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      </button>
-      {open && (
-        <div className="border-t p-4 space-y-4">
-          <p className="text-xs text-muted-foreground">
-            Poniższe wagi są używane do automatycznego wyliczania Trust Score dla każdego nowego wniosku.
-            Zmiana wag obowiązuje od razu dla wniosków otwieranych po zapisaniu.
-          </p>
-          {sections.map((s) => (
-            <div key={s}>
-              <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-gold">{s}</div>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {WEIGHT_FIELDS.filter((f) => f.section === s).map((f) => (
-                  <div key={f.key} className="flex items-center gap-2 rounded-lg border bg-muted/20 px-2 py-1.5">
-                    <Label className="flex-1 text-xs">{f.label}</Label>
-                    <Input
-                      type="number" step="0.25"
-                      value={values[f.key]}
-                      onChange={(e) => {
-                        setValues((v) => ({ ...v, [f.key]: Number(e.target.value) }));
-                        setDirty(true);
-                      }}
-                      className="h-8 w-24 text-xs"
-                    />
-                  </div>
-                ))}
-              </div>
+      </div>
+      {!valid && <p className="mt-2 text-sm text-destructive">Suma wag musi wynosić dokładnie 100 pkt, aby zapisać zmiany.</p>}
+      <div className="mt-4 grid gap-5 lg:grid-cols-2">
+        {SCORE_GROUPS.map((group) => (
+          <section key={group.id} className="rounded-xl border border-border p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold">{group.label}</h3>
+              <span className="text-sm font-semibold text-muted-foreground">{totals[group.id]} pkt</span>
             </div>
-          ))}
-          <div className="flex gap-2">
-            <Button size="sm" disabled={!dirty || save.isPending}
-              onClick={() => save.mutate()}
-              className="bg-primary text-primary-foreground hover:opacity-90">
-              {save.isPending ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
-              Zapisz wagi
-            </Button>
-            <Button size="sm" variant="ghost"
-              onClick={() => { setValues(DEFAULT_TRUST_WEIGHTS); setDirty(true); }}>
-              Przywróć wartości domyślne
-            </Button>
-          </div>
-        </div>
-      )}
-    </Card>
-  );
-}
-
-// ---------------- Application detail ----------------
-
-function ApplicationDetail({ userId }: { userId: string }) {
-  // no navigate needed
-  const qc = useQueryClient();
-  const get = useServerFn(getPassportApplication);
-  const upd = useServerFn(updateAdminVerification);
-  const gen = useServerFn(generateTenantPassport);
-  const getW = useServerFn(getTrustScoreWeights);
-
-  const detail = useQuery({
-    queryKey: ["admin-passport-app", userId],
-    queryFn: () => get({ data: { userId } }),
-  });
-
-  const weightsQ = useQuery({ queryKey: ["trust-weights"], queryFn: () => getW() });
-  const weights: TrustWeights = (() => {
-    const w: any = { ...DEFAULT_TRUST_WEIGHTS };
-    if (weightsQ.data) {
-      for (const k of Object.keys(DEFAULT_TRUST_WEIGHTS)) {
-        if ((weightsQ.data as any)[k] !== undefined && (weightsQ.data as any)[k] !== null) {
-          w[k] = Number((weightsQ.data as any)[k]);
-        }
-      }
-    }
-    return w;
-  })();
-
-  const [score, setScore] = useState(0);
-  const [scoreEdited, setScoreEdited] = useState(false);
-  const [city, setCity] = useState("");
-  const [notes, setNotes] = useState("");
-
-  const autoScore = (() => {
-    if (!detail.data) return null;
-    const p = detail.data.profile as any;
-    const completed = detail.data.completedRentals ?? 0;
-    return computeTrustScore({
-      is_identity_verified: !!p.passport_name_verified,
-      monthly_income_net: p.passport_income_verified ? p.monthly_income_net : 0,
-      is_student: !!p.is_student,
-      student_status: p.student_status,
-      accepts_one_month_deposit: !!p.accepts_one_month_deposit,
-      has_guarantor: !!p.has_guarantor,
-      accepts_occasional_lease: !!p.accepts_notarial_lease,
-      has_tenant_insurance: !!(p.has_tenant_insurance || p.willing_tenant_insurance),
-      social_facebook_url: p.social_facebook_url,
-      social_facebook_verified: !!p.passport_facebook_verified,
-      instagram_username: p.instagram_username,
-      social_instagram_verified: !!p.passport_instagram_verified,
-      linkedin_url: p.linkedin_url,
-      social_linkedin_verified: !!p.passport_linkedin_verified,
-      lease_history: (detail.data.history ?? []).map((h: any) => ({
-        references_available: !!h.references_available,
-        contract_url: h.contract_url,
-      })),
-      staysafe_completed_rentals_count: completed,
-    }, weights);
-  })();
-
-  useEffect(() => {
-    if (!detail.data) return;
-    const p = detail.data.profile as any;
-    setCity(p.passport_city ?? p.home_city ?? "");
-    setNotes(p.passport_admin_notes ?? "");
-    setScoreEdited(false);
-  }, [detail.data?.profile?.id]);
-
-  useEffect(() => {
-    if (autoScore && !scoreEdited) setScore(Math.round(autoScore.cappedTotal));
-  }, [autoScore?.cappedTotal, scoreEdited]);
-
-  const updateMut = useMutation({
-    mutationFn: (patch: Record<string, unknown>) => upd({ data: { userId, ...patch } as any }),
-    onSuccess: () => detail.refetch(),
-  });
-
-  const unlockFn = useServerFn(setIdentityChangeAllowed);
-  const unlockMut = useMutation({
-    mutationFn: (allowed: boolean) => unlockFn({ data: { userId, allowed } }),
-    onSuccess: (_r, allowed) => {
-      toast.success(allowed ? "Dane tożsamości odblokowane dla użytkownika." : "Dane tożsamości zablokowane.");
-      detail.refetch();
-    },
-    onError: (e: any) => toast.error(e.message),
-  });
-
-
-  const generateMut = useMutation({
-    mutationFn: () => gen({ data: { userId, score, city } }),
-    onSuccess: (res) => {
-      toast.success(`Paszport ${res.serial} wydany`);
-      qc.invalidateQueries({ queryKey: ["admin-passport-apps"] });
-      detail.refetch();
-    },
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  if (detail.isLoading || !detail.data) {
-    return <Card className="flex items-center justify-center rounded-2xl p-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></Card>;
-  }
-
-  const p = detail.data.profile as any;
-  const flags = {
-    name: p.passport_name_verified,
-    income: p.passport_income_verified,
-    contract: p.passport_contract_valid,
-    facebook: p.passport_facebook_verified,
-    instagram: p.passport_instagram_verified,
-    linkedin: p.passport_linkedin_verified,
-  };
-
-  return (
-    <Card className="rounded-2xl p-6 space-y-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">Wnioskodawca</div>
-          <h2 className="text-2xl font-semibold">{p.display_name ?? "—"}</h2>
-          <div className="mt-1 text-xs text-muted-foreground">ID: <span className="font-mono">{userId}</span></div>
-        </div>
-        {p.passport_application_status === "approved" && (
-          <Badge variant="secondary" className="gap-1"><CheckCircle2 className="h-3 w-3" />Paszport {p.passport_serial}</Badge>
-        )}
-      </header>
-
-      {/* Identity */}
-      <Section title="Tożsamość">
-        <Field label="Imię i nazwisko" value={p.display_name} />
-        <Field label="Źródło tożsamości" value={p.identity_source} />
-        <Field label="Status weryfikacji" value={p.identity_verification_status} />
-        <DocList title="Dokumenty tożsamości" items={detail.data.docs.identity} />
-        <CheckRow
-          label="Potwierdzam imię i nazwisko zgodne z dokumentem"
-          checked={!!flags.name}
-          onChange={(v) => updateMut.mutate({ passport_name_verified: v })}
-        />
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-gold-border bg-gold-tint p-3">
-          <div className="min-w-0 flex-1 text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground">Zanonimizowane dane tożsamości</span> — użytkownik nie może ich edytować.
-            {p.identity_change_allowed ? " Edycja jest obecnie ODBLOKOWANA (jednorazowo)." : " Odblokuj, jeśli wnioskował o zmianę (np. nowy dokument)."}
-          </div>
-          <Button
-            size="sm"
-            variant={p.identity_change_allowed ? "outline" : "default"}
-            disabled={unlockMut.isPending}
-            onClick={() => unlockMut.mutate(!p.identity_change_allowed)}
-          >
-            {unlockMut.isPending && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
-            {p.identity_change_allowed ? "Zablokuj ponownie" : "Odblokuj dane tożsamości"}
-          </Button>
-        </div>
-      </Section>
-
-
-      {/* Income */}
-      <Section title="Dochody i umowa">
-        <Field label="Forma zatrudnienia" value={p.employment_type} />
-        <Field label="Pracodawca" value={p.employer_name} />
-        <Field label="Dochód netto / mies." value={p.monthly_income_net ? `${p.monthly_income_net} zł` : null} />
-        <Field label="Umowa do" value={
-          p.employment_contract_indefinite ? "Czas nieokreślony"
-          : p.employment_contract_until ? new Date(p.employment_contract_until).toLocaleDateString("pl-PL") : null
-        } />
-        <DocList title="Umowy o pracę" items={detail.data.docs.contracts} />
-        <DocList title="Wyciągi bankowe / przelewy" items={detail.data.docs.bank} />
-        <CheckRow
-          label="Potwierdzam dochód na podstawie umowy / przelewów"
-          checked={!!flags.income}
-          onChange={(v) => updateMut.mutate({ passport_income_verified: v })}
-        />
-        <CheckRow
-          label="Potwierdzam, że umowa jest nadal ważna"
-          checked={!!flags.contract}
-          onChange={(v) => updateMut.mutate({ passport_contract_valid: v })}
-        />
-      </Section>
-
-      {/* Tenant declarations — informational (auto-scored) */}
-      <Section title="Deklaracje najemcy (auto-punkty)">
-        <DeclarationRow ok={!!p.accepts_notarial_lease} label="Wyraża zgodę na najem okazjonalny (poddanie się egzekucji)" points={weights.occasional_lease} />
-        <DeclarationRow ok={!!p.accepts_one_month_deposit} label="Akceptuje kaucję 1-miesięczną" points={weights.deposit} />
-        <DeclarationRow ok={!!(p.has_tenant_insurance || p.willing_tenant_insurance)} label="Posiada / wykupi OC najemcy" points={weights.tenant_insurance} />
-        <DeclarationRow ok={!!p.has_guarantor} label="Poręczyciel z dochodem" points={weights.guarantor} />
-        <DeclarationRow ok={!!p.is_student} label="Aktywny student" points={weights.student} />
-      </Section>
-
-      {/* Social — split per channel */}
-      <Section title="Social media (oddzielna weryfikacja każdego kanału)">
-        <div className="space-y-2">
-          <SocialLink label="LinkedIn" url={p.linkedin_url} />
-          <CheckRow
-            label={`Potwierdzam konto LinkedIn (+${weights.linkedin} pkt)`}
-            checked={!!flags.linkedin}
-            onChange={(v) => updateMut.mutate({ passport_linkedin_verified: v })}
-          />
-          <SocialLink label="Facebook" url={p.social_facebook_url} />
-          <CheckRow
-            label={`Potwierdzam konto Facebook (+${weights.facebook} pkt)`}
-            checked={!!flags.facebook}
-            onChange={(v) => updateMut.mutate({ passport_facebook_verified: v })}
-          />
-          <SocialLink label="Instagram" url={p.instagram_username ? `https://instagram.com/${p.instagram_username}` : null} />
-          <CheckRow
-            label={`Potwierdzam konto Instagram (+${weights.instagram} pkt)`}
-            checked={!!flags.instagram}
-            onChange={(v) => updateMut.mutate({ passport_instagram_verified: v })}
-          />
-        </div>
-      </Section>
-
-      {/* Lease history summary */}
-      <Section title={`Historia najmu (${detail.data.history.length})`}>
-        {detail.data.history.length === 0 && <div className="text-sm text-muted-foreground">Brak wpisów.</div>}
-        <ul className="space-y-2">
-          {detail.data.history.map((h: any) => (
-            <li key={h.id} className="rounded-lg border bg-muted/30 px-3 py-2 text-sm">
-              <div className="font-medium">{h.city ?? "—"} · {h.property_kind ?? "—"}</div>
-              <div className="text-xs text-muted-foreground">
-                {h.date_from} → {h.date_to ?? "trwa"} · {h.address ?? ""}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* Notes */}
-      <Section title="Notatki administratora">
-        <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
-          placeholder="Opcjonalne notatki…" />
-        <Button variant="secondary" size="sm"
-          onClick={() => updateMut.mutate({ passport_admin_notes: notes })}>
-          Zapisz notatki
-        </Button>
-      </Section>
-
-      {/* Generate */}
-      <Section title="Wygeneruj paszport">
-        {autoScore && (
-          <div className="rounded-lg border border-gold/30 bg-gold/5 p-3 text-xs space-y-1.5">
-            <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-gold">
-              <Calculator className="h-3.5 w-3.5" /> Automatyczne wyliczenie Trust Score (z aktualnych wag)
+            <div className="space-y-2">
+              {SCORE_ITEMS.filter((item) => item.group === group.id).map((item) => (
+                <div key={item.code} className="grid grid-cols-[auto_minmax(0,1fr)_5rem] items-center gap-3">
+                  <span className="w-12 font-mono text-xs font-bold text-muted-foreground">{item.code}</span>
+                  <Label htmlFor={`w-${item.code}`} className="min-w-0 text-sm font-normal">{item.label}</Label>
+                  <Input id={`w-${item.code}`} type="number" min={0} max={100} step="1" value={weights[item.code]}
+                    onChange={(e) => { setWeights((w) => ({ ...w, [item.code]: Math.max(0, Number(e.target.value) || 0) })); setDirty(true); }}
+                    className="h-9 text-right" />
+                </div>
+              ))}
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
-              <span>Tożsamość: <b>{autoScore.identity}</b> / {weights.identity}</span>
-              <span>Dochód: <b>{autoScore.income}</b></span>
-              <span>Kaucja: <b>{autoScore.deposit}</b></span>
-              <span>Poręczyciel: <b>{autoScore.guarantor}</b></span>
-              <span>Najem okazjonalny: <b>{autoScore.occasionalLease}</b></span>
-              <span>OC najemcy: <b>{autoScore.tenantInsurance}</b></span>
-              <span>Finanse (suma z limitem): <b>{autoScore.financeTotal}</b> / {weights.finance_cap}</span>
-              <span>Student: <b>{autoScore.student}</b></span>
-              <span>LinkedIn: <b>{autoScore.linkedin}</b> · FB: <b>{autoScore.facebook}</b> · IG: <b>{autoScore.instagram}</b></span>
-              <span>Społeczność (suma z limitem): <b>{autoScore.socialTotal}</b> / {weights.social_cap}</span>
-              <span>Historia zewn.: <b>{autoScore.history}</b> / {weights.history_cap}</span>
-              <span>Historia StaySafe: <b>{autoScore.staysafe}</b> / {weights.staysafe_cap}</span>
-              <span>Suma surowa: <b>{autoScore.rawTotal}</b></span>
-            </div>
-            <div className="pt-1 border-t border-gold/20 flex items-center justify-between">
-              <span>
-                Wynik po limitach:{" "}
-                <b className="text-gold text-sm">{autoScore.cappedTotal}</b>
-                {!autoScore.hasStaysafeRental && (
-                  <span className="ml-1 text-muted-foreground">(cap {weights.cap_no_staysafe} — brak najmu StaySafe)</span>
-                )}
-              </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={() => { setScore(Math.round(autoScore.cappedTotal)); setScoreEdited(false); }}
-              >
-                Przywróć auto
-              </Button>
-            </div>
-          </div>
-        )}
+          </section>
+        ))}
+      </div>
+      <section className="mt-5 rounded-xl border border-border p-4">
+        <h3 className="mb-3 text-sm font-bold">Progi</h3>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <Label>Trust Score (0–100) — możesz ręcznie nadpisać</Label>
-            <Input type="number" min={0} max={100} value={score}
-              onChange={(e) => { setScore(Number(e.target.value)); setScoreEdited(true); }} />
-          </div>
-          <div>
-            <Label>Miasto (do statystyk)</Label>
-            <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="np. Warszawa" />
-          </div>
+          {PARAM_FIELDS.map((field) => (
+            <div key={field.key} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3">
+              <Label htmlFor={`p-${field.key}`} className="min-w-0 text-sm font-normal">{field.label}</Label>
+              <Input id={`p-${field.key}`} type="number" min={0} step={field.step} value={params[field.key]}
+                onChange={(e) => { setParams((p) => ({ ...p, [field.key]: Math.max(0, Number(e.target.value) || 0) })); setDirty(true); }}
+                className="h-9 text-right" />
+            </div>
+          ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-3 text-xs">
-          <span className="font-semibold uppercase tracking-wider text-muted-foreground">Zaznaczone weryfikacje:</span>
-          <FlagPill ok={flags.name} label="Imię i nazwisko" />
-          <FlagPill ok={flags.income} label="Dochód" />
-          <FlagPill ok={flags.contract} label="Umowa ważna" />
-          <FlagPill ok={flags.linkedin} label="LinkedIn" />
-          <FlagPill ok={flags.facebook} label="Facebook" />
-          <FlagPill ok={flags.instagram} label="Instagram" />
-        </div>
-        <Button
-          disabled={!flags.name || !city || generateMut.isPending}
-          onClick={() => generateMut.mutate()}
-          className="bg-primary font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90"
-        >
-          {generateMut.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-          Wygeneruj paszport najemcy (ważny 90 dni)
+      </section>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button disabled={!dirty || !valid || save.isPending} onClick={() => save.mutate()}>
+          {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Zapisz wagi
         </Button>
-        <p className="text-xs text-muted-foreground">
-          Paszport może zostać wydany po potwierdzeniu tożsamości — pozostałe punkty naliczają się z automatu na podstawie zatwierdzonych elementów i deklaracji najemcy.
-        </p>
-      </Section>
+        <Button variant="ghost" onClick={() => { setWeights(DEFAULT_SCORE_WEIGHTS); setParams(DEFAULT_SCORE_PARAMS); setDirty(true); }}>
+          Przywróć wartości domyślne
+        </Button>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Po zapisaniu wszystkie wydane paszporty są przeliczane według nowych wag.</p>
     </Card>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+// ---------------- 2. Social media verification queue ----------------
+
+type Channel = "linkedin" | "instagram" | "facebook";
+
+function SocialQueue() {
+  const list = useServerFn(listSocialQueue);
+  const decide = useServerFn(decideSocialProfile);
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["admin-social-queue"], queryFn: () => list() });
+  const mutation = useMutation({
+    mutationFn: (input: { userId: string; channel: Channel; approve: boolean }) => decide({ data: input }),
+    onSuccess: (_result, input) => {
+      toast.success(input.approve ? "Profil zatwierdzony — punkty doliczone." : "Profil odrzucony.");
+      void qc.invalidateQueries({ queryKey: ["admin-social-queue"] });
+      void qc.invalidateQueries({ queryKey: ["admin-passport-apps"] });
+      void qc.invalidateQueries({ queryKey: ["admin-passport-audit"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const items = (q.data ?? []).flatMap((row) => {
+    const name = row.first_name && row.last_name ? `${row.first_name} ${row.last_name}` : (row.display_name ?? "—");
+    const channels: { channel: Channel; label: string; points: number; handle: string | null; url: string | null; status: string | null; note?: string }[] = [
+      { channel: "linkedin", label: "LinkedIn", points: 8, handle: row.linkedin_url, url: row.linkedin_url, status: row.linkedin_review_status },
+      {
+        channel: "instagram", label: "Instagram", points: 4, handle: row.instagram_username ? `@${row.instagram_username}` : null,
+        url: row.instagram_username ? `https://instagram.com/${encodeURIComponent(row.instagram_username)}` : null,
+        status: row.instagram_review_status,
+        ...(row.instagram_account_created_at ? { note: `Konto utworzone (deklaracja): ${new Date(row.instagram_account_created_at).toLocaleDateString("pl-PL")}` } : {}),
+      },
+      { channel: "facebook", label: "Facebook", points: 4, handle: row.social_facebook_url, url: row.social_facebook_url, status: row.facebook_review_status },
+    ];
+    return channels.filter((c) => c.status === "pending" && c.handle).map((c) => ({ ...c, userId: row.id, name, serial: row.passport_serial }));
+  });
+
   return (
-    <section className="space-y-3 border-t pt-5 first:border-t-0 first:pt-0">
-      <h3 className="text-sm font-bold uppercase tracking-wider text-gold">{title}</h3>
-      {children}
-    </section>
-  );
-}
-function Field({ label, value }: { label: string; value: any }) {
-  return (
-    <div className="text-sm">
-      <span className="text-muted-foreground">{label}:</span>{" "}
-      <span className="font-medium">{value ?? "—"}</span>
-    </div>
-  );
-}
-function DocList({ title, items }: { title: string; items: { path: string; url: string }[] }) {
-  if (!items.length) return <Field label={title} value={null} />;
-  return (
-    <div className="text-sm">
-      <div className="text-muted-foreground">{title}:</div>
-      <ul className="mt-1 space-y-1">
-        {items.map((it) => (
-          <li key={it.path}>
-            <a href={it.url} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-gold hover:underline">
-              <FileText className="h-3.5 w-3.5" /> {it.path.split("/").pop()}
-              <ExternalLink className="h-3 w-3" />
-            </a>
+    <Card className="mt-6 rounded-2xl p-5">
+      <h2 className="text-xl font-semibold">Kolejka weryfikacji profili społecznościowych ({items.length})</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Porównaj profil z imieniem i nazwiskiem z paszportu. Inna nazwa profilu nie wyklucza zatwierdzenia.
+      </p>
+      {q.isLoading && <div className="mt-4 text-sm text-muted-foreground"><Loader2 className="inline h-4 w-4 animate-spin" /> Ładuję…</div>}
+      {q.data && items.length === 0 && <p className="mt-4 text-sm text-muted-foreground">Brak profili do sprawdzenia.</p>}
+      <ul className="mt-4 space-y-3">
+        {items.map((item) => (
+          <li key={`${item.userId}-${item.channel}`} className="grid gap-3 rounded-xl border border-border p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div className="min-w-0">
+              <div className="text-sm font-bold">{item.name} <span className="font-mono text-xs font-normal text-muted-foreground">{item.serial}</span></div>
+              <div className="mt-1 text-sm">
+                <span className="font-semibold">{item.label} (+{item.points} pkt): </span>
+                {item.url && /^https:\/\//.test(item.url) ? (
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 break-all text-emerald-hover underline">
+                    {item.handle} <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
+                  </a>
+                ) : <span className="break-all">{item.handle}</span>}
+              </div>
+              {item.note && <div className="mt-0.5 text-xs text-muted-foreground">{item.note}</div>}
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate({ userId: item.userId, channel: item.channel, approve: true })}>Zatwierdź</Button>
+              <Button size="sm" variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ userId: item.userId, channel: item.channel, approve: false })}>Odrzuć</Button>
+            </div>
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+// ---------------- 3. Name change requests ----------------
+
+function NameChangeQueue() {
+  const list = useServerFn(listNameChangeRequests);
+  const decide = useServerFn(decideNameChange);
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["admin-name-changes"], queryFn: () => list() });
+  const mutation = useMutation({
+    mutationFn: (input: { id: string; approve: boolean }) => decide({ data: input }),
+    onSuccess: (_result, input) => {
+      toast.success(input.approve ? "Imię i nazwisko zostały zmienione." : "Wniosek odrzucony.");
+      void qc.invalidateQueries({ queryKey: ["admin-name-changes"] });
+      void qc.invalidateQueries({ queryKey: ["admin-passport-audit"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const rows = q.data ?? [];
+
+  return (
+    <Card className="mt-6 rounded-2xl p-5">
+      <h2 className="text-xl font-semibold">Wnioski o zmianę imienia i nazwiska ({rows.length})</h2>
+      {q.isLoading && <div className="mt-4 text-sm text-muted-foreground"><Loader2 className="inline h-4 w-4 animate-spin" /> Ładuję…</div>}
+      {q.data && rows.length === 0 && <p className="mt-4 text-sm text-muted-foreground">Brak wniosków do rozpatrzenia.</p>}
+      <ul className="mt-4 space-y-3">
+        {rows.map((row) => (
+          <li key={row.id} className="grid gap-3 rounded-xl border border-border p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div className="min-w-0 text-sm">
+              <div>
+                <span className="text-muted-foreground">Obecnie: </span>
+                <span className="font-semibold">{row.currentFirstName} {row.currentLastName}</span>
+                <span className="mx-2 text-muted-foreground">→</span>
+                <span className="font-bold">{row.requestedFirstName} {row.requestedLastName}</span>
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {row.serial ?? "bez paszportu"} · złożono {new Date(row.createdAt).toLocaleDateString("pl-PL")}
+              </div>
+              {row.reason && <p className="mt-1 break-words text-sm text-body">{row.reason}</p>}
+              {row.documentUrl ? (
+                <a href={row.documentUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-emerald-hover underline">
+                  <FileText className="h-4 w-4" aria-hidden /> Otwórz załączony dokument
+                </a>
+              ) : <p className="mt-2 text-xs text-destructive">Nie udało się wczytać dokumentu.</p>}
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: row.id, approve: true })}>Zatwierdź zmianę</Button>
+              <Button size="sm" variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: row.id, approve: false })}>Odrzuć</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+// ---------------- 4. Passport audit ----------------
+
+const STATUS_LABEL: Record<string, string> = { approved: "zatwierdzony", pending: "czeka na sprawdzenie", rejected: "odrzucony" };
+
+function AuditView({ userId }: { userId: string }) {
+  const get = useServerFn(getPassportAudit);
+  const saveNotes = useServerFn(saveAdminNotes);
+  const q = useQuery({ queryKey: ["admin-passport-audit", userId], queryFn: () => get({ data: { userId } }) });
+  const [notes, setNotes] = useState("");
+  useEffect(() => { setNotes(q.data?.profile?.passport_admin_notes ?? ""); }, [q.data?.profile?.passport_admin_notes]);
+  const notesMutation = useMutation({
+    mutationFn: () => saveNotes({ data: { userId, notes } }),
+    onSuccess: () => toast.success("Notatki zapisane."),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  if (q.isLoading || !q.data) {
+    return <Card className="flex items-center justify-center rounded-2xl p-12">
+      {q.error ? <span className="text-sm text-destructive">{(q.error as Error).message}</span> : <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+    </Card>;
+  }
+  const { profile, view, result, params, history } = q.data;
+  const name = profile?.first_name && profile.last_name ? `${profile.first_name} ${profile.last_name}` : (profile?.display_name ?? "—");
+
+  return (
+    <Card className="min-w-0 space-y-6 rounded-2xl p-6">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+        <div className="min-w-0">
+          <div className="text-xs uppercase tracking-wider text-muted-foreground">Najemca</div>
+          <h3 className="break-words text-2xl font-semibold">{name}</h3>
+          <div className="mt-1 text-xs text-muted-foreground">
+            {view["serial"] ?? "bez numeru"} · ważny do {view["expires_at"] ? new Date(view["expires_at"]).toLocaleDateString("pl-PL") : "—"} · {(view["cities"] as string[] | undefined)?.join(", ") || "brak lokalizacji"}
+          </div>
+        </div>
+        <div className="rounded-xl border border-emerald-border bg-emerald-tint px-4 py-2 text-center" data-testid="audit-total">
+          <div className="text-2xl font-extrabold text-emerald-hover">{result.total}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">/ 100 pkt</div>
+        </div>
+      </header>
+
+      <section>
+        <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Dane do punktacji</h4>
+        <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          <Fact label="Umowy zawarte w StaySafe" value={String(view["completed_leases"] ?? 0)} />
+          <Fact label="Średnia długość umów" value={view["avg_lease_days"] != null ? `${view["avg_lease_days"]} dni (próg ${params.minAvgLeaseDays})` : "brak danych"} />
+          <Fact label="Zgłoszenia nieterminowości" value={String(view["delay_reports"] ?? 0)} />
+          <Fact label="Średnia ocen" value={view["avg_rating"] != null ? `${view["avg_rating"]} / 10 z ${view["rating_count"]} ocen (próg: powyżej ${params.ratingThreshold})` : "brak ocen"} />
+          <Fact label="Najmy poza portalem" value={`${history.length} (1 = ${params.externalSinglePoints} pkt, więcej = pełna waga)`} />
+          <Fact label="Student / źródło dochodu" value={`${view["declarations"]?.["student"] ? "tak" : "nie"} / ${view["declarations"]?.["income_source"] ?? "nie podano"}`} />
+          <Fact label="LinkedIn" value={profile?.linkedin_url ? `${profile.linkedin_url} — ${STATUS_LABEL[profile.linkedin_review_status ?? "pending"]}` : "nie podano"} />
+          <Fact label="Instagram" value={profile?.instagram_username ? `@${profile.instagram_username} — ${STATUS_LABEL[profile.instagram_review_status ?? "pending"]}` : "nie podano"} />
+          <Fact label="Facebook" value={profile?.social_facebook_url ? `${profile.social_facebook_url} — ${STATUS_LABEL[profile.facebook_review_status ?? "pending"]}` : "nie podano"} />
+        </dl>
+      </section>
+
+      {SCORE_GROUPS.map((group) => (
+        <section key={group.id}>
+          <div className="flex items-center justify-between gap-2 border-b border-border pb-1">
+            <h4 className="text-sm font-bold">{group.label}</h4>
+            <span className="text-sm font-bold">{result.groups[group.id].earned} / {result.groups[group.id].max} pkt</span>
+          </div>
+          <ul className="mt-1 divide-y divide-divider">
+            {result.lines.filter((line) => line.group === group.id).map((line) => (
+              <li key={line.code} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-start gap-3 py-2 text-sm" data-testid={`audit-${line.code}`}>
+                <span className="font-mono text-xs font-bold text-muted-foreground">{line.code}</span>
+                <div className="min-w-0">
+                  <div className="font-medium">{line.label}</div>
+                  <div className="break-words text-xs text-muted-foreground">{line.reason}</div>
+                </div>
+                <span className={cn("inline-flex items-center gap-1 font-mono text-sm font-bold", line.earned > 0 ? "text-emerald-hover" : "text-muted-foreground")}>
+                  {line.earned > 0 && line.earned === line.max && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
+                  {line.earned} / {line.max}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section>
+        <Label htmlFor="audit-notes" className="text-sm font-bold">Notatki administratora</Label>
+        <Textarea id="audit-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={2000} className="mt-1.5" />
+        <Button variant="secondary" size="sm" className="mt-2" disabled={notesMutation.isPending} onClick={() => notesMutation.mutate()}>Zapisz notatki</Button>
+      </section>
+    </Card>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="inline text-muted-foreground">{label}: </dt>
+      <dd className="inline break-words font-medium">{value}</dd>
     </div>
-  );
-}
-function SocialLink({ label, url }: { label: string; url: string | null }) {
-  return (
-    <div className="text-sm">
-      <span className="text-muted-foreground">{label}:</span>{" "}
-      {url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-gold hover:underline">
-          {url} <ExternalLink className="h-3 w-3" />
-        </a>
-      ) : <span>—</span>}
-    </div>
-  );
-}
-function CheckRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="flex items-start gap-2 rounded-lg border border-gold-border bg-gold-tint px-3 py-2 text-sm cursor-pointer">
-      <Checkbox checked={checked} onCheckedChange={(v) => onChange(!!v)} />
-      <span className="font-medium">{label}</span>
-    </label>
-  );
-}
-function DeclarationRow({ ok, label, points }: { ok: boolean; label: string; points: number }) {
-  return (
-    <div className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${ok ? "border-emerald-border bg-emerald-tint" : "border-muted bg-muted/20"}`}>
-      <span className="flex items-center gap-2">
-        <span className={ok ? "text-emerald-hover" : "text-muted-foreground"}>{ok ? "✓" : "○"}</span>
-        <span>{label}</span>
-      </span>
-      <span className={`text-xs font-mono ${ok ? "text-emerald-hover" : "text-muted-foreground"}`}>{ok ? `+${points}` : `0 / ${points}`} pkt</span>
-    </div>
-  );
-}
-function FlagPill({ ok, label }: { ok: boolean; label: string }) {
-  return (
-    <span className={`rounded-full border px-2 py-0.5 ${ok ? "border-emerald-border bg-emerald-tint text-emerald-hover" : "border-muted bg-muted text-muted-foreground"}`}>
-      {ok ? "✓" : "○"} {label}
-    </span>
   );
 }

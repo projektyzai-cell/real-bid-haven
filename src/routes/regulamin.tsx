@@ -5,7 +5,7 @@ export const Route = createFileRoute("/regulamin")({
   head: () => ({
     meta: [
       { title: "Regulamin — Stay Safe" },
-      { name: "description", content: "Regulamin Portalu StaySafe — zasady korzystania, Auto-matching, Concierge, oceny i Paszport Najemcy." },
+      { name: "description", content: "Regulamin Portalu StaySafe — zasady korzystania, Auto-matching, Concierge, oceny i Paszport najemcy StaySafe." },
     ],
   }),
   component: RegulaminPage,
@@ -33,7 +33,7 @@ const CONTENT: Record<Lang, {
     sections: [
       { title: "§1. Postanowienia ogólne", body: (<ol className="list-decimal space-y-1 pl-6">
         <li>Właścicielem i administratorem Portalu StaySafe jest spółka <strong>Stay Safe sp. z o.o.</strong> z siedzibą w Warszawie (00-844), przy ul. Łuckiej 15, wpisana do rejestru przedsiębiorców Krajowego Rejestru Sądowego prowadzonego przez Sąd Rejonowy dla m.st. Warszawy w Warszawie, XII Wydział Gospodarczy Krajowego Rejestru Sądowego pod numerem KRS: <strong>0000607397</strong>, posiadająca numer NIP: <strong>5252651283</strong> (dalej: „Administrator").</li>
-        <li>Niniejszy Regulamin określa zasady korzystania z Portalu, w tym korzystania z systemu dopasowań (Auto-matching), usług Concierge, systemu wzajemnych ocen oraz Paszportu Najemcy.</li>
+        <li>Niniejszy Regulamin określa zasady korzystania z Portalu, w tym korzystania z systemu dopasowań (Auto-matching), usług Concierge, systemu wzajemnych ocen oraz Paszportu najemcy StaySafe.</li>
         <li>Portal stanowi platformę technologiczną ułatwiającą kojarzenie stron umów najmu (Najemców i Wynajmujących) oraz udostępniającą usługi wspierające proces najmu świadczone przez Partnerów Zewnętrznych.</li>
         <li>Administrator nie jest stroną umów najmu zawieranych między Użytkownikami.</li>
       </ol>) },
@@ -47,10 +47,10 @@ const CONTENT: Record<Lang, {
         <li>Portal umożliwia bezpośredni kontakt między Stronami (Najemcą i Wynajmującym).</li>
         <li>Po przekazaniu danych kontaktowych, każda ze Stron staje się niezależnym Administratorem danych osobowych drugiej strony i ponosi odpowiedzialność za ich przetwarzanie zgodnie z RODO.</li>
       </ol>) },
-      { title: "§4. System ocen, Paszport Najemcy i moderacja", body: (<ol className="list-decimal space-y-1 pl-6">
+      { title: "§4. System ocen, Paszport najemcy StaySafe i moderacja", body: (<ol className="list-decimal space-y-1 pl-6">
         <li>Portal udostępnia dwustronny system ocen (Najemca ocenia Wynajmującego/Nieruchomość, Wynajmujący ocenia Najemcę).</li>
         <li><strong>Mechanizm Double-Blind:</strong> w celu zapewnienia obiektywizmu, oceny są ukryte do momentu wystawienia oceny przez obie strony lub upływu 14 dni od daty zakończenia umowy najmu.</li>
-        <li><strong>Paszport Najemcy:</strong> jest to zestawienie reputacji użytkownika, oparte na średniej z ocen wystawionych przez Wynajmujących.</li>
+        <li><strong>Paszport najemcy StaySafe:</strong> jest to zestawienie reputacji użytkownika, oparte na średniej z ocen wystawionych przez Wynajmujących.</li>
         <li><strong>Moderacja:</strong> Administrator zastrzega sobie prawo do moderacji treści ocen. Użytkownik może złożyć wniosek o usunięcie oceny, jeśli ta jest nieprawdziwa, narusza dobra osobiste lub jest wynikiem działań o charakterze odwetowym. Administrator podejmuje decyzję o usunięciu oceny na podstawie analizy dowodów (np. potwierdzenia płatności, protokołów zdawczo-odbiorczych).</li>
       </ol>) },
       { title: "§5. Odpowiedzialność Administratora (wyłączenia)", body: (<ol className="list-decimal space-y-1 pl-6">
@@ -63,7 +63,7 @@ const CONTENT: Record<Lang, {
             <li>niewykonanie innych obowiązków wynikających z umowy najmu.</li>
           </ul>
         </li>
-        <li><strong>Charakter narzędzi weryfikacyjnych:</strong> mechanizmy takie jak Paszport Najemcy czy system ocen stanowią jedynie wsparcie dla Wynajmującego w procesie podejmowania decyzji o wyborze lokatora. Dane zawarte w Paszporcie Najemcy opierają się na subiektywnych ocenach innych użytkowników, dlatego nie mogą być traktowane jako gwarancja wypłacalności czy rzetelności Najemcy w przyszłości. Ostateczna decyzja o zawarciu umowy najmu należy wyłącznie do Wynajmującego i to on ponosi pełne ryzyko biznesowe związane z tym wyborem.</li>
+        <li><strong>Charakter narzędzi weryfikacyjnych:</strong> mechanizmy takie jak Paszport najemcy StaySafe czy system ocen stanowią jedynie wsparcie dla Wynajmującego w procesie podejmowania decyzji o wyborze lokatora. Dane zawarte w Paszporcie najemcy StaySafe opierają się na subiektywnych ocenach innych użytkowników, dlatego nie mogą być traktowane jako gwarancja wypłacalności czy rzetelności Najemcy w przyszłości. Ostateczna decyzja o zawarciu umowy najmu należy wyłącznie do Wynajmującego i to on ponosi pełne ryzyko biznesowe związane z tym wyborem.</li>
         <li>Administrator nie ponosi odpowiedzialności za jakiekolwiek szkody poniesione przez Wynajmującego w wyniku działań Najemcy, w tym za utracone korzyści.</li>
       </ol>) },
       { title: "§6. Obowiązki Użytkowników", body: (<ol className="list-decimal space-y-1 pl-6">

@@ -372,7 +372,7 @@ function NewRentalListing() {
               n: 2, icon: Target, title: "Automatyczny matching i paszporty",
               body: (
                 <>
-                  System natychmiast wysyła Twoją ofertę do bazy najemców szukających dokładnie takiego lokalu. W panelu zobaczysz profile zainteresowanych i ich <span className="text-gold">Paszport Najemcy StaySafe</span> — lub jednym kliknięciem poprosisz o jego wygenerowanie.
+                  System natychmiast wysyła Twoją ofertę do bazy najemców szukających dokładnie takiego lokalu. W panelu zobaczysz profile zainteresowanych i ich <span className="text-gold">Paszport najemcy StaySafe</span> — lub jednym kliknięciem poprosisz o jego wygenerowanie.
                 </>
               ),
             },
@@ -852,7 +852,7 @@ function NewRentalListing() {
           </label>
           <label className="flex items-start gap-3 text-sm">
             <Checkbox checked={flags.requires_passport} onCheckedChange={() => toggle("requires_passport")} className="mt-0.5" />
-            <span>Wymagam aktualnego <strong>Paszportu Najemcy StaySafe</strong>.</span>
+            <span>Wymagam aktualnego <strong>Paszportu najemcy StaySafe</strong>.</span>
           </label>
           <label className="flex items-start gap-3 text-sm">
             <Checkbox checked={flags.allows_modifications} onCheckedChange={() => toggle("allows_modifications")} className="mt-0.5" />

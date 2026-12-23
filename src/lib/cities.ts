@@ -42,7 +42,7 @@ const FEATURED_CITIES: Record<string, Omit<CitySeo, "seoDescription">> = {
       "Szukasz mieszkania do wynajęcia w Warszawie? Przeglądaj sprawdzone ogłoszenia bezpośrednio od właścicieli z weryfikacją najemcy przez Paszport StaySafe.",
     h1: "Mieszkania na wynajem w Warszawie",
     intro:
-      "Wynajem mieszkania w Warszawie nie musi wiązać się z ryzykiem. Na StaySafe znajdziesz sprawdzone ogłoszenia w stolicy z weryfikacją tożsamości i płynności finansowej Paszport Najemcy.",
+      "Wynajem mieszkania w Warszawie nie musi wiązać się z ryzykiem. Na StaySafe znajdziesz sprawdzone ogłoszenia w stolicy z weryfikacją tożsamości i płynności finansowej Paszport najemcy StaySafe.",
   },
   krakow: {
     slug: "krakow",
@@ -51,7 +51,7 @@ const FEATURED_CITIES: Record<string, Omit<CitySeo, "seoDescription">> = {
     cardTitle: "Mieszkania na wynajem Kraków",
     title: "Mieszkania na wynajem Kraków | Bezpieczny Najem StaySafe",
     description:
-      "Szukasz lokalu do wynajęcia w Krakowie? Wybierz bezpieczne oferty z Paszportem Najemcy StaySafe.",
+      "Szukasz lokalu do wynajęcia w Krakowie? Wybierz bezpieczne oferty z Paszportem najemcy StaySafe.",
     h1: "Mieszkania na wynajem w Krakowie",
     intro:
       "Znajdź idealne mieszkanie na wynajem w Krakowie. Portal StaySafe oferuje bezpieczny proces najmu, eliminując ryzyko oszustw.",
@@ -138,7 +138,7 @@ const FEATURED_CITIES: Record<string, Omit<CitySeo, "seoDescription">> = {
       "Szukasz mieszkania na wynajem w Łodzi? Sprawdź zweryfikowane lokale i kawalerki na platformie StaySafe.",
     h1: "Mieszkania na wynajem w Łodzi",
     intro:
-      "Wyjątkowe lokale i mieszkania na wynajem w Łodzi. Wynajmuj bezpośrednio od uczciwych właścicieli ze wsparciem Paszportu Najemcy.",
+      "Wyjątkowe lokale i mieszkania na wynajem w Łodzi. Wynajmuj bezpośrednio od uczciwych właścicieli ze wsparciem Paszportu najemcy StaySafe.",
   },
 };
 

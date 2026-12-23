@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { usePassportRefresh } from "@/hooks/use-passport-refresh";
 import { LeaseStageBar, leaseStage } from "@/components/LeaseStageBar";
 
 export const Route = createFileRoute("/_authenticated/najem/umowa/$transactionId")({
@@ -119,12 +120,15 @@ function ContractPage() {
     reload();
   }
 
+  const refreshPassport = usePassportRefresh();
+
   async function finalize() {
     if (!window.confirm("Potwierdzasz zawarcie umowy? Po potwierdzeniu obu stron oferta zostanie zamknięta.")) return;
     setFinalizing(true);
     const { data: res, error } = await supabase.rpc("finalize_lease" as never, { _transaction_id: transactionId } as never);
     setFinalizing(false);
     if (error) { toast.error(error.message); return; }
+    if (res === "completed") refreshPassport(transactionId);
     if (res === "completed") toast.success("Umowa zawarta obustronnie!");
     else toast.success("Potwierdzenie zapisane. Czekamy na drugą stronę.");
     reload();
@@ -269,6 +273,8 @@ function ContractDatesForm({
   const myConfirmed = role === "tenant" ? !!txn.tenant_dates_confirmed_at : role === "landlord" ? !!txn.landlord_dates_confirmed_at : false;
   const otherConfirmed = role === "tenant" ? !!txn.landlord_dates_confirmed_at : role === "landlord" ? !!txn.tenant_dates_confirmed_at : false;
 
+  const refreshPassport = usePassportRefresh();
+
   async function confirm() {
     if (!start || !end) { toast.error("Podaj datę rozpoczęcia i zakończenia najmu"); return; }
     setBusy(true);
@@ -277,6 +283,7 @@ function ContractDatesForm({
     } as never);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    if (data === "completed") refreshPassport(txn.id);
     if (data === "completed") toast.success("Umowa zawarta! Zobacz w Aktywnych umowach Stay Safe.");
     else toast.success("Twoje daty zapisane. Czekamy na drugą stronę.");
     onDone();

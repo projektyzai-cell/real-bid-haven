@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
+import { usePassportRefresh } from "@/hooks/use-passport-refresh";
 
 export type ReviewMode =
   | { role: "tenant"; contractId: string; landlordId: string; listingId: string | null }
@@ -85,6 +86,8 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
 
   const toggleTag = (tag: string) => setTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]);
 
+  const refreshPassport = usePassportRefresh();
+
   async function submit() {
     setBusy(true);
     try {
@@ -111,6 +114,7 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
       if (rows.length === 0) { toast.info("Nie ma nic do zapisania"); onClose(); return; }
       const { error } = await supabase.from("reviews" as never).insert(rows as never);
       if (error) throw error;
+      refreshPassport(mode.contractId);
       toast.success("Dziękujemy! Ocena zapisana — odsłonimy ją, gdy druga strona też oceni lub po 14 dniach od końca umowy.");
       onClose();
     } catch (e) {
@@ -166,7 +170,7 @@ export function ReviewDialog({ open, onClose, mode }: { open: boolean; onClose: 
             {mode.role === "landlord" && !existing.tenant && (
               <section>
                 <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-gold">Najemca</h3>
-                <p className="mb-2 text-xs text-muted-foreground">Ocena zasila Paszport Najemcy StaySafe.</p>
+                <p className="mb-2 text-xs text-muted-foreground">Ocena zasila Paszport najemcy StaySafe.</p>
                 <div className="space-y-2">
                   {Object.entries(TENANT_LABELS).map(([k, label]) => (
                     <Rating key={k} label={label} value={(t as any)[k]} onChange={(n) => setT({ ...t, [k]: n })} />

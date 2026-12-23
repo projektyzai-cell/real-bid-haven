@@ -10,7 +10,7 @@ export const Route = createFileRoute("/platnosc/status")({
   head: () => ({
     meta: [
       { title: "Status płatności — Stay Safe" },
-      { name: "description", content: "Potwierdzenie płatności za usługi Stay Safe: promowanie oferty, odnowienie Paszportu Najemcy i powiadomienia SMS." },
+      { name: "description", content: "Potwierdzenie płatności za usługi Stay Safe: promowanie oferty, odnowienie Paszportu najemcy StaySafe i powiadomienia SMS." },
       { property: "og:title", content: "Status płatności — Stay Safe" },
       { property: "og:description", content: "Potwierdzenie płatności za usługi Stay Safe." },
       { property: "og:type", content: "website" },

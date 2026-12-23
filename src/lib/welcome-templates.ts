@@ -16,7 +16,7 @@ Dzięki naszemu algorytmowi Smart Match będziesz otrzymywać oferty dopasowane 
 
 Dwie złote zasady maksymalnego bezpieczeństwa w StaySafe:
 
-1. Zawsze żądaj Paszportu: Każdy najemca na naszej platformie może wyrobić cyfrowy Paszport Najemcy. Zanim zaakceptujesz jakąkolwiek ofertę, stanowczo poproś lokatora o jego udostępnienie. To najprostsza i najskuteczniejsza selekcja rzetelnych ludzi.
+1. Zawsze żądaj Paszportu: Każdy najemca na naszej platformie może wyrobić cyfrowy Paszport najemcy StaySafe. Zanim zaakceptujesz jakąkolwiek ofertę, stanowczo poproś lokatora o jego udostępnienie. To najprostsza i najskuteczniejsza selekcja rzetelnych ludzi.
 
 2. Zatwierdź umowę w aplikacji: Skorzystaj z naszego intuicyjnego kreatora umów, a po podpisaniu dokumentów – koniecznie zatwierdź ten fakt w swoim panelu. Odblokujesz w ten sposób funkcję zgłaszania nieterminowości. Lokator, który spóźnia się z opłatami, natychmiast traci punkty w swoim Paszporcie, dzięki czemu wspólnie eliminujemy nieuczciwe osoby z rynku.
 
@@ -90,7 +90,7 @@ Wystarczy, że złożysz zapytanie o wyszukanie nieruchomości w swoim panelu Na
 
 Trzy kroki do bezpiecznego i wygodnego najmu ze StaySafe:
 
-1. Zyskaj przewagę z Paszportem: Właściciele znacznie chętniej rozmawiają i chcą wynajmować mieszkania osobom, które posiadają Paszport Najemcy StaySafe. Zanim uruchomisz wyszukiwanie, wygeneruj swój paszport w panelu – dzięki temu zyskasz dostęp do szerszej i znacznie lepszej oferty nieruchomości.
+1. Zyskaj przewagę z Paszportem: Właściciele znacznie chętniej rozmawiają i chcą wynajmować mieszkania osobom, które posiadają Paszport najemcy StaySafe. Zanim uruchomisz wyszukiwanie, wygeneruj swój paszport w panelu – dzięki temu zyskasz dostęp do szerszej i znacznie lepszej oferty nieruchomości.
 
 2. Chroń swoją kaucję: Po zawarciu umowy z Wynajmującym za pośrednictwem portalu StaySafe koniecznie zaakceptuj ten fakt w swoim panelu. Uruchomisz wtedy darmowy, cyfrowy Protokół Zdawczo-Odbiorczy z fotorelacją. Zrób zdjęcia każdego zakamarka. Będzie to Twój nienaruszalny dowód przy zakończeniu umowy, że nie ma podstaw do potencjalnych potrąceń kaucji przez Wynajmującego – co jest niestety dość popularną praktyką stosowaną w Polsce.
 
@@ -172,7 +172,7 @@ Niezależnie od tego, czy akurat działasz jako Wynajmujący, czy jako Najemca, 
 
 Twoje zasady maksymalnego bezpieczeństwa i wygody w StaySafe:
 
-1. Siła Paszportu Najemcy: Jako Wynajmujący zawsze żądaj cyfrowego Paszportu Najemcy przed akceptacją oferty – to najlepsza selekcja rzetelnych ludzi. Jako Najemca – wygeneruj swój Paszport od razu w panelu, aby zyskać zaufanie właścicieli i dostęp do szerszej oferty nieruchomości.
+1. Siła Paszportu najemcy StaySafe: Jako Wynajmujący zawsze żądaj cyfrowego Paszportu najemcy StaySafe przed akceptacją oferty – to najlepsza selekcja rzetelnych ludzi. Jako Najemca – wygeneruj swój Paszport od razu w panelu, aby zyskać zaufanie właścicieli i dostęp do szerszej oferty nieruchomości.
 
 2. Kreator Umów i Ochrona Kaucji: Wygeneruj umowę przez nasz kreator i zatwierdź jej zawarcie w portalu. Jako Wynajmujący zyskujesz opcję zgłaszania nieterminowości (co eliminuje złych lokatorów z rynku). Jako Najemca zyskujesz darmowy, cyfrowy Protokół Zdawczo-Odbiorczy z fotorelacją, który będzie Twoim nienaruszalnym dowodem i zabezpieczy Cię przed bezpodstawnym potrącaniem kaucji przy wyprowadzce.
 
