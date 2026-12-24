@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.writer_is_trusted() TO anon, authenticated;

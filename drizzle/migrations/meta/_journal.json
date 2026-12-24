@@ -85,6 +85,13 @@
       "when": 1798019314816,
       "tag": "0011_fix_lease_history_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798117006210,
+      "tag": "0012_grant_writer_is_trusted",
+      "breakpoints": true
     }
   ]
 }
