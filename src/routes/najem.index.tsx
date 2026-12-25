@@ -6,12 +6,10 @@ import { ShieldCheck, ArrowRight, Search, Sparkles, CheckCircle2, Magnet, FileSi
 import passportLogo from "@/assets/staysafe-passport-logo.png.asset.json";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPLN } from "@/lib/format";
 import { ListingReviewedBadge } from "@/components/ReviewBadges";
 import { CityConnector } from "@/components/CityConnector";
-import { toast } from "@/lib/notify";
 
 export const Route = createFileRoute("/najem/")({
   head: () => ({
@@ -208,38 +206,9 @@ function RoleCards() {
   );
 }
 
-/* ---------- Quick verify widget ---------- */
-type PassportLookup = {
-  display_name: string;
-  trusted_tenant_score: number;
-  verified_linkedin: boolean;
-  verified_income: boolean;
-  verified_past_contract: boolean;
-  verified_identity: boolean;
-  passport_expires_at: string | null;
-  is_expired: boolean;
-};
-
+/* ---------- Consent-based passport access ---------- */
 function QuickVerify() {
   const { t } = useTranslation();
-  const [q, setQ] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ serial: string; data: PassportLookup | null } | null>(null);
-
-  async function check() {
-    const trimmed = q.trim().toUpperCase();
-    if (!trimmed) return toast.error(t("home.quickVerifyEnter"));
-    setBusy(true);
-    const { data, error } = await supabase.rpc("lookup_passport", { _serial: trimmed });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    const row = (data as PassportLookup[] | null)?.[0] ?? null;
-    setResult({ serial: trimmed, data: row });
-  }
-
   return (
     <section aria-labelledby="quick-verify-title" className="container mx-auto px-4 py-8 sm:py-10">
       <div className="rounded-2xl border-2 border-emerald-border bg-emerald-tint p-5 shadow-card sm:p-6 lg:p-8">
@@ -251,70 +220,11 @@ function QuickVerify() {
             {t("home.quickVerifySub")}
           </p>
         </div>
-        <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="relative min-w-0">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value.toUpperCase())}
-              onKeyDown={(e) => e.key === "Enter" && check()}
-              aria-label={t("home.quickVerifyTitle")}
-              placeholder={t("home.quickVerifyPh")}
-              className="h-12 rounded-xl border-emerald-border bg-card pl-10 font-mono text-base uppercase"
-            />
-          </div>
-          <Button
-            onClick={check}
-            disabled={busy}
-            className="h-12 rounded-xl px-6 text-base font-bold md:shrink-0"
-          >
-            {busy ? t("home.quickVerifyChecking") : t("home.quickVerifyCheck")}
-          </Button>
-        </div>
+        <Button asChild className="mt-5 h-auto min-h-12 rounded-xl px-6 py-3 text-base font-bold whitespace-normal">
+          <Link to="/messages">{t("home.quickVerifyOpenChat")}</Link>
+        </Button>
       </div>
-      {result && (
-        <div className="mt-3 rounded-2xl border border-gold-border bg-card p-4 text-sm">
-          {!result.data ? (
-            <div className="text-muted-foreground">
-              {t("home.quickVerifyNone")} <span className="font-mono font-semibold text-foreground">{result.serial}</span>.
-            </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-foreground">{result.data.display_name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{result.serial}</span>
-                  {result.data.is_expired ? (
-                    <span className="rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase text-destructive">
-                      {t("home.badgeExpired")}
-                    </span>
-                  ) : (
-                    <span className="rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
-                      {t("home.badgeActive")}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-                  <VBadge ok={result.data.verified_linkedin} label={t("home.vSocial")} />
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("home.score")}</div>
-                <div className="text-2xl font-black text-gold">{result.data.trusted_tenant_score}<span className="text-sm text-muted-foreground">/100</span></div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
     </section>
-  );
-}
-
-function VBadge({ ok, label }: { ok: boolean; label: string }) {
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold uppercase tracking-wide ${ok ? "border-gold-border bg-gold-tint text-gold" : "border-border bg-card text-muted-foreground"}`}>
-      {ok ? "✓" : "·"} {label}
-    </span>
   );
 }
 

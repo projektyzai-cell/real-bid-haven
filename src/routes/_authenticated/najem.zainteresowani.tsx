@@ -11,6 +11,7 @@ import { formatPLN } from "@/lib/format";
 import { RateLeaseDialog } from "@/components/RateLeaseDialog";
 import { SharedPassportDialog } from "@/components/SharedPassportDialog";
 import { LeaseStageBar } from "@/components/LeaseStageBar";
+import { passportFromView } from "@/lib/passport-presentation";
 
 export const Route = createFileRoute("/_authenticated/najem/zainteresowani")({
   head: () => ({ meta: [{ title: "Zainteresowani najemcy — StaySafe" }] }),
@@ -64,14 +65,26 @@ function InterestedTenantsPage() {
       const txns = (data ?? []) as Txn[];
 
       // Hydrate passport + listing snippets in parallel
-      const serials = Array.from(new Set(txns.map((t) => t.passport_serial_snapshot).filter(Boolean))) as string[];
+      const sharedTxns = txns.filter((t) => t.passport_shared_at);
       const listingIds = Array.from(new Set(txns.map((t) => t.listing_id).filter(Boolean))) as string[];
 
       const [passports, listings] = await Promise.all([
         Promise.all(
-          serials.map(async (s) => {
-            const { data } = await supabase.rpc("lookup_passport", { _serial: s });
-            return [s, (data as PassportInfo[] | null)?.[0] ?? null] as const;
+          sharedTxns.map(async (t) => {
+            const { data, error } = await supabase.rpc("get_shared_passport_view", { _transaction_id: t.id });
+            if (error) throw error;
+            if (!data) return [t.id, null] as const;
+            const passport = passportFromView(data);
+            return [t.id, {
+              display_name: passport.displayName,
+              trusted_tenant_score: passport.score,
+              verified_linkedin: Object.values(passport.socials).includes("approved"),
+              verified_income: false,
+              verified_past_contract: false,
+              verified_identity: false,
+              passport_expires_at: passport.expiresAt,
+              is_expired: !passport.expiresAt || new Date(passport.expiresAt) < new Date(),
+            } satisfies PassportInfo] as const;
           }),
         ),
         listingIds.length
@@ -83,7 +96,7 @@ function InterestedTenantsPage() {
       const listingMap = new Map((listings.data ?? []).map((l) => [l.id, l]));
       return txns.map((t) => ({
         ...t,
-        passport: t.passport_serial_snapshot ? passportMap.get(t.passport_serial_snapshot) ?? null : null,
+        passport: passportMap.get(t.id) ?? null,
         listing: t.listing_id ? listingMap.get(t.listing_id) ?? null : null,
       }));
     },

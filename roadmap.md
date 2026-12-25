@@ -46,3 +46,5 @@
 - [x] Paszport najemcy StaySafe: nowy wniosek bez PESEL-u i dokumentów, karta i PDF z trzema belkami, punktacja 100 pkt — karta, PDF i formularz sprawdzone w podglądzie
 - [x] Panel administratora paszportów (wagi z sumą 100, kolejka profili społecznościowych, wnioski o zmianę nazwiska, audyt punktów) — sprawdzone na koncie testowym
 - [x] Wydany paszport zablokowany przed samodzielną zmianą; naprawione nadawanie numeru paszportu i zapis własnego profilu
+
+- [x] Publiczne sprawdzanie paszportu bez ujawniania danych ani istnienia; dostęp rozmówcy tylko po zgodzie najemcy — testy ról w bazie i publiczne wywołanie w przeglądarce przeszły
