@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
-  computePassportScore, scoreGroupTotals, scoreWeightsTotal, DEFAULT_SCORE_WEIGHTS, type ScoreInput,
+  computePassportScore, scoreGroupTotals, scoreWeightsTotal, scoreConfigErrors, DEFAULT_SCORE_WEIGHTS, DEFAULT_SCORE_PARAMS, type ScoreInput,
 } from "../src/lib/trust-score";
 import { passportFromView, passportSocialChips, passportDeclarationTags } from "../src/lib/passport-presentation";
 
@@ -17,6 +17,35 @@ const full: ScoreInput = {
 const earned = (input: ScoreInput, code: string) => computePassportScore(input).lines.find((line) => line.code === code)?.earned;
 
 describe("100-point passport score", () => {
+  test("admin can redistribute 100 points and the engine uses the new weights", () => {
+    const weights = { ...DEFAULT_SCORE_WEIGHTS, "H-03": 4, "H-04": 1 };
+    expect(scoreConfigErrors(weights, DEFAULT_SCORE_PARAMS)).toEqual([]);
+    expect(computePassportScore({ ...empty, hasPhoto: true }, weights).total).toBe(4);
+    expect(computePassportScore(full, weights).total).toBe(100);
+  });
+  test("admin thresholds change the awarded points", () => {
+    const params = { ...DEFAULT_SCORE_PARAMS, firstLeasePoints: 6, minAvgLeaseDays: 365, ratingThreshold: 9, externalSinglePoints: 2 };
+    expect(scoreConfigErrors(DEFAULT_SCORE_WEIGHTS, params)).toEqual([]);
+    const score = computePassportScore({ ...empty, completedLeases: 1, avgLeaseDays: 180, avgRating: 8, externalLeases: 1 }, DEFAULT_SCORE_WEIGHTS, params);
+    expect(score.lines.find((line) => line.code === "B1-01")?.earned).toBe(6);
+    expect(score.lines.find((line) => line.code === "B1-02")?.earned).toBe(0);
+    expect(score.lines.find((line) => line.code === "B1-04")?.earned).toBe(0);
+    expect(score.lines.find((line) => line.code === "B1-05")?.earned).toBe(2);
+  });
+  test("rejects a total other than 100", () => {
+    expect(scoreConfigErrors({ ...DEFAULT_SCORE_WEIGHTS, "H-03": 3 }, DEFAULT_SCORE_PARAMS)).toContain("Suma wag musi wynosić dokładnie 100 pkt.");
+  });
+  test("informational fields cannot consume scoring weights", () => {
+    expect(scoreConfigErrors({ ...DEFAULT_SCORE_WEIGHTS, "H-01": 2, "H-03": 0 }, DEFAULT_SCORE_PARAMS)).toContain("Pola informacyjne pozostają bez punktów.");
+  });
+  test("rejects missing criteria rather than silently replacing them with defaults", () => {
+    const { "H-03": _photo, ...incomplete } = DEFAULT_SCORE_WEIGHTS;
+    expect(scoreConfigErrors(incomplete, DEFAULT_SCORE_PARAMS)).toContain("Podaj wagi wszystkich kryteriów punktacji.");
+  });
+  test("partial awards cannot exceed the corresponding weight", () => {
+    expect(scoreConfigErrors(DEFAULT_SCORE_WEIGHTS, { ...DEFAULT_SCORE_PARAMS, firstLeasePoints: 16 })).toContain("Punkty za pierwszą umowę nie mogą przekraczać wagi liczby umów.");
+    expect(scoreConfigErrors(DEFAULT_SCORE_WEIGHTS, { ...DEFAULT_SCORE_PARAMS, externalSinglePoints: 7 })).toContain("Punkty za jeden najem poza portalem nie mogą przekraczać wagi najmów poza portalem.");
+  });
   test("weights add up to 5 + 53 + 16 + 26 = 100", () => {
     expect(scoreGroupTotals(DEFAULT_SCORE_WEIGHTS)).toEqual({ header: 5, history: 53, social: 16, declarations: 26 });
     expect(scoreWeightsTotal(DEFAULT_SCORE_WEIGHTS)).toBe(100);

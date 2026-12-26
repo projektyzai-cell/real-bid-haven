@@ -48,3 +48,5 @@
 - [x] Wydany paszport zablokowany przed samodzielną zmianą; naprawione nadawanie numeru paszportu i zapis własnego profilu
 
 - [x] Publiczne sprawdzanie paszportu bez ujawniania danych ani istnienia; dostęp rozmówcy tylko po zgodzie najemcy — testy ról w bazie i publiczne wywołanie w przeglądarce przeszły
+
+- [ ] Wyraźne wejście do silnika punktacji, bezpieczna edycja wag i progów oraz testy panelu administratora

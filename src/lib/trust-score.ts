@@ -136,6 +136,36 @@ export function scoreWeightsTotal(weights: ScoreWeights): number {
   return Math.round((totals.header + totals.history + totals.social + totals.declarations) * 100) / 100;
 }
 
+/** Shared by the editor and the server: informational facts cannot earn points. */
+export function scoreConfigErrors(items: Record<string, number>, params: ScoreParams): string[] {
+  const errors: string[] = [];
+  if (Object.keys(items).length !== SCORE_ITEMS.length || SCORE_ITEMS.some((item) => !(item.code in items))) {
+    errors.push("Podaj wagi wszystkich kryteriów punktacji.");
+  }
+  if (Object.values(items).some((value) => !Number.isFinite(value) || value < 0 || value > 100)) {
+    errors.push("Każda waga musi mieścić się w przedziale od 0 do 100 pkt.");
+  }
+  if (SCORE_ITEMS.some((item) => item.points === 0 && items[item.code] !== 0)) {
+    errors.push("Pola informacyjne pozostają bez punktów.");
+  }
+  if (SCORE_ITEMS.reduce((sum, item) => sum + (items[item.code] ?? 0), 0) !== SCORE_TOTAL) {
+    errors.push("Suma wag musi wynosić dokładnie 100 pkt.");
+  }
+  if (!Number.isFinite(params.ratingThreshold) || params.ratingThreshold < 1 || params.ratingThreshold > 10) {
+    errors.push("Próg średniej ocen musi mieścić się w przedziale od 1 do 10.");
+  }
+  if (!Number.isFinite(params.minAvgLeaseDays) || params.minAvgLeaseDays < 0 || params.minAvgLeaseDays > 3650) {
+    errors.push("Próg długości umów musi mieścić się w przedziale od 0 do 3650 dni.");
+  }
+  if (!Number.isFinite(params.firstLeasePoints) || params.firstLeasePoints < 0 || params.firstLeasePoints > (items["B1-01"] ?? 0)) {
+    errors.push("Punkty za pierwszą umowę nie mogą przekraczać wagi liczby umów.");
+  }
+  if (!Number.isFinite(params.externalSinglePoints) || params.externalSinglePoints < 0 || params.externalSinglePoints > (items["B1-05"] ?? 0)) {
+    errors.push("Punkty za jeden najem poza portalem nie mogą przekraczać wagi najmów poza portalem.");
+  }
+  return errors;
+}
+
 const EMPLOYMENT_SOURCES = ["uop", "zlecenie", "dzielo", "dzialalnosc"];
 
 export function computePassportScore(

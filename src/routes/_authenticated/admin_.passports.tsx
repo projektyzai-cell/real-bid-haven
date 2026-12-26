@@ -17,13 +17,22 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   SCORE_GROUPS, SCORE_ITEMS, SCORE_TOTAL, DEFAULT_SCORE_WEIGHTS, DEFAULT_SCORE_PARAMS,
-  scoreGroupTotals, scoreWeightsTotal, type ScoreParams, type ScoreWeights,
+  scoreGroupTotals, scoreWeightsTotal, scoreConfigErrors, type ScoreParams, type ScoreWeights,
 } from "@/lib/trust-score";
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({ u: z.string().optional() });
 
 export const Route = createFileRoute("/_authenticated/admin_/passports")({
+  head: () => ({ meta: [
+    { title: "Silnik punktacji paszportu | StaySafe" },
+    { name: "description", content: "Ustawienia wag i progów punktacji Paszportu najemcy StaySafe." },
+    { property: "og:title", content: "Silnik punktacji paszportu | StaySafe" },
+    { property: "og:description", content: "Panel administratora punktacji paszportów." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   validateSearch: searchSchema,
   beforeLoad: async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -122,29 +131,39 @@ function WeightsManager() {
 
   const totals = scoreGroupTotals(weights);
   const sum = scoreWeightsTotal(weights);
-  const valid = sum === SCORE_TOTAL;
+  const errors = scoreConfigErrors(weights, params);
+  const valid = errors.length === 0;
+  const canEdit = q.data?.canEdit === true;
 
   const save = useMutation({
     mutationFn: () => update({ data: { items: weights, params } }),
     onSuccess: (result) => {
-      toast.success(`Wagi zapisane. Przeliczono paszporty: ${result.recalculated}.`);
+      if (result.failed) toast.warning(`Wagi zapisano. Przeliczono: ${result.recalculated}, nie przeliczono: ${result.failed}. Zapisz ponownie, aby ponowić przeliczenie.`);
+      else toast.success(`Wagi zapisane. Przeliczono paszporty: ${result.recalculated}.`);
       void qc.invalidateQueries({ queryKey: ["passport-score-config"] });
       void qc.invalidateQueries({ queryKey: ["admin-passport-apps"] });
       void qc.invalidateQueries({ queryKey: ["admin-passport-audit"] });
+      void qc.invalidateQueries({ queryKey: ["my-passport"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
+  if (q.isPending) return <Card className="mt-6 rounded-2xl p-5"><p role="status">Wczytuję ustawienia punktacji…</p></Card>;
+  if (q.isError) return <Card className="mt-6 rounded-2xl p-5"><p role="alert" className="text-destructive">Nie udało się wczytać wag. Zmiany są zablokowane.</p><Button variant="outline" className="mt-3" onClick={() => void q.refetch()}>Spróbuj ponownie</Button></Card>;
+
   return (
-    <Card className="mt-6 rounded-2xl p-5">
+    <Card className="mt-6 rounded-2xl p-5" data-testid="score-engine">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Wagi punktacji</h2>
+        <h2 className="text-xl font-semibold">Silnik punktacji paszportu</h2>
         <div className={cn("rounded-full border px-3 py-1 text-sm font-bold", valid ? "border-emerald-border bg-emerald-tint text-emerald-hover" : "border-destructive-border bg-destructive-soft text-destructive")}
           role="status" data-testid="weights-sum">
           Suma: {sum} / {SCORE_TOTAL} pkt
         </div>
       </div>
-      {!valid && <p className="mt-2 text-sm text-destructive">Suma wag musi wynosić dokładnie 100 pkt, aby zapisać zmiany.</p>}
+      <p className="mt-2 text-sm text-muted-foreground">Ustal, ile punktów najemca otrzyma za każde kryterium. Wagi to maksymalne punkty, a progi określają warunki ich przyznania. Wynik paszportu wynosi od 0 do 100 pkt.</p>
+      {!canEdit && <p className="mt-2 text-sm text-muted-foreground">Masz dostęp tylko do odczytu. Wagi może zmieniać administrator.</p>}
+      {!!errors.length && <ul role="alert" className="mt-3 space-y-1 text-sm text-destructive">{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+      <fieldset disabled={!canEdit || save.isPending} className="min-w-0">
       <div className="mt-4 grid gap-5 lg:grid-cols-2">
         {SCORE_GROUPS.map((group) => (
           <section key={group.id} className="rounded-xl border border-border p-4">
@@ -157,17 +176,18 @@ function WeightsManager() {
                 <div key={item.code} className="grid grid-cols-[auto_minmax(0,1fr)_5rem] items-center gap-3">
                   <span className="w-12 font-mono text-xs font-bold text-muted-foreground">{item.code}</span>
                   <Label htmlFor={`w-${item.code}`} className="min-w-0 text-sm font-normal">{item.label}</Label>
-                  <Input id={`w-${item.code}`} type="number" min={0} max={100} step="1" value={weights[item.code]}
+                  <Input id={`w-${item.code}`} type="number" min={0} max={100} step="1" value={weights[item.code]} disabled={item.points === 0}
                     onChange={(e) => { setWeights((w) => ({ ...w, [item.code]: Math.max(0, Number(e.target.value) || 0) })); setDirty(true); }}
                     className="h-9 text-right" />
                 </div>
               ))}
             </div>
+            <p className="mt-3 text-xs text-muted-foreground">Zapisana waga sekcji: {q.data ? scoreGroupTotals(q.data.weights)[group.id] : 0} pkt. Pola informacyjne pozostają bez punktów.</p>
           </section>
         ))}
       </div>
       <section className="mt-5 rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-bold">Progi</h3>
+        <h3 className="mb-3 text-sm font-bold">Progi przyznawania punktów</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           {PARAM_FIELDS.map((field) => (
             <div key={field.key} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3">
@@ -180,13 +200,15 @@ function WeightsManager() {
         </div>
       </section>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button disabled={!dirty || !valid || save.isPending} onClick={() => save.mutate()}>
-          {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Zapisz wagi
+        <Button disabled={!dirty || !valid || !canEdit || save.isPending} onClick={() => save.mutate()}>
+          {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {save.isPending ? "Zapisuję i przeliczam…" : "Zapisz wagi i przelicz paszporty"}
         </Button>
         <Button variant="ghost" onClick={() => { setWeights(DEFAULT_SCORE_WEIGHTS); setParams(DEFAULT_SCORE_PARAMS); setDirty(true); }}>
           Przywróć wartości domyślne
         </Button>
+        <Button variant="outline" disabled={!dirty} onClick={() => { if (q.data) { setWeights(q.data.weights); setParams(q.data.params); setDirty(false); } }}>Cofnij niezapisane zmiany</Button>
       </div>
+      </fieldset>
       <p className="mt-2 text-xs text-muted-foreground">Po zapisaniu wszystkie wydane paszporty są przeliczane według nowych wag.</p>
     </Card>
   );
@@ -197,6 +219,8 @@ function WeightsManager() {
 type Channel = "linkedin" | "instagram" | "facebook";
 
 function SocialQueue() {
+  const getConfig = useServerFn(getScoreConfig);
+  const config = useQuery({ queryKey: ["passport-score-config"], queryFn: () => getConfig() });
   const list = useServerFn(listSocialQueue);
   const decide = useServerFn(decideSocialProfile);
   const qc = useQueryClient();
@@ -215,14 +239,14 @@ function SocialQueue() {
   const items = (q.data ?? []).flatMap((row) => {
     const name = row.first_name && row.last_name ? `${row.first_name} ${row.last_name}` : (row.display_name ?? "—");
     const channels: { channel: Channel; label: string; points: number; handle: string | null; url: string | null; status: string | null; note?: string }[] = [
-      { channel: "linkedin", label: "LinkedIn", points: 8, handle: row.linkedin_url, url: row.linkedin_url, status: row.linkedin_review_status },
+      { channel: "linkedin", label: "LinkedIn", points: config.data?.weights["B2-01"] ?? 8, handle: row.linkedin_url, url: row.linkedin_url, status: row.linkedin_review_status },
       {
-        channel: "instagram", label: "Instagram", points: 4, handle: row.instagram_username ? `@${row.instagram_username}` : null,
+        channel: "instagram", label: "Instagram", points: config.data?.weights["B2-02"] ?? 4, handle: row.instagram_username ? `@${row.instagram_username}` : null,
         url: row.instagram_username ? `https://instagram.com/${encodeURIComponent(row.instagram_username)}` : null,
         status: row.instagram_review_status,
         ...(row.instagram_account_created_at ? { note: `Konto utworzone (deklaracja): ${new Date(row.instagram_account_created_at).toLocaleDateString("pl-PL")}` } : {}),
       },
-      { channel: "facebook", label: "Facebook", points: 4, handle: row.social_facebook_url, url: row.social_facebook_url, status: row.facebook_review_status },
+      { channel: "facebook", label: "Facebook", points: config.data?.weights["B2-03"] ?? 4, handle: row.social_facebook_url, url: row.social_facebook_url, status: row.facebook_review_status },
     ];
     return channels.filter((c) => c.status === "pending" && c.handle).map((c) => ({ ...c, userId: row.id, name, serial: row.passport_serial }));
   });

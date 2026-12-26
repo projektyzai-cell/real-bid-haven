@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { loadScoreConfig, recomputePassportScore } from "@/lib/passport-score.server";
-import { normalizeScoreConfig, scoreWeightsTotal, SCORE_TOTAL } from "@/lib/trust-score";
+import { normalizeScoreConfig, scoreConfigErrors } from "@/lib/trust-score";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase
@@ -206,7 +206,10 @@ export const getScoreConfig = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context as any);
-    return loadScoreConfig();
+    const { data: roles, error } = await context.supabase.from("user_roles")
+      .select("role").eq("user_id", context.userId).eq("role", "admin");
+    if (error) throw new Error("Nie udało się sprawdzić uprawnień do edycji wag.");
+    return { ...(await loadScoreConfig()), canEdit: !!roles?.length };
   });
 
 const weightValue = z.number().min(0).max(100);
@@ -224,28 +227,37 @@ export const updateScoreConfig = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context as any);
+    const errors = scoreConfigErrors(data.items, data.params);
+    if (errors.length) throw new Error(errors.join(" "));
     const config = normalizeScoreConfig(data);
-    if (scoreWeightsTotal(config.weights) !== SCORE_TOTAL) throw new Error("Suma wag musi wynosić dokładnie 100 pkt.");
-    if (config.params.externalSinglePoints > config.weights["B1-05"]) {
-      throw new Error("Punkty za jeden najem poza portalem nie mogą przekraczać wagi B1-05.");
-    }
-    if (config.params.firstLeasePoints > config.weights["B1-01"]) {
-      throw new Error("Punkty za pierwszą umowę nie mogą przekraczać wagi B1-01.");
-    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("trust_score_weights").update({
       passport_weights: { items: config.weights, params: config.params },
       updated_at: new Date().toISOString(),
       updated_by: (context as any).userId,
-    }).eq("singleton", true);
+    }).eq("singleton", true).select("id").single();
     if (error) throw new Error(error.message);
 
     // Issued passports follow the new weights straight away.
-    const { data: issued } = await supabaseAdmin.from("profiles")
-      .select("id").eq("passport_application_status", "approved").not("passport_serial", "is", null).limit(1000);
-    const ids = (issued ?? []).map((row) => row.id);
-    for (let i = 0; i < ids.length; i += 10) {
-      await Promise.all(ids.slice(i, i + 10).map((id) => recomputePassportScore(id, config)));
+    let lastId: string | undefined;
+    let recalculated = 0;
+    let failed = 0;
+    for (;;) {
+      let query = supabaseAdmin.from("profiles").select("id")
+        .eq("passport_application_status", "approved").not("passport_serial", "is", null)
+        .order("id").limit(50);
+      if (lastId) query = query.gt("id", lastId);
+      const { data: issued, error: readError } = await query;
+      if (readError) throw new Error("Wagi zapisano, ale nie udało się wczytać paszportów do przeliczenia. Zapisz ponownie, aby ponowić przeliczenie.");
+      if (!issued?.length) break;
+      for (let i = 0; i < issued.length; i += 4) {
+        const results = await Promise.allSettled(issued.slice(i, i + 4).map((row) => recomputePassportScore(row.id, config)));
+        for (const result of results) {
+          if (result.status === "fulfilled" && result.value) recalculated++;
+          else failed++;
+        }
+      }
+      lastId = issued[issued.length - 1]?.id;
     }
-    return { recalculated: ids.length };
+    return { recalculated, failed };
   });

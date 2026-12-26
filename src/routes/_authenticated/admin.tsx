@@ -359,6 +359,13 @@ function PassportsListTab() {
   const approved = (q.data ?? []).filter((r: any) => r.passport_application_status === "approved");
   return (
     <Card className="rounded-2xl p-6 space-y-3">
+      <div className="grid gap-4 rounded-xl border border-emerald-border bg-emerald-tint p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div>
+          <h2 className="text-lg font-semibold">Silnik punktacji paszportu</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Zmieniaj wagi i progi, które wyliczają wynik paszportu w skali 0–100 pkt.</p>
+        </div>
+        <Button asChild className="h-auto min-h-11 whitespace-normal"><Link to="/admin/passports">Zarządzaj wagami punktacji</Link></Button>
+      </div>
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Wydane paszporty ({approved.length})</h2>
         <Link to="/admin" search={{ tab: "stats" }} className="text-xs font-semibold uppercase tracking-wider text-gold hover:opacity-80">
