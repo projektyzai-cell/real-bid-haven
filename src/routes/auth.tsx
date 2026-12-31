@@ -11,7 +11,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTRACTOR_SERVICES, CONTRACTOR_CITIES } from "@/lib/contractor-constants";
-import { lovable } from "@/integrations/lovable";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { safeAuthRedirect } from "@/lib/auth-redirect";
 import { classifyError } from "@/lib/friendly-error";
@@ -131,22 +130,26 @@ function AuthPage() {
     setGoogleLoading(true);
     if (signup) sessionStorage.setItem("staysafe-google-terms", "accepted");
     else sessionStorage.removeItem("staysafe-google-terms");
-    try {
+        try {
       const callback = new URL("/auth", window.location.origin);
       callback.searchParams.set("redirect", redirectTo);
-      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: callback.href });
-      if (result.error) {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: callback.href,
+        },
+      });
+      if (error) {
         sessionStorage.removeItem("staysafe-google-terms");
         toast.error(t("auth.googleError"));
-        return;
+        setGoogleLoading(false);
       }
-      if (result.redirected) return;
     } catch {
       sessionStorage.removeItem("staysafe-google-terms");
       toast.error(t("auth.googleError"));
-    } finally {
       setGoogleLoading(false);
     }
+
   }
 
   async function signIn(e: React.FormEvent) {
