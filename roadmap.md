@@ -50,3 +50,5 @@
 - [x] Publiczne sprawdzanie paszportu bez ujawniania danych ani istnienia; dostęp rozmówcy tylko po zgodzie najemcy — testy ról w bazie i publiczne wywołanie w przeglądarce przeszły
 
 - [x] Wyraźne wejście do silnika punktacji, bezpieczna edycja wag i progów — 49 testów przechodzi; panel administratora i odczyt weryfikatora sprawdzone, rzeczywistych wag nie zmieniano
+
+- [x] Uproszczenie stron korzyści i paszportu oraz usunięcie nieaktualnych opisów dokumentów dochodowych i tożsamości — komputer, telefon i przełączanie PL/EN/UK sprawdzone

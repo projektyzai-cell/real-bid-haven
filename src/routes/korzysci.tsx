@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import {
-  KeyRound, Building2, ShieldCheck, Clock, Wallet, Users,
-  Search, Star, FileCheck2, BellOff, MessageCircle, ArrowRight, CheckCircle2,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/korzysci")({
   head: () => ({
     meta: [
       { title: "Korzyści dla Wynajmującego i Najemcy — Stay Safe" },
-      { name: "description", content: "Stay Safe daje wynajmującym zweryfikowanych najemców, a najemcom — dopasowane oferty i transparentny Paszport." },
+      { name: "description", content: "Korzyści dla obu stron najmu: dopasowane oferty, czat, umowy i Paszport najemcy udostępniany za zgodą." },
       { property: "og:title", content: "Korzyści dla Wynajmującego i Najemcy — Stay Safe" },
-      { property: "og:description", content: "Wzajemne korzyści: bezpieczeństwo, czas, jakość dopasowań." },
+      { property: "og:description", content: "Wzajemne korzyści: dopasowane oferty, komunikacja i reputacja po najmie." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: KorzysciPage,
@@ -21,21 +20,21 @@ function KorzysciPage() {
   const { t } = useTranslation();
 
   const landlord = [
-    { icon: ShieldCheck, title: t("benefits.l1t"), text: t("benefits.l1") },
-    { icon: BellOff, title: t("benefits.l2t"), text: t("benefits.l2") },
-    { icon: Clock, title: t("benefits.l3t"), text: t("benefits.l3") },
-    { icon: Star, title: t("benefits.l4t"), text: t("benefits.l4") },
+    { title: t("benefits.l1t"), text: t("benefits.l1") },
+    { title: t("benefits.l2t"), text: t("benefits.l2") },
+    { title: t("benefits.l3t"), text: t("benefits.l3") },
+    { title: t("benefits.l4t"), text: t("benefits.l4") },
   ];
   const tenant = [
-    { icon: Search, title: t("benefits.t1t"), text: t("benefits.t1") },
-    { icon: ShieldCheck, title: t("benefits.t2t"), text: t("benefits.t2") },
-    { icon: FileCheck2, title: t("benefits.t3t"), text: t("benefits.t3") },
-    { icon: Wallet, title: t("benefits.t4t"), text: t("benefits.t4") },
+    { title: t("benefits.t1t"), text: t("benefits.t1") },
+    { title: t("benefits.t2t"), text: t("benefits.t2") },
+    { title: t("benefits.t3t"), text: t("benefits.t3") },
+    { title: t("benefits.t4t"), text: t("benefits.t4") },
   ];
   const shared = [
-    { icon: MessageCircle, title: t("benefits.s1t"), text: t("benefits.s1") },
-    { icon: Star, title: t("benefits.s2t"), text: t("benefits.s2") },
-    { icon: Users, title: t("benefits.s3t"), text: t("benefits.s3") },
+    { title: t("benefits.s1t"), text: t("benefits.s1") },
+    { title: t("benefits.s2t"), text: t("benefits.s2") },
+    { title: t("benefits.s3t"), text: t("benefits.s3") },
   ];
   const rows: [string, string, string][] = [
     [t("benefits.r1a"), t("benefits.r1b"), t("benefits.r1c")],
@@ -53,27 +52,21 @@ function KorzysciPage() {
           {t("benefits.title")}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
-          {t("benefits.subPre")} <span className="text-gold font-semibold">{t("benefits.subLandlord")}</span> {t("benefits.subAnd")}{" "}
-          <span className="text-gold font-semibold">{t("benefits.subTenant")}</span> {t("benefits.subPost")}
+          {t("benefits.subPre")} <span className="text-emerald font-semibold">{t("benefits.subLandlord")}</span> {t("benefits.subAnd")}{" "}
+          <span className="text-emerald font-semibold">{t("benefits.subTenant")}</span> {t("benefits.subPost")}
         </p>
       </div>
 
       {/* Two-column landlord vs tenant */}
       <section className="mt-12 grid gap-6 lg:grid-cols-2">
         {/* Landlord */}
-        <div className="relative rounded-3xl border-2 border-gold-border bg-gradient-to-br from-card/80 to-card/40 p-6 transition hover:border-gold-border">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl border border-gold-border bg-gold-tint">
-              <Building2 className="h-6 w-6 text-gold" />
-            </div>
             <h2 className="text-2xl font-bold uppercase tracking-tight">{t("benefits.landlordTitle")}</h2>
           </div>
-          <ul className="mt-6 space-y-4">
-            {landlord.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-gold-border bg-background">
-                  <Icon className="h-4 w-4 text-gold" />
-                </div>
+          <ul className="mt-6 divide-y divide-border">
+            {landlord.map(({ title, text }) => (
+              <li key={title} className="py-4 first:pt-0">
                 <div>
                   <div className="font-semibold">{title}</div>
                   <p className="text-sm text-muted-foreground">{text}</p>
@@ -81,25 +74,19 @@ function KorzysciPage() {
               </li>
             ))}
           </ul>
-          <Link to="/najem/nowa-oferta" className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-gold-border bg-gold-tint px-4 py-2 text-sm font-bold uppercase tracking-wide text-gold transition hover:bg-primary hover:text-primary-foreground">
+          <Link to="/najem/nowa-oferta" className="mt-6 inline-flex items-center gap-2 rounded-xl border border-emerald-border bg-emerald-tint px-4 py-2 text-sm font-bold uppercase tracking-wide text-emerald transition hover:bg-primary hover:text-primary-foreground">
             {t("benefits.ctaListing")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
         {/* Tenant */}
-        <div className="relative rounded-3xl border-2 border-gold-border bg-gradient-to-br from-card/80 to-card/40 p-6 transition hover:border-gold-border">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl border border-gold-border bg-gold-tint">
-              <KeyRound className="h-6 w-6 text-gold" />
-            </div>
             <h2 className="text-2xl font-bold uppercase tracking-tight">{t("benefits.tenantTitle")}</h2>
           </div>
-          <ul className="mt-6 space-y-4">
-            {tenant.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-gold-border bg-background">
-                  <Icon className="h-4 w-4 text-gold" />
-                </div>
+          <ul className="mt-6 divide-y divide-border">
+            {tenant.map(({ title, text }) => (
+              <li key={title} className="py-4 first:pt-0">
                 <div>
                   <div className="font-semibold">{title}</div>
                   <p className="text-sm text-muted-foreground">{text}</p>
@@ -107,7 +94,7 @@ function KorzysciPage() {
               </li>
             ))}
           </ul>
-          <Link to="/najem/paszport" className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-gold-border bg-gold-tint px-4 py-2 text-sm font-bold uppercase tracking-wide text-gold transition hover:bg-primary hover:text-primary-foreground">
+          <Link to="/najem/paszport" className="mt-6 inline-flex items-center gap-2 rounded-xl border border-emerald-border bg-emerald-tint px-4 py-2 text-sm font-bold uppercase tracking-wide text-emerald transition hover:bg-primary hover:text-primary-foreground">
             {t("benefits.ctaPassport")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -117,12 +104,9 @@ function KorzysciPage() {
       <section className="mt-14">
         <h2 className="text-center text-2xl font-bold tracking-tight">{t("benefits.sharedTitle")}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {shared.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border border-border bg-card p-5 text-center">
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-gold-border bg-gold-tint">
-                <Icon className="h-5 w-5 text-gold" />
-              </div>
-              <div className="mt-3 font-bold">{title}</div>
+          {shared.map(({ title, text }) => (
+            <div key={title} className="rounded-2xl border border-border bg-card p-5">
+              <div className="font-bold">{title}</div>
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>
             </div>
           ))}
@@ -132,13 +116,13 @@ function KorzysciPage() {
       {/* Comparison */}
       <section className="mt-14">
         <h2 className="text-2xl font-bold tracking-tight">{t("benefits.cmpTitle")}</h2>
-        <div className="mt-6 overflow-hidden rounded-2xl border border-border">
-          <table className="w-full text-sm">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
+          <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 text-left">{t("benefits.cmpAspect")}</th>
                 <th className="px-4 py-3 text-left">{t("benefits.cmpTrad")}</th>
-                <th className="px-4 py-3 text-left text-gold">{t("benefits.cmpSS")}</th>
+                <th className="px-4 py-3 text-left text-emerald">{t("benefits.cmpSS")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -146,8 +130,8 @@ function KorzysciPage() {
                 <tr key={a}>
                   <td className="px-4 py-3 font-semibold">{a}</td>
                   <td className="px-4 py-3 text-muted-foreground">{b}</td>
-                  <td className="px-4 py-3 font-semibold text-gold">
-                    <CheckCircle2 className="mr-1.5 inline h-4 w-4" />{c}
+                  <td className="px-4 py-3 font-semibold text-emerald">
+                    {c}
                   </td>
                 </tr>
               ))}
@@ -157,15 +141,15 @@ function KorzysciPage() {
       </section>
 
       {/* CTA */}
-      <section className="mt-12 rounded-3xl border border-gold-border bg-gold-tint p-8 text-center">
+      <section className="mt-12 rounded-2xl border border-border bg-emerald-tint p-8 text-center">
         <h2 className="text-2xl font-bold">{t("benefits.ctaTitle")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t("benefits.ctaSub")}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <Link to="/najem/paszport" className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
-            <KeyRound className="h-4 w-4" /> {t("benefits.iamTenant")}
+          <Link to="/najem/paszport" className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
+            {t("benefits.iamTenant")}
           </Link>
-          <Link to="/najem/nowa-oferta" className="inline-flex items-center gap-2 rounded-2xl border border-gold-border bg-background px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-gold hover:bg-gold-tint">
-            <Building2 className="h-4 w-4" /> {t("benefits.iamLandlord")}
+          <Link to="/najem/nowa-oferta" className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-emerald hover:bg-emerald-tint">
+            {t("benefits.iamLandlord")}
           </Link>
         </div>
       </section>

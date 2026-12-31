@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import {
-  ShieldCheck, Lock, Fingerprint, Linkedin, Wallet, FileText,
-  Clock, ArrowRight, CheckCircle2, Eye, Hash,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/paszport-najemcy")({
   head: () => ({
     meta: [
       { title: "Co to jest Paszport najemcy StaySafe" },
-      { name: "description", content: "Paszport najemcy StaySafe to cyfrowy dokument zaufania: tożsamość, dochód, LinkedIn i historia najmu — w zgodzie z RODO." },
+      { name: "description", content: "Paszport najemcy StaySafe łączy historię najmu, sprawdzone profile społecznościowe i deklaracje. Udostępniasz go wybranemu rozmówcy za swoją zgodą." },
       { property: "og:title", content: "Co to jest Paszport najemcy StaySafe" },
-      { property: "og:description", content: "Twoja reputacja w jednym kliknięciu — bezpieczna, transparentna, ważna 90 dni." },
+      { property: "og:description", content: "Historia najmu i deklaracje w jednym paszporcie, bez dokumentów tożsamości i dochodowych. Dostęp tylko za zgodą najemcy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PaszportPage,
@@ -20,10 +19,10 @@ export const Route = createFileRoute("/paszport-najemcy")({
 function PaszportPage() {
   const { t } = useTranslation();
   const badges = [
-    { icon: Fingerprint, label: t("passport.b1l"), text: t("passport.b1") },
-    { icon: Linkedin, label: t("passport.b2l"), text: t("passport.b2") },
-    { icon: Wallet, label: t("passport.b3l"), text: t("passport.b3") },
-    { icon: FileText, label: t("passport.b4l"), text: t("passport.b4") },
+    { label: t("passport.b1l"), text: t("passport.b1") },
+    { label: t("passport.b2l"), text: t("passport.b2") },
+    { label: t("passport.b3l"), text: t("passport.b3") },
+    { label: t("passport.b4l"), text: t("passport.b4") },
   ];
   const faq = [
     { q: t("passport.faq1q"), a: t("passport.faq1a") },
@@ -34,7 +33,7 @@ function PaszportPage() {
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-12">
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
+      <div className="max-w-3xl">
         <div>
           <h1 className="text-4xl font-black uppercase tracking-tight sm:text-5xl">
             {t("passport.titlePre")} <span className="text-emerald">{t("passport.titleAccent")}</span>
@@ -43,47 +42,19 @@ function PaszportPage() {
             {t("passport.intro")}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/najem/paszport" className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
-              <ShieldCheck className="h-4 w-4" /> {t("passport.cta")}
+            <Link to="/najem/paszport" className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
+              {t("passport.cta")}
             </Link>
           </div>
         </div>
 
-        <div className="relative">
-          <div className="relative rounded-3xl border-2 border-gold-border bg-card p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-muted-foreground">SS-XXXXXXXX</span>
-              <span className="rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-bold uppercase text-gold">{t("passport.active")}</span>
-            </div>
-            <div className="mt-4 flex items-center gap-4">
-              <div className="grid h-16 w-16 place-items-center rounded-full border-2 border-gold-border bg-background text-2xl font-black text-gold">88</div>
-              <div>
-                <div className="font-bold">Jan Kowalski</div>
-                <div className="text-xs text-muted-foreground">{t("passport.trustedScore")}</div>
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {[t("home.vIdentity"), "LinkedIn", t("home.vIncome"), t("home.vPast")].map((b) => (
-                <span key={b} className="inline-flex items-center gap-1 rounded-full border border-gold-border bg-gold-tint px-2 py-0.5 text-[10px] font-semibold uppercase text-gold">
-                  ✓ {b}
-                </span>
-              ))}
-            </div>
-            <div className="mt-4 flex items-center gap-2 text-[11px] text-muted-foreground">
-              <Clock className="h-3 w-3" /> {t("passport.validUntil")} 30.06.2027
-            </div>
-          </div>
-        </div>
       </div>
 
       <section className="mt-14">
         <h2 className="text-2xl font-bold tracking-tight">{t("passport.contentsTitle")}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {badges.map(({ icon: Icon, label, text }) => (
-            <div key={label} className="flex gap-4 rounded-2xl border border-border bg-card p-5">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-gold-border bg-gold-tint">
-                <Icon className="h-5 w-5 text-gold" />
-              </div>
+          {badges.map(({ label, text }) => (
+            <div key={label} className="rounded-2xl border border-border bg-card p-5">
               <div>
                 <div className="font-bold">{label}</div>
                 <div className="mt-1 text-sm text-muted-foreground">{text}</div>
@@ -95,18 +66,15 @@ function PaszportPage() {
 
       <section className="mt-12 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-emerald-border bg-emerald-tint p-5">
-          <Lock className="h-6 w-6 text-emerald-hover" />
-          <div className="mt-2 font-bold">{t("passport.rodo1t")}</div>
+          <div className="font-bold">{t("passport.rodo1t")}</div>
           <p className="mt-1 text-sm text-muted-foreground">{t("passport.rodo1")}</p>
         </div>
-        <div className="rounded-2xl border border-blue-400/30 bg-blue-500/5 p-5">
-          <Eye className="h-6 w-6 text-blue-700" />
-          <div className="mt-2 font-bold">{t("passport.rodo2t")}</div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="font-bold">{t("passport.rodo2t")}</div>
           <p className="mt-1 text-sm text-muted-foreground">{t("passport.rodo2")}</p>
         </div>
-        <div className="rounded-2xl border border-gold-border bg-gold-tint p-5">
-          <Hash className="h-6 w-6 text-gold" />
-          <div className="mt-2 font-bold">{t("passport.rodo3t")}</div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="font-bold">{t("passport.rodo3t")}</div>
           <p className="mt-1 text-sm text-muted-foreground">{t("passport.rodo3")}</p>
         </div>
       </section>
@@ -115,7 +83,7 @@ function PaszportPage() {
         <h2 className="text-2xl font-bold tracking-tight">{t("passport.faqTitle")}</h2>
         <div className="mt-6 space-y-3">
           {faq.map((f) => (
-            <details key={f.q} className="group rounded-2xl border border-border bg-card p-5 open:border-gold-border">
+            <details key={f.q} className="group rounded-2xl border border-border bg-card p-5 open:border-emerald-border">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
                 {f.q}
                 <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-90" />
@@ -126,12 +94,11 @@ function PaszportPage() {
         </div>
       </section>
 
-      <section className="mt-12 rounded-3xl border border-gold-border bg-gold-tint p-8 text-center">
-        <CheckCircle2 className="mx-auto h-8 w-8 text-gold" />
-        <h2 className="mt-3 text-2xl font-bold">{t("passport.ctaTitle")}</h2>
+      <section className="mt-12 rounded-2xl border border-emerald-border bg-emerald-tint p-8 text-center">
+        <h2 className="text-2xl font-bold">{t("passport.ctaTitle")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t("passport.ctaSub")}</p>
-        <Link to="/najem/paszport" className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
-          <ShieldCheck className="h-4 w-4" /> {t("passport.ctaStart")}
+        <Link to="/najem/paszport" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:opacity-90">
+          {t("passport.ctaStart")}
         </Link>
       </section>
     </div>
